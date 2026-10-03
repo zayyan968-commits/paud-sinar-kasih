@@ -1,0 +1,70 @@
+{
+  "_status": "dummy",
+  "_catatan": "Seluruh foto dokumentasi kegiatan dan fasilitas masih menggunakan placeholder SVG menunggu pengumpulan dokumentasi foto asli.",
+  "kategori": ["Semua", "Kegiatan Belajar", "Fasilitas", "Pentas & Kreativitas"],
+  "foto": [
+    {
+      "id": 1,
+      "judul": "Belajar Mewarnai & Stimulasi Motorik",
+      "kategori": "Kegiatan Belajar",
+      "deskripsi": "Kegiatan anak melatih koordinasi mata-tangan dan pengenalan warna menggunakan krayon ramah anak.",
+      "gambar": "/placeholders/placeholder-kegiatan.svg"
+    },
+    {
+      "id": 2,
+      "judul": "Ruang Kelas Tematik Ceria",
+      "kategori": "Fasilitas",
+      "deskripsi": "Suasana kelas berkarpet lembut, bersih, dan dilengkapi alat peraga edukatif yang aman.",
+      "gambar": "/placeholders/placeholder-fasilitas.svg"
+    },
+    {
+      "id": 3,
+      "judul": "Pentas Seni & Keberanian Tampil",
+      "kategori": "Pentas & Kreativitas",
+      "deskripsi": "Anak-anak berani tampil menari dan bernyanyi bersama guru pada perayaan akhir semester.",
+      "gambar": "/placeholders/placeholder-kegiatan.svg"
+    },
+    {
+      "id": 4,
+      "judul": "Area Bermain Motorik Luar Ruangan",
+      "kategori": "Fasilitas",
+      "deskripsi": "Halaman bermain luar ruang berpagar aman dengan ayunan, perosotan, dan titian motorik.",
+      "gambar": "/placeholders/placeholder-fasilitas.svg"
+    },
+    {
+      "id": 5,
+      "judul": "Bermain Peran Profesi & Sosialisasi",
+      "kategori": "Kegiatan Belajar",
+      "deskripsi": "Simulasi profesi dokter, koki, dan polisi untuk menumbuhkan imajinasi dan empati sosial anak.",
+      "gambar": "/placeholders/placeholder-kegiatan.svg"
+    },
+    {
+      "id": 6,
+      "judul": "Gedung & Gerbang Depan PAUD",
+      "kategori": "Fasilitas",
+      "deskripsi": "Tampak depan gedung PAUD Sinar Kasih dengan akses yang ramah bagi penjemputan anak.",
+      "gambar": "/placeholders/placeholder-foto-sekolah.svg"
+    },
+    {
+      "id": 7,
+      "judul": "Belajar Mengenal Tanaman & Alam",
+      "kategori": "Kegiatan Belajar",
+      "deskripsi": "Pengenalan daun, bunga, dan cara menyiram tanaman untuk menumbuhkan rasa cinta lingkungan.",
+      "gambar": "/placeholders/placeholder-kegiatan.svg"
+    },
+    {
+      "id": 8,
+      "judul": "Pembiasaan Makan Sehat Bersama",
+      "kategori": "Kegiatan Belajar",
+      "deskripsi": "Edukasi cuci tangan sebelum makan, berdoa bersama, dan membiasakan makan sayur serta buah.",
+      "gambar": "/placeholders/placeholder-kegiatan.svg"
+    },
+    {
+      "id": 9,
+      "judul": "Festival Budaya & Baju Adat",
+      "kategori": "Pentas & Kreativitas",
+      "deskripsi": "Mengenalkan keragaman budaya daerah melalui parade busana tradisional anak yang meriah.",
+      "gambar": "/placeholders/placeholder-kegiatan.svg"
+    }
+  ]
+}

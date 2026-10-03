@@ -1,0 +1,229 @@
+---
+/**
+ * Halaman: Beranda (Home)
+ * Memuat Hero Section Interaktif, Sambutan Kepala Sekolah [DUMMY],
+ * Keunggulan Sekolah, Highlight Program Belajar, dan Section CTA Kontak.
+ */
+import Layout from "../layouts/Layout.astro";
+import dummySekolah from "../data/dummy-sekolah.json";
+import dummyProgram from "../data/dummy-program.json";
+import dummyKontak from "../data/dummy-kontak.json";
+---
+
+<Layout title="Beranda | PAUD Sinar Kasih">
+  <!-- 1. Hero Section -->
+  <section class="relative bg-gradient-to-b from-amber-50/70 via-white to-slate-50/50 py-12 sm:py-20 border-b border-slate-200/80 overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        
+        <!-- Teks Pengantar Hero -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left reveal">
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight" style="text-wrap: balance;">
+            Tumbuh Ceria, Belajar Penuh Kasih di PAUD Sinar Kasih
+          </h1>
+
+          <!-- Deskripsi Singkat Sekolah -->
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+            {dummySekolah.deskripsiSingkat}
+          </p>
+
+          <!-- Tombol CTA Interaktif (Maksimal Dua Tombol) -->
+          <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-2">
+            <a
+              href={dummyKontak.kontak.whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group w-full sm:w-auto px-6 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-sm hover:shadow-md hover:shadow-emerald-600/25 btn-interactive text-sm sm:text-base flex items-center justify-center gap-2"
+            >
+              <span class="transition-transform duration-200 group-hover:scale-110">💬</span>
+              <span>Hubungi via WhatsApp</span>
+            </a>
+            <a
+              href="/program"
+              class="group w-full sm:w-auto px-6 py-3.5 bg-white hover:bg-slate-50 text-slate-800 hover:text-amber-600 font-bold rounded-xl border border-slate-200 hover:border-amber-300 shadow-xs btn-interactive text-sm sm:text-base text-center inline-flex items-center justify-center gap-2"
+            >
+              <span>Lihat Program Belajar</span>
+              <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Placeholder Gambar Hero (Tanpa Elemen Menempel) -->
+        <div class="lg:col-span-5 reveal delay-150">
+          <div class="mx-auto max-w-md lg:max-w-none group">
+            <div class="rounded-2xl overflow-hidden shadow-xl border-4 border-white bg-slate-100 aspect-[4/3] sm:aspect-[16/10]">
+              <img
+                src="/placeholders/placeholder-foto-sekolah.svg"
+                alt="Gedung PAUD Sinar Kasih"
+                width="800"
+                height="500"
+                loading="eager"
+                decoding="async"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              />
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Sambutan Kepala Sekolah -->
+  <section class="py-14 sm:py-20 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 reveal">
+      <div class="bg-amber-50/50 hover:bg-amber-50/80 rounded-2xl p-6 sm:p-10 border border-amber-200 hover:border-amber-300 shadow-xs transition-all duration-300 group">
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+          <!-- Foto Kepala Sekolah -->
+          <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-xl overflow-hidden border-2 border-amber-300 shrink-0 bg-white shadow-xs">
+            <img
+              src={dummySekolah.sambutanKepalaSekolah.foto}
+              alt="Kepala PAUD Sinar Kasih"
+              width="500"
+              height="500"
+              loading="lazy"
+              decoding="async"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </div>
+          <!-- Isi Sambutan -->
+          <div class="space-y-3 text-center sm:text-left flex-1">
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+              Sambutan Kepala PAUD Sinar Kasih
+            </h2>
+            <p class="text-slate-700 text-sm sm:text-base leading-relaxed italic">
+              "{dummySekolah.sambutanKepalaSekolah.isi}"
+            </p>
+            <div class="pt-1">
+              <p class="font-bold text-slate-900 text-sm">Kepala PAUD Sinar Kasih</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Keunggulan Utama Sekolah (Layout Asimetris: Tipografi & Hierarki Tanpa Ikon Generik & Tanpa Penomoran) -->
+  <section class="py-16 sm:py-24 bg-slate-50 border-y border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      
+      <!-- Judul Langsung Tanpa Eyebrow Huruf Kapital -->
+      <div class="max-w-3xl mb-12 reveal">
+        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug">
+          Mengapa Mempercayakan Buah Hati di PAUD Sinar Kasih?
+        </h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-3 leading-relaxed">
+          Membimbing anak usia dini dengan pendekatan penuh kasih, pembiasaan karakter luhur, dan lingkungan belajar yang aman di Kota Kupang.
+        </p>
+      </div>
+
+      <!-- Komposisi Asimetris Murni: 1 Blok Navy Menonjol di Kiri, 2 Blok Teks Terbuka di Kanan -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+        
+        <!-- Sisi Kiri (SATU-SATUNYA Elemen Menonjol): Blok Warna Navy dengan Teks Putih -->
+        <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl p-7 sm:p-10 flex flex-col justify-center shadow-sm reveal">
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug mb-3.5">
+            {dummySekolah.keunggulan[0].judul}
+          </h3>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            {dummySekolah.keunggulan[0].deskripsi}
+          </p>
+        </div>
+
+        <!-- Sisi Kanan (Blok Teks Terbuka Tanpa Kotak / Tanpa Shadow): Teks dengan Garis Pemisah Tipis -->
+        <div class="lg:col-span-7 flex flex-col justify-center divide-y divide-slate-200/80 reveal">
+          <div class="pb-7 first:pt-0">
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-2">
+              {dummySekolah.keunggulan[1].judul}
+            </h3>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              {dummySekolah.keunggulan[1].deskripsi}
+            </p>
+          </div>
+
+          <div class="pt-7">
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-2">
+              {dummySekolah.keunggulan[2].judul}
+            </h3>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              {dummySekolah.keunggulan[2].deskripsi}
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Highlight Program Belajar -->
+  <section class="py-16 sm:py-24 bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4 reveal">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Program Kelompok Belajar
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-2">
+            Tahapan pembelajaran terarah yang disesuaikan dengan perkembangan usia anak.
+          </p>
+        </div>
+        <a
+          href="/program"
+          class="group text-sm font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1.5 shrink-0"
+        >
+          <span>Lihat rincian program</span>
+          <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+        </a>
+      </div>
+
+      <!-- Daftar Ringkas Jenjang Usia & Nama Kelas (Satu Baris Tipis Terpadu) -->
+      <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-2 sm:p-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/90 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 reveal">
+        {dummyProgram.kelompokBelajar.map((item) => (
+          <a
+            href="/program"
+            class="p-4 sm:p-5 flex flex-col justify-center hover:bg-white rounded-xl transition duration-200 group"
+          >
+            <span class="text-xs font-bold text-amber-600">{item.rentangUsia.toLowerCase()}</span>
+            <span class="font-bold text-base text-slate-900 mt-1 group-hover:text-amber-600 transition-colors flex items-center justify-between">
+              <span class="whitespace-nowrap">{item.nama}</span>
+              <span class="text-slate-400 group-hover:text-amber-600 group-hover:translate-x-0.5 transition-all text-sm">→</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CTA Section Menghubungi Sekolah -->
+  <section class="py-16 sm:py-24 bg-slate-900 text-white relative overflow-hidden">
+    <div class="absolute -top-24 -right-24 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6 relative z-10 reveal">
+      <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+        Ingin Berkonsultasi Mengenai Putra-Putri Anda?
+      </h2>
+      <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+        Pintu PAUD Sinar Kasih selalu terbuka untuk calon orang tua. Silakan hubungi kami untuk informasi seputar kurikulum, jadwal kunjungan, dan pengenalan lingkungan sekolah.
+      </p>
+
+      <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 pt-4">
+        <!-- WhatsApp Button (Emerald) -->
+        <a
+          href={dummyKontak.kontak.whatsappLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group w-full sm:w-auto px-6 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-md hover:shadow-emerald-600/30 btn-interactive text-sm sm:text-base flex items-center justify-center gap-2"
+        >
+          <span class="transition-transform duration-200 group-hover:scale-110">💬</span>
+          <span>Konsultasi via WhatsApp</span>
+        </a>
+        <a
+          href="/kontak"
+          class="group w-full sm:w-auto px-6 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl border border-slate-700 shadow-xs btn-interactive text-sm sm:text-base text-center inline-flex items-center justify-center gap-2"
+        >
+          <span>Lihat Alamat & Denah Lokasi</span>
+          <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

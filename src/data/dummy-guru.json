@@ -1,0 +1,54 @@
+{
+  "_status": "dummy",
+  "_catatan": "Daftar guru, nama pendidik, jabatan, kualifikasi, dan foto masih berupa data contoh menunggu data staf pendidik resmi dari pihak sekolah.",
+  "daftarGuru": [
+    {
+      "id": 1,
+      "nama": "Ibu Maria S., S.Pd",
+      "jabatan": "Kepala Sekolah",
+      "pendidikan": "S1 PG-PAUD",
+      "pengalaman": "10 Tahun Membina Pendidikan Anak",
+      "foto": "/placeholders/placeholder-kepala-sekolah.svg"
+    },
+    {
+      "id": 2,
+      "nama": "Ibu Sarah K., S.Pd",
+      "jabatan": "Wali Kelas TK-B",
+      "pendidikan": "S1 PG-PAUD",
+      "pengalaman": "7 Tahun Pengalaman Mengajar",
+      "foto": "/placeholders/placeholder-foto-guru.svg"
+    },
+    {
+      "id": 3,
+      "nama": "Ibu Debora T., S.Pd",
+      "jabatan": "Wali Kelas TK-A",
+      "pendidikan": "S1 Psikologi Pendidikan",
+      "pengalaman": "5 Tahun Pengalaman Mengajar",
+      "foto": "/placeholders/placeholder-foto-guru.svg"
+    },
+    {
+      "id": 4,
+      "nama": "Ibu Ruth N., S.Pd",
+      "jabatan": "Wali Kelas Kelompok Bermain",
+      "pendidikan": "S1 PG-PAUD",
+      "pengalaman": "4 Tahun Pengalaman Mengajar",
+      "foto": "/placeholders/placeholder-foto-guru.svg"
+    },
+    {
+      "id": 5,
+      "nama": "Ibu Hanna L., S.Pd",
+      "jabatan": "Guru Pendamping & Kesenian",
+      "pendidikan": "S1 Pendidikan Seni",
+      "pengalaman": "3 Tahun Pengalaman Mengajar",
+      "foto": "/placeholders/placeholder-foto-guru.svg"
+    },
+    {
+      "id": 6,
+      "nama": "Bapak Yohanes M.",
+      "jabatan": "Tenaga Administrasi & Fasilitas",
+      "pendidikan": "D3 Administrasi Perkantoran",
+      "pengalaman": "4 Tahun Manajemen Sekolah",
+      "foto": "/placeholders/placeholder-foto-guru.svg"
+    }
+  ]
+}

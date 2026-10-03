@@ -1,0 +1,53 @@
+{
+  "_status": "sebagian",
+  "_catatan": "Alamat sekolah, Google Maps, email resmi (akunk397@gmail.com), dan WhatsApp (0813-5301-7575) SUDAH ASLI. Nomor telepon kantor kabel, media sosial, dan jam operasional masih data contoh menunggu konfirmasi resmi.",
+  "alamat": {
+    "jalan": "Jalan Cermelek RT007 / RW002",
+    "kelurahan": "Bakunase",
+    "kecamatan": "Kota Raja",
+    "kota": "Kota Kupang",
+    "provinsi": "Nusa Tenggara Timur",
+    "kodePos": "85215"
+  },
+  "kontak": {
+    "telepon": "(0380) 821-234",
+    "whatsapp": "0813-5301-7575",
+    "email": "akunk397@gmail.com",
+    "whatsappLink": "https://wa.me/6281353017575?text=Halo%20PAUD%20Sinar%20Kasih,%20saya%20ingin%20bertanya%20informasi%20sekolah."
+  },
+  "sosialMedia": [
+    {
+      "platform": "Instagram",
+      "username": "@paudsinarkasih",
+      "url": "https://instagram.com"
+    },
+    {
+      "platform": "YouTube",
+      "username": "PAUD Sinar Kasih Kupang",
+      "url": "https://youtube.com"
+    },
+    {
+      "platform": "Facebook",
+      "username": "PAUD Sinar Kasih",
+      "url": "https://facebook.com"
+    }
+  ],
+  "jamOperasional": [
+    {
+      "hari": "Senin - Jumat",
+      "jam": "07.30 - 13.00 WITA"
+    },
+    {
+      "hari": "Sabtu",
+      "jam": "08.00 - 11.30 WITA (Layanan Informasi / Janji Temu)"
+    },
+    {
+      "hari": "Minggu & Hari Libur Nasional",
+      "jam": "Tutup"
+    }
+  ],
+  "peta": {
+    "googleMapsUrl": "https://maps.app.goo.gl/41GcyVgwdxLuJuq67",
+    "embedUrl": "https://maps.google.com/maps?q=PAUD+Sinar+Kasih,+Jalan+Cermelek+RT007%2FRW002,+Bakunase,+Kota+Raja,+Kupang&t=&z=16&ie=UTF8&iwloc=&output=embed"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "_status": "dummy",
+  "_catatan": "Nama kepala sekolah, NPSN, akreditasi, dan tahun berdiri belum diketahui dan menunggu hasil wawancara resmi. Slogan, sambutan kepala sekolah, keunggulan, dan fasilitas masih berstatus data contoh.",
+  "namaSekolah": "PAUD Sinar Kasih",
+  "npsn": "12345678",
+  "akreditasi": "B",
+  "tahunBerdiri": "2015",
+  "slogan": "Menumbuhkan Karakter Cerdas, Ceria, dan Berakhlak Mulia",
+  "deskripsiSingkat": "PAUD Sinar Kasih adalah lembaga pendidikan anak usia dini yang berfokus pada pembentukan karakter, kreativitas, dan kemandirian anak melalui metode belajar sambil bermain yang menyenangkan di Kota Kupang.",
+  "sambutanKepalaSekolah": {
+    "status": "Sambutan Kepala Sekolah",
+    "nama": "Kepala PAUD Sinar Kasih",
+    "foto": "/placeholders/placeholder-kepala-sekolah.svg",
+    "isi": "Selamat datang di website profil PAUD Sinar Kasih. Kami berkomitmen menyediakan lingkungan belajar yang aman, hangat, dan penuh kasih bagi putra-putri tercinta untuk bertumbuh dan bereksplorasi secara optimal."
+  },
+  "keunggulan": [
+    {
+      "id": 1,
+      "judul": "Lingkungan Ramah Anak",
+      "deskripsi": "Ruang belajar aman, bersih, dan dilengkapi arena bermain motorik yang terawat."
+    },
+    {
+      "id": 2,
+      "judul": "Guru Sabar & Berpengalaman",
+      "deskripsi": "Tenaga pendidik yang penuh kasih dan terlatih membimbing anak usia dini."
+    },
+    {
+      "id": 3,
+      "judul": "Pembelajaran Karakter & Kreativitas",
+      "deskripsi": "Mengutamakan pembiasaan budi pekerti, kemandirian, dan interaksi sosial yang sehat."
+    }
+  ],
+  "fasilitas": [
+    {
+      "id": 1,
+      "nama": "Ruang Kelas Tematik & Ceria",
+      "deskripsi": "Ruang belajar berventilasi baik dengan meja dan kursi ergonomis khusus anak usia dini.",
+      "foto": "/placeholders/placeholder-fasilitas.svg"
+    },
+    {
+      "id": 2,
+      "nama": "Arena Bermain Motorik Luar Ruang",
+      "deskripsi": "Taman bermain berpagar aman dengan ayunan, perosotan, dan titian keseimbangan.",
+      "foto": "/placeholders/placeholder-fasilitas.svg"
+    },
+    {
+      "id": 3,
+      "nama": "Alat Permainan Edukatif (APE)",
+      "deskripsi": "Koleksi puzzle balok kayu, lego tematik, dan alat bantu peraga sensori motorik.",
+      "foto": "/placeholders/placeholder-fasilitas.svg"
+    },
+    {
+      "id": 4,
+      "nama": "Pojok Baca & Cerita Anak",
+      "deskripsi": "Area karpet lembut berisi buku cerita bergambar untuk menstimulasi literasi sejak dini.",
+      "foto": "/placeholders/placeholder-fasilitas.svg"
+    },
+    {
+      "id": 5,
+      "nama": "Ruang Istirahat & Kesehatan (UKS)",
+      "deskripsi": "Tempat istirahat sementara yang bersih dengan perlengkapan P3K dasar untuk kenyamanan anak.",
+      "foto": "/placeholders/placeholder-fasilitas.svg"
+    },
+    {
+      "id": 6,
+      "nama": "Toilet Ramah Anak & Wastafel Cuci Tangan",
+      "deskripsi": "Sanitasi higienis dengan ukuran kloset dan wastafel yang disesuaikan untuk postur anak.",
+      "foto": "/placeholders/placeholder-fasilitas.svg"
+    }
+  ]
+}

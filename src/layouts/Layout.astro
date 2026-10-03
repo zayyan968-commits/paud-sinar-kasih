@@ -1,0 +1,83 @@
+---
+import { ClientRouter } from "astro:transitions";
+import Navbar from "../components/layout/Navbar.astro";
+import Footer from "../components/layout/Footer.astro";
+import FloatingWhatsApp from "../components/common/FloatingWhatsApp.astro";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "PAUD Sinar Kasih - Sekolah Anak Usia Dini Ceria & Berkarakter",
+  description = "Website profil resmi PAUD Sinar Kasih. Informasi program, profil guru, fasilitas, dan kegiatan belajar anak usia dini.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Astro View Transitions (Perpindahan Halaman Halus) -->
+    <ClientRouter />
+  </head>
+  <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col font-sans selection:bg-amber-200 selection:text-amber-900">
+    <!-- Navbar Reusable -->
+    <Navbar />
+
+    <!-- Konten Halaman -->
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- Footer Reusable -->
+    <Footer />
+
+    <!-- Tombol WhatsApp Mengambang Interaktif -->
+    <FloatingWhatsApp />
+
+    <!-- Global Scroll Reveal Script (IntersectionObserver bawaan browser) -->
+    <script>
+      function initScrollReveal() {
+        const revealElements = document.querySelectorAll(".reveal");
+        if (!revealElements.length) return;
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("reveal-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          {
+            threshold: 0.1,
+            rootMargin: "0px 0px -40px 0px",
+          }
+        );
+
+        revealElements.forEach((el) => observer.observe(el));
+      }
+
+      // Jalankan saat pertama kali muat dan setiap kali berpindah halaman (View Transitions)
+      document.addEventListener("astro:page-load", initScrollReveal);
+      document.addEventListener("DOMContentLoaded", initScrollReveal);
+    </script>
+  </body>
+</html>

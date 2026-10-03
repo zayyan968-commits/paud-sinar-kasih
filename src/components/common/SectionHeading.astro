@@ -1,0 +1,32 @@
+---
+/**
+ * Komponen Reusable: SectionHeading
+ * Digunakan untuk judul dan subjudul seragam di seluruh halaman.
+ */
+interface Props {
+  badge?: string;
+  judul: string;
+  subjudul?: string;
+  align?: "center" | "left";
+}
+
+const { badge, judul, subjudul, align = "center" } = Astro.props;
+
+const alignmentClasses = align === "left" ? "text-left" : "text-center mx-auto";
+---
+
+<div class={`max-w-2xl mb-10 ${alignmentClasses}`}>
+  {badge && (
+    <span class="inline-block text-xs font-bold text-amber-600 uppercase tracking-wider bg-amber-50 px-3 py-1 rounded-full border border-amber-200 mb-2">
+      {badge}
+    </span>
+  )}
+  <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+    {judul}
+  </h2>
+  {subjudul && (
+    <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+      {subjudul}
+    </p>
+  )}
+</div>

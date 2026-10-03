@@ -1,0 +1,74 @@
+---
+/**
+ * Komponen Reusable: GaleriCard
+ * Menampilkan item foto galeri dengan efek hover zoom, cursor overlay interaktif,
+ * atribut filter kategori real-time, serta pemicu pop-up Lightbox.
+ */
+interface Props {
+  // [DUMMY] Judul foto dokumentasi
+  judul: string;
+  // [DUMMY] Kategori (Kegiatan Belajar, Fasilitas, dll)
+  kategori: string;
+  // [DUMMY] Deskripsi singkat foto
+  deskripsi: string;
+  // [DUMMY] URL foto placeholder
+  gambar: string;
+}
+
+const { judul, kategori, deskripsi, gambar } = Astro.props;
+---
+
+<button
+  type="button"
+  data-gallery-card
+  data-kategori={kategori}
+  data-judul={judul}
+  data-deskripsi={deskripsi}
+  data-gambar={gambar}
+  aria-label={`Perbesar foto ${judul}`}
+  class="group text-left bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-amber-400 card-interactive flex flex-col cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-500 transition-all duration-300 reveal"
+>
+  <!-- [FOTO PLACEHOLDER DUMMY] dengan Zoom & Hover Cursor Overlay -->
+  <div class="aspect-[4/3] w-full overflow-hidden bg-slate-100 relative">
+    <img
+      src={gambar}
+      alt={judul}
+      width="600"
+      height="400"
+      class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
+      loading="lazy"
+      decoding="async"
+    />
+
+    <!-- Overlay Interaktif saat Cursor Menggeser / Hover -->
+    <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
+      <span class="inline-flex items-center gap-2 bg-white text-slate-900 font-bold text-xs px-4 py-2 rounded-full shadow-lg transform scale-90 group-hover:scale-100 transition-transform duration-300">
+        <span>🔍</span>
+        <span>Klik untuk Perbesar</span>
+      </span>
+    </div>
+
+    <!-- [DUMMY] Kategori Badge -->
+    <div class="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-slate-800 text-xs font-semibold px-3 py-1 rounded-full shadow-xs border border-slate-200 group-hover:bg-amber-500 group-hover:text-white group-hover:border-amber-500 transition-colors duration-200">
+      {kategori}
+    </div>
+  </div>
+
+  <!-- Detail Teks -->
+  <div class="p-5 flex-1 flex flex-col justify-between w-full">
+    <div>
+      <!-- [JUDUL DUMMY] -->
+      <h3 class="font-bold text-base text-slate-900 group-hover:text-amber-600 transition-colors duration-200">
+        {judul}
+      </h3>
+      <!-- [DESKRIPSI DUMMY] -->
+      <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+        {deskripsi}
+      </p>
+    </div>
+    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-amber-600">
+      <span>Lihat detail foto</span>
+      <span class="transform group-hover:translate-x-1 transition-transform duration-200">→</span>
+    </div>
+  </div>
+</button>

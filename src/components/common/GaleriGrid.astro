@@ -1,0 +1,296 @@
+---
+/**
+ * Komponen Reusable: GaleriGrid
+ * Menampilkan grid koleksi foto galeri dilengkapi Filter Kategori Real-Time
+ * dan Pop-up Lightbox Modal (perbesar foto + navigasi Next/Prev).
+ */
+import GaleriCard from "../cards/GaleriCard.astro";
+
+interface GaleriItem {
+  id: number;
+  judul: string;
+  kategori: string;
+  deskripsi: string;
+  gambar: string;
+}
+
+interface Props {
+  items: GaleriItem[];
+  categories?: string[];
+  columns?: 2 | 3;
+}
+
+const { items, categories = [], columns = 3 } = Astro.props;
+
+const gridColsClass =
+  columns === 2
+    ? "grid-cols-1 sm:grid-cols-2"
+    : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+---
+
+<div class="space-y-8" data-gallery-wrapper>
+  <!-- Filter Kategori Interaktif (Jika daftar kategori diberikan) -->
+  {categories.length > 0 && (
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter Kategori Foto">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">
+          Filter:
+        </span>
+        {categories.map((kat, idx) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? "true" : "false"}
+            data-filter-btn={kat}
+            class={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer btn-interactive focus-visible:outline-2 focus-visible:outline-amber-500 ${
+              idx === 0
+                ? "bg-amber-500 text-white shadow-sm shadow-amber-500/25"
+                : "bg-white text-slate-600 border border-slate-200 hover:border-amber-300 hover:text-amber-600"
+            }`}
+          >
+            {kat}
+          </button>
+        ))}
+      </div>
+
+      <!-- Indikator Jumlah Foto yang Tampil -->
+      <div class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg">
+        Menampilkan <span data-gallery-count class="font-bold text-amber-600">{items.length}</span> foto
+      </div>
+    </div>
+  )}
+
+  <!-- Grid Foto Galeri -->
+  <div class={`grid ${gridColsClass} gap-6`} data-gallery-grid>
+    {items.map((item) => (
+      <GaleriCard
+        judul={item.judul}
+        kategori={item.kategori}
+        deskripsi={item.deskripsi}
+        gambar={item.gambar}
+      />
+    ))}
+  </div>
+
+  <!-- Lightbox Modal Pop-up (Perbesar Foto Interaktif) -->
+  <div
+    id="gallery-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Tampilan Perbesar Foto"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 sm:p-6 opacity-0 transition-opacity duration-300"
+  >
+    <!-- Area Klik Luar untuk Menutup -->
+    <div id="lightbox-backdrop" class="absolute inset-0 cursor-zoom-out"></div>
+
+    <!-- Kontainer Modal -->
+    <div class="relative z-10 w-full max-w-3xl bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200 transform scale-95 transition-transform duration-300" id="lightbox-content">
+      <!-- Bar Atas Modal -->
+      <div class="flex items-center justify-between px-5 py-3.5 bg-slate-900 text-white">
+        <div class="flex items-center gap-2.5">
+          <span id="lightbox-category" class="text-xs font-bold bg-amber-500 text-white px-3 py-0.5 rounded-full">
+            Kategori
+          </span>
+          <span id="lightbox-counter" class="text-xs text-slate-400 font-medium">
+            1 / 9
+          </span>
+        </div>
+        <button
+          type="button"
+          id="lightbox-close"
+          aria-label="Tutup tampilan foto"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white text-xs font-bold transition cursor-pointer"
+        >
+          <span>✕ Tutup</span>
+        </button>
+      </div>
+
+      <!-- Area Gambar Utama -->
+      <div class="relative bg-slate-100 aspect-[16/10] sm:aspect-[16/9] flex items-center justify-center overflow-hidden">
+        <img
+          id="lightbox-image"
+          src=""
+          alt=""
+          class="w-full h-full object-contain"
+        />
+
+        <!-- Tombol Geser Kiri (Sebelumnya) -->
+        <button
+          type="button"
+          id="lightbox-prev"
+          aria-label="Foto sebelumnya"
+          class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-amber-500 text-slate-800 hover:text-white shadow-lg flex items-center justify-center font-bold text-lg transition cursor-pointer active:scale-90"
+        >
+          ←
+        </button>
+
+        <!-- Tombol Geser Kanan (Berikutnya) -->
+        <button
+          type="button"
+          id="lightbox-next"
+          aria-label="Foto berikutnya"
+          class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-amber-500 text-slate-800 hover:text-white shadow-lg flex items-center justify-center font-bold text-lg transition cursor-pointer active:scale-90"
+        >
+          →
+        </button>
+      </div>
+
+      <!-- Detail Keterangan Foto -->
+      <div class="p-5 sm:p-6 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h3 id="lightbox-title" class="text-lg font-extrabold text-slate-900">
+            Judul Foto
+          </h3>
+          <p id="lightbox-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Deskripsi foto
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function initInteractiveGallery() {
+    const wrapper = document.querySelector("[data-gallery-wrapper]");
+    if (!wrapper) return;
+
+    const filterButtons = wrapper.querySelectorAll<HTMLButtonElement>("[data-filter-btn]");
+    const cards = Array.from(wrapper.querySelectorAll<HTMLButtonElement>("[data-gallery-card]"));
+    const countEl = wrapper.querySelector("[data-gallery-count]");
+
+    // Lightbox Elements
+    const lightbox = document.getElementById("gallery-lightbox");
+    const lightboxContent = document.getElementById("lightbox-content");
+    const lightboxBackdrop = document.getElementById("lightbox-backdrop");
+    const lightboxClose = document.getElementById("lightbox-close");
+    const lightboxPrev = document.getElementById("lightbox-prev");
+    const lightboxNext = document.getElementById("lightbox-next");
+    const lightboxImg = document.getElementById("lightbox-image") as HTMLImageElement | null;
+    const lightboxTitle = document.getElementById("lightbox-title");
+    const lightboxDesc = document.getElementById("lightbox-desc");
+    const lightboxCat = document.getElementById("lightbox-category");
+    const lightboxCounter = document.getElementById("lightbox-counter");
+
+    let visibleCards = [...cards];
+    let currentIndex = 0;
+
+    // 1. Fungsi Filter Kategori Real-Time
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selectedCategory = btn.getAttribute("data-filter-btn") || "Semua";
+
+        // Update style tombol aktif
+        filterButtons.forEach((b) => {
+          const isMatch = b === btn;
+          b.setAttribute("aria-selected", String(isMatch));
+          b.className = `px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer btn-interactive focus-visible:outline-2 focus-visible:outline-amber-500 ${
+            isMatch
+              ? "bg-amber-500 text-white shadow-sm shadow-amber-500/25"
+              : "bg-white text-slate-600 border border-slate-200 hover:border-amber-300 hover:text-amber-600"
+          }`;
+        });
+
+        // Filter kartu dengan transisi halus
+        visibleCards = [];
+        cards.forEach((card) => {
+          const cardCat = card.getAttribute("data-kategori");
+          const shouldShow = selectedCategory === "Semua" || cardCat === selectedCategory;
+
+          if (shouldShow) {
+            card.classList.remove("hidden");
+            requestAnimationFrame(() => {
+              card.style.opacity = "1";
+              card.style.transform = "scale(1)";
+            });
+            visibleCards.push(card);
+          } else {
+            card.style.opacity = "0";
+            card.style.transform = "scale(0.95)";
+            setTimeout(() => {
+              if (card.style.opacity === "0") {
+                card.classList.add("hidden");
+              }
+            }, 200);
+          }
+        });
+
+        if (countEl) {
+          countEl.textContent = String(visibleCards.length);
+        }
+      });
+    });
+
+    // 2. Fungsi Membuka & Memperbarui Lightbox Modal
+    function updateLightboxContent(index: number) {
+      if (!visibleCards.length || !lightboxImg) return;
+      currentIndex = (index + visibleCards.length) % visibleCards.length;
+      const activeCard = visibleCards[currentIndex];
+
+      const judul = activeCard.getAttribute("data-judul") || "";
+      const kategori = activeCard.getAttribute("data-kategori") || "";
+      const deskripsi = activeCard.getAttribute("data-deskripsi") || "";
+      const gambar = activeCard.getAttribute("data-gambar") || "";
+
+      lightboxImg.src = gambar;
+      lightboxImg.alt = judul;
+      if (lightboxTitle) lightboxTitle.textContent = judul;
+      if (lightboxDesc) lightboxDesc.textContent = deskripsi;
+      if (lightboxCat) lightboxCat.textContent = kategori;
+      if (lightboxCounter) {
+        lightboxCounter.textContent = `Foto ${currentIndex + 1} dari ${visibleCards.length}`;
+      }
+    }
+
+    function openLightbox(card: HTMLButtonElement) {
+      const idx = visibleCards.indexOf(card);
+      if (idx === -1 || !lightbox || !lightboxContent) return;
+
+      updateLightboxContent(idx);
+      lightbox.classList.remove("hidden");
+      lightbox.classList.add("flex");
+      document.body.style.overflow = "hidden";
+
+      requestAnimationFrame(() => {
+        lightbox.classList.remove("opacity-0");
+        lightboxContent.classList.remove("scale-95");
+        lightboxContent.classList.add("scale-100");
+      });
+    }
+
+    function closeLightbox() {
+      if (!lightbox || !lightboxContent) return;
+      lightbox.classList.add("opacity-0");
+      lightboxContent.classList.remove("scale-100");
+      lightboxContent.classList.add("scale-95");
+      document.body.style.overflow = "";
+
+      setTimeout(() => {
+        lightbox.classList.add("hidden");
+        lightbox.classList.remove("flex");
+      }, 250);
+    }
+
+    // Klik kartu untuk membuka Lightbox
+    cards.forEach((card) => {
+      card.addEventListener("click", () => openLightbox(card));
+    });
+
+    // Navigasi tombol modal
+    lightboxClose?.addEventListener("click", closeLightbox);
+    lightboxBackdrop?.addEventListener("click", closeLightbox);
+    lightboxPrev?.addEventListener("click", () => updateLightboxContent(currentIndex - 1));
+    lightboxNext?.addEventListener("click", () => updateLightboxContent(currentIndex + 1));
+
+    // Navigasi Keyboard (Escape, Panah Kiri, Panah Kanan)
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox || lightbox.classList.contains("hidden")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") updateLightboxContent(currentIndex - 1);
+      if (e.key === "ArrowRight") updateLightboxContent(currentIndex + 1);
+    });
+  }
+
+  document.addEventListener("astro:page-load", initInteractiveGallery);
+  document.addEventListener("DOMContentLoaded", initInteractiveGallery);
+</script>

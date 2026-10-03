@@ -1,0 +1,42 @@
+---
+/**
+ * Halaman: Galeri Sekolah
+ * Memuat 9 Foto Dokumentasi Kegiatan & Fasilitas [DUMMY]
+ * dengan Filter Kategori Real-Time dan Pop-up Lightbox Interaktif.
+ */
+import Layout from "../layouts/Layout.astro";
+import GaleriGrid from "../components/common/GaleriGrid.astro";
+import SectionHeading from "../components/common/SectionHeading.astro";
+import dummyGaleri from "../data/dummy-galeri.json";
+---
+
+<Layout title="Galeri Dokumentasi | PAUD Sinar Kasih">
+  <!-- Header Halaman -->
+  <div class="bg-gradient-to-b from-amber-50/70 to-white py-12 border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+      <SectionHeading
+        badge="DOKUMENTASI SEKOLAH"
+        judul="Galeri Aktivitas & Fasilitas"
+        subjudul="Geser kursor ke foto atau klik gambar untuk melihat tampilan diperbesar, serta pilih kategori untuk menyaring dokumentasi."
+        align="left"
+      />
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-10">
+    
+
+    <!-- 9 Foto Placeholder Kegiatan + Filter Real-Time + Lightbox Modal -->
+    <GaleriGrid
+      items={dummyGaleri.foto}
+      categories={dummyGaleri.kategori}
+      columns={3}
+    />
+
+    <!-- Catatan Privasi Murid -->
+    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-500 reveal">
+      * Catatan: Publikasi dokumentasi foto murid nantinya akan selalu mematuhi persetujuan (*informed consent*) dari orang tua/wali murid demi privasi dan keamanan anak.
+    </div>
+
+  </div>
+</Layout>

@@ -1,0 +1,236 @@
+---
+/**
+ * Halaman: Visi & Misi
+ * Memuat Kotak Pernyataan Visi Oranye dengan Motif Tepian Khas Sinar Kasih,
+ * Butir Misi (Grid 2x2 dengan Angka Tipografi Besar Warna Amber),
+ * dan Poin Tujuan Pembelajaran (Panel Berlatar Lembut Krem/Amber Muda).
+ */
+import Layout from "../layouts/Layout.astro";
+import dummyVisiMisi from "../data/dummy-visi-misi.json";
+---
+
+<Layout title="Visi & Misi | PAUD Sinar Kasih">
+  <!-- Header Halaman -->
+  <div class="bg-gradient-to-b from-amber-50/70 to-white py-6 sm:py-8 border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+        Visi, Misi & Tujuan
+      </h1>
+      <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
+        Pedoman kami dalam menanamkan budi pekerti, kemandirian, dan keceriaan pada setiap anak didik.
+      </p>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12 sm:space-y-16">
+
+    <!-- 1. Kotak Pernyataan Visi dengan Background Oranye & Motif Tepian Memudar ke Tengah -->
+    <div class="group bg-gradient-to-br from-amber-500 via-amber-500 to-amber-600 rounded-3xl p-8 sm:p-14 text-white shadow-lg hover:shadow-xl hover:shadow-amber-500/20 transition-all duration-300 text-center relative overflow-hidden border border-amber-400/30 reveal">
+      
+      <!-- ================= MOTIF TEPI MEMUDAR KE TENGAH ================= -->
+      
+      <!-- Layer 1: Pola Tekstur Polkadot & Sparkle di Sepanjang Tepi (Memudar Halus ke Tengah) -->
+      <div 
+        class="absolute inset-0 pointer-events-none select-none text-white opacity-25"
+        style="mask-image: radial-gradient(ellipse 65% 55% at 50% 50%, transparent 20%, rgba(0, 0, 0, 0.4) 60%, black 100%); -webkit-mask-image: radial-gradient(ellipse 65% 55% at 50% 50%, transparent 20%, rgba(0, 0, 0, 0.4) 60%, black 100%);"
+        aria-hidden="true"
+      >
+        <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="motif-paud-tepi" width="40" height="40" patternUnits="userSpaceOnUse">
+              <!-- Bintik Polkadot Ceria -->
+              <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+              <circle cx="28" cy="28" r="1.5" fill="currentColor" />
+              <circle cx="34" cy="12" r="1" fill="currentColor" />
+              <circle cx="14" cy="32" r="1" fill="currentColor" />
+              <!-- Sparkle Bintang 4 Sisi -->
+              <path d="M20 4 C20 7, 21 8, 24 8 C21 8, 20 9, 20 12 C20 9, 19 8, 16 8 C19 8, 20 7, 20 4 Z" fill="currentColor" />
+              <path d="M36 28 C36 30, 36.7 30.7, 38.7 30.7 C36.7 30.7, 36 31.4, 36 33.4 C36 31.4, 35.3 30.7, 33.3 30.7 C35.3 30.7, 36 30, 36 28 Z" fill="currentColor" />
+              <path d="M6 24 C6 25.5, 6.5 26, 8 26 C6.5 26, 6 26.5, 6 28 C6 26.5, 5.5 26, 4 26 C5.5 26, 6 25.5, 6 24 Z" fill="currentColor" />
+              <!-- Cincin Kecil Ceria -->
+              <circle cx="22" cy="34" r="2" fill="none" stroke="currentColor" stroke-width="0.8" />
+              <circle cx="3" cy="3" r="2.5" fill="none" stroke="currentColor" stroke-width="0.8" stroke-dasharray="1.5 1.5" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#motif-paud-tepi)" />
+        </svg>
+      </div>
+
+      <!-- Layer 2: Ornamen Sudut Khas "Sinar Kasih" (Memudar ke Arah Tengah) -->
+
+      <!-- Sudut Kiri Atas: Sinar Matahari & Pancaran Fajar -->
+      <div 
+        class="absolute -top-6 -left-6 sm:-top-8 sm:-left-8 w-44 h-44 sm:w-60 sm:h-60 pointer-events-none select-none text-white opacity-30 transition-transform duration-500 group-hover:scale-105"
+        style="mask-image: radial-gradient(circle at 15% 15%, black 35%, transparent 75%); -webkit-mask-image: radial-gradient(circle at 15% 15%, black 35%, transparent 75%);"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 200 200" fill="none" class="w-full h-full stroke-current">
+          <!-- Lingkaran Inti Matahari -->
+          <circle cx="30" cy="30" r="22" fill="currentColor" fill-opacity="0.25" stroke-width="2" />
+          <circle cx="30" cy="30" r="32" stroke-width="1.5" stroke-dasharray="4 4" />
+          <circle cx="30" cy="30" r="48" stroke-width="1.5" stroke-dasharray="2 3" opacity="0.7" />
+          <circle cx="30" cy="30" r="66" stroke-width="1" stroke-dasharray="3 5" opacity="0.5" />
+          <circle cx="30" cy="30" r="88" stroke-width="0.8" stroke-dasharray="2 6" opacity="0.3" />
+          <!-- Berkas Sinar Matahari -->
+          <line x1="30" y1="56" x2="30" y2="92" stroke-width="2" stroke-linecap="round" />
+          <line x1="56" y1="30" x2="92" y2="30" stroke-width="2" stroke-linecap="round" />
+          <line x1="48" y1="48" x2="80" y2="80" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="41" y1="54" x2="68" y2="90" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="54" y1="41" x2="90" y2="68" stroke-width="1.5" stroke-linecap="round" />
+          <!-- Sparkle Mini Melayang -->
+          <circle cx="70" cy="22" r="3" fill="currentColor" />
+          <circle cx="22" cy="70" r="3" fill="currentColor" />
+          <circle cx="95" cy="45" r="2" fill="currentColor" />
+          <circle cx="45" cy="95" r="2" fill="currentColor" />
+        </svg>
+      </div>
+
+      <!-- Sudut Kanan Atas: Gugusan Bintang & Sparkle Ceria -->
+      <div 
+        class="absolute -top-6 -right-6 sm:-top-8 sm:-right-8 w-44 h-44 sm:w-60 sm:h-60 pointer-events-none select-none text-white opacity-30 transition-transform duration-500 group-hover:scale-105"
+        style="mask-image: radial-gradient(circle at 85% 15%, black 35%, transparent 75%); -webkit-mask-image: radial-gradient(circle at 85% 15%, black 35%, transparent 75%);"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 200 200" fill="none" class="w-full h-full">
+          <!-- Bintang Utama 8 Sisi -->
+          <path d="M165 35 C165 48, 172 55, 185 55 C172 55, 165 62, 165 75 C165 62, 158 55, 145 55 C158 55, 165 48, 165 35 Z" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.5" />
+          <!-- Bintang Sedang -->
+          <path d="M125 45 C125 53, 129 57, 137 57 C129 57, 125 61, 125 69 C125 61, 121 57, 113 57 C121 57, 125 53, 125 45 Z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.2" />
+          <!-- Bintang Kecil -->
+          <path d="M155 95 C155 100, 157.5 102.5, 162.5 102.5 C157.5 102.5, 155 105, 155 110 C155 105, 152.5 102.5, 147.5 102.5 C152.5 102.5, 155 100, 155 95 Z" fill="currentColor" />
+          <path d="M100 80 C100 84, 102 86, 106 86 C102 86, 100 88, 100 92 C100 88, 98 86, 94 86 C98 86, 100 84, 100 80 Z" fill="currentColor" />
+          <!-- Gelombang Busur Halus -->
+          <path d="M185 90 A50 50 0 0 1 120 25" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.6" />
+          <path d="M185 125 A75 75 0 0 1 90 25" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5" opacity="0.4" />
+          <!-- Titik Gelembung -->
+          <circle cx="135" cy="85" r="2.5" fill="currentColor" />
+          <circle cx="168" cy="118" r="2" fill="currentColor" />
+          <circle cx="112" cy="115" r="3" fill="none" stroke="currentColor" stroke-width="1" />
+        </svg>
+      </div>
+
+      <!-- Sudut Kiri Bawah: Lengkung Pelangi & Riak Kasih -->
+      <div 
+        class="absolute -bottom-6 -left-6 sm:-bottom-8 sm:-left-8 w-44 h-44 sm:w-60 sm:h-60 pointer-events-none select-none text-white opacity-30 transition-transform duration-500 group-hover:scale-105"
+        style="mask-image: radial-gradient(circle at 15% 85%, black 35%, transparent 75%); -webkit-mask-image: radial-gradient(circle at 15% 85%, black 35%, transparent 75%);"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 200 200" fill="none" class="w-full h-full stroke-current">
+          <!-- Lengkungan Pelangi Tumbuh Kembang -->
+          <path d="M25 120 A55 55 0 0 1 105 175" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M25 105 A70 70 0 0 1 120 175" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round" />
+          <path d="M25 90 A85 85 0 0 1 135 175" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round" />
+          <path d="M25 75 A100 100 0 0 1 150 175" stroke-width="1" stroke-dasharray="3 6" opacity="0.6" stroke-linecap="round" />
+          <!-- Elemen Ceria -->
+          <circle cx="50" cy="150" r="4" fill="currentColor" stroke="none" />
+          <circle cx="78" cy="122" r="3" fill="currentColor" stroke="none" />
+          <circle cx="108" cy="148" r="2.5" fill="currentColor" stroke="none" />
+          <circle cx="65" cy="95" r="3" fill="none" stroke-width="1" />
+        </svg>
+      </div>
+
+      <!-- Sudut Kanan Bawah: Bunga Sinar & Harapan Masa Depan -->
+      <div 
+        class="absolute -bottom-6 -right-6 sm:-bottom-8 sm:-right-8 w-44 h-44 sm:w-60 sm:h-60 pointer-events-none select-none text-white opacity-30 transition-transform duration-500 group-hover:scale-105"
+        style="mask-image: radial-gradient(circle at 85% 85%, black 35%, transparent 75%); -webkit-mask-image: radial-gradient(circle at 85% 85%, black 35%, transparent 75%);"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 200 200" fill="none" class="w-full h-full stroke-current">
+          <!-- Kelopak Bunga Berputar -->
+          <circle cx="170" cy="170" r="20" fill="currentColor" fill-opacity="0.2" stroke-width="2" />
+          <circle cx="170" cy="170" r="36" stroke-width="1.5" stroke-dasharray="3 4" />
+          <circle cx="170" cy="170" r="54" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.7" />
+          <circle cx="170" cy="170" r="76" stroke-width="1" stroke-dasharray="4 6" opacity="0.4" />
+          <!-- Pancaran Sinar Diagonal Menuju Tengah -->
+          <line x1="145" y1="145" x2="110" y2="110" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="150" y1="130" x2="120" y2="95" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="130" y1="150" x2="95" y2="120" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="130" cy="120" r="2.5" fill="currentColor" stroke="none" />
+          <circle cx="115" cy="140" r="3" fill="currentColor" stroke="none" />
+        </svg>
+      </div>
+
+      <!-- Layer 3: Hiasan Garis Gelombang Halus di Tepi Atas & Tepi Bawah -->
+      <div 
+        class="absolute inset-x-0 top-0 h-4 pointer-events-none select-none opacity-25"
+        style="mask-image: linear-gradient(to right, black 0%, transparent 40%, transparent 60%, black 100%); -webkit-mask-image: linear-gradient(to right, black 0%, transparent 40%, transparent 60%, black 100%);"
+        aria-hidden="true"
+      >
+        <svg class="w-full h-full text-white" preserveAspectRatio="none" viewBox="0 0 600 16" fill="none">
+          <path d="M0 8 Q 15 0, 30 8 T 60 8 T 90 8 T 120 8 T 150 8 T 180 8 T 210 8 T 240 8 T 270 8 T 300 8 T 330 8 T 360 8 T 390 8 T 420 8 T 450 8 T 480 8 T 510 8 T 540 8 T 570 8 T 600 8" stroke="currentColor" stroke-width="2" fill="none" />
+        </svg>
+      </div>
+
+      <div 
+        class="absolute inset-x-0 bottom-0 h-4 pointer-events-none select-none opacity-25"
+        style="mask-image: linear-gradient(to right, black 0%, transparent 40%, transparent 60%, black 100%); -webkit-mask-image: linear-gradient(to right, black 0%, transparent 40%, transparent 60%, black 100%);"
+        aria-hidden="true"
+      >
+        <svg class="w-full h-full text-white" preserveAspectRatio="none" viewBox="0 0 600 16" fill="none">
+          <path d="M0 8 Q 15 16, 30 8 T 60 8 T 90 8 T 120 8 T 150 8 T 180 8 T 210 8 T 240 8 T 270 8 T 300 8 T 330 8 T 360 8 T 390 8 T 420 8 T 450 8 T 480 8 T 510 8 T 540 8 T 570 8 T 600 8" stroke="currentColor" stroke-width="2" fill="none" />
+        </svg>
+      </div>
+
+      <!-- ================= KONTEN TEKS TENGAH (BERSIH & KONTRAS MAKSIMAL) ================= -->
+      <div class="relative z-10 max-w-3xl mx-auto space-y-4">
+        <span class="inline-block bg-white/20 hover:bg-white/25 border border-white/20 backdrop-blur-xs text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-full shadow-xs transition-colors duration-200">
+          VISI LEMBAGA
+        </span>
+        <!-- Teks Visi (Sangat Kontras & Terbaca Jelas) -->
+        <blockquote class="text-xl sm:text-2xl md:text-3xl font-extrabold leading-snug tracking-tight text-white drop-shadow-xs" style="text-wrap: balance;">
+          "{dummyVisiMisi.visi}"
+        </blockquote>
+        <p class="text-amber-100/90 text-xs sm:text-sm pt-2 font-medium tracking-wide">
+          Komitmen bersama mewujudkan tumbuh kembang anak secara menyeluruh.
+        </p>
+      </div>
+    </div>
+
+    <!-- 2. Section Misi & Tujuan Pembelajaran -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch reveal">
+
+      <!-- Misi (~7/12: Grid 2x2 dengan Angka Besar di Atas Teks) -->
+      <div class="lg:col-span-7 flex flex-col justify-between">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 sm:mb-7">
+            Misi
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-7 sm:gap-y-8">
+            {dummyVisiMisi.misi.map((item, idx) => (
+              <div class="flex flex-col pt-3 border-t border-slate-200/80">
+                <span class="text-3xl sm:text-4xl font-black text-amber-500 tabular-nums leading-none mb-2.5">
+                  {idx + 1}
+                </span>
+                <p class="text-sm sm:text-base text-slate-800 leading-relaxed font-medium">
+                  {item}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Tujuan Pembelajaran (~5/12: Panel Berlatar Lembut Tanpa Border & Tanpa Shadow) -->
+      <div class="lg:col-span-5 flex flex-col justify-between">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 sm:mb-7">
+            Tujuan Pembelajaran
+          </h2>
+
+          <div class="bg-amber-50/80 rounded-2xl sm:rounded-3xl p-6 sm:p-7">
+            <ul class="divide-y divide-amber-200/60">
+              {dummyVisiMisi.tujuan.map((item) => (
+                <li class="py-3.5 first:pt-0 last:pb-0 text-[15px] sm:text-base text-slate-700 leading-relaxed font-normal">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</Layout>

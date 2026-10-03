@@ -1,0 +1,125 @@
+---
+/**
+ * Komponen Reusable: Footer
+ * Menampilkan ringkasan profil, menu navigasi, kontak singkat dummy,
+ * akun media sosial dummy, dan tombol WhatsApp (Emerald).
+ */
+import dummySekolah from "../../data/dummy-sekolah.json";
+import dummyKontak from "../../data/dummy-kontak.json";
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="bg-slate-900 text-slate-300 mt-20 border-t-4 border-amber-500">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+      
+      <!-- Kolom 1: Profil & Legalitas (Data Dummy) -->
+      <div class="md:col-span-1 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold text-xl shadow-xs">
+            ☀️
+          </div>
+          <div>
+            <!-- Nama Sekolah -->
+            <h3 class="text-white font-bold text-lg">{dummySekolah.namaSekolah}</h3>
+            {dummySekolah._status === "asli" ? (
+              <p class="text-xs text-amber-400 font-mono tracking-wide">{dummySekolah.npsn}</p>
+            ) : (
+              <p class="text-xs text-slate-400">Kota Kupang, Nusa Tenggara Timur</p>
+            )}
+          </div>
+        </div>
+        <!-- Deskripsi Singkat -->
+        <p class="text-sm text-slate-400 leading-relaxed">
+          {dummySekolah.deskripsiSingkat}
+        </p>
+        {dummySekolah._status === "asli" && (
+          <div class="inline-block bg-slate-800 border border-slate-700 rounded-lg px-3 py-1 text-xs text-amber-300">
+            Akreditasi: {dummySekolah.akreditasi}
+          </div>
+        )}
+      </div>
+
+      <!-- Kolom 2: Navigasi Cepat Halaman -->
+      <div>
+        <h4 class="text-white font-bold mb-4 text-xs tracking-wider uppercase">Menu Halaman</h4>
+        <ul class="space-y-2.5 text-sm text-slate-400">
+          <li><a href="/" class="hover:text-amber-400 transition">Beranda</a></li>
+          <li><a href="/profil" class="hover:text-amber-400 transition">Profil Sekolah</a></li>
+          <li><a href="/visi-misi" class="hover:text-amber-400 transition">Visi & Misi</a></li>
+          <li><a href="/program" class="hover:text-amber-400 transition">Program Belajar</a></li>
+          <li><a href="/guru" class="hover:text-amber-400 transition">Guru & Staf</a></li>
+          <li><a href="/galeri" class="hover:text-amber-400 transition">Galeri Kegiatan</a></li>
+          <li><a href="/kontak" class="hover:text-amber-400 transition">Kontak & Lokasi</a></li>
+        </ul>
+      </div>
+
+      <!-- Kolom 3: Kontak Singkat & Tombol WA (Emerald) -->
+      <div>
+        <h4 class="text-white font-bold mb-4 text-xs tracking-wider uppercase">Kontak Sekolah</h4>
+        <div class="space-y-2.5 text-sm text-slate-400">
+          <!-- [ASLI] Alamat Singkat -->
+          <p class="leading-relaxed">
+            📍 {dummyKontak.alamat.jalan}, {dummyKontak.alamat.kota}
+          </p>
+          <!-- [DUMMY] Nomor Telepon -->
+          <p>
+            📞 {dummyKontak.kontak.telepon}
+          </p>
+          <!-- [ASLI] WhatsApp Resmi -->
+          <p>
+            📱 {dummyKontak.kontak.whatsapp}
+          </p>
+          <!-- [ASLI] Email Resmi Sekolah -->
+          <p>
+            ✉️ {dummyKontak.kontak.email}
+          </p>
+        </div>
+
+        <!-- Tombol WhatsApp Resmi (Khusus Emerald) -->
+        <div class="pt-4">
+          <a
+            href={dummyKontak.kontak.whatsappLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition active:scale-95"
+          >
+            <span>💬 Chat WhatsApp Kami</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Kolom 4: Media Sosial -->
+      <div>
+        <h4 class="text-white font-bold mb-4 text-xs tracking-wider uppercase">Media Sosial</h4>
+        <p class="text-xs text-slate-400 mb-3 leading-relaxed">
+          Kanal media sosial resmi sekolah:
+        </p>
+        <ul class="space-y-2 text-xs text-slate-400">
+          {dummyKontak.sosialMedia.map((sosmed) => (
+            <li class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <a
+                href={sosmed.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:text-amber-400 transition truncate"
+              >
+                {sosmed.username}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Garis Pemisah & Hak Cipta -->
+    <div class="pt-8 border-t border-slate-800 text-center text-xs text-slate-500">
+      <p>
+        © {currentYear} PAUD Sinar Kasih. Seluruh hak cipta dilindungi.
+      </p>
+    </div>
+  </div>
+</footer>

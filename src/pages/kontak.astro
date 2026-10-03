@@ -1,0 +1,256 @@
+---
+/**
+ * Halaman: Kontak & Lokasi
+ * Memuat Alamat Resmi Kupang (sesuai Google Maps yang diberikan),
+ * No Telepon Dummy, WhatsApp, Jam Operasional, Embed Peta Google Maps,
+ * serta Formulir Kontak Sederhana Interaktif (Tampilan / Mailto MURNI TANPA DATABASE).
+ */
+import Layout from "../layouts/Layout.astro";
+import SectionHeading from "../components/common/SectionHeading.astro";
+import dummyKontak from "../data/dummy-kontak.json";
+---
+
+<Layout title="Kontak & Lokasi | PAUD Sinar Kasih">
+  <!-- Header Halaman -->
+  <div class="bg-gradient-to-b from-amber-50/70 to-white py-12 border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+      <SectionHeading
+        badge="HUBUNGI KAMI"
+        judul="Kontak & Informasi Lokasi"
+        subjudul="Kunjungi sekolah kami atau hubungi kami untuk informasi seputar pendaftaran tahun ajaran baru."
+        align="left"
+      />
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+    
+
+    <!-- Grid Informasi Kontak & Peta -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Kolom Kiri: Detail Kontak & Jam Operasional -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <!-- Kartu Alamat -->
+        <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 hover:border-amber-300 card-interactive space-y-2 reveal">
+          <div class="flex items-center gap-2 text-amber-600 font-bold text-sm">
+            <span>📍</span>
+            <span>Alamat Sekolah</span>
+          </div>
+          <!-- Alamat Real Sesuai Google Maps -->
+          <p class="text-sm text-slate-800 leading-relaxed font-semibold">
+            {dummyKontak.alamat.jalan}
+          </p>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Kelurahan {dummyKontak.alamat.kelurahan}, Kecamatan {dummyKontak.alamat.kecamatan}, {dummyKontak.alamat.kota}, {dummyKontak.alamat.provinsi}
+          </p>
+          <div class="pt-2">
+            <a
+              href={dummyKontak.peta.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-700 underline"
+            >
+              <span>Buka di Google Maps Langsung</span>
+              <span class="transition-transform duration-200 group-hover:translate-x-0.5">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Kartu Telepon, WhatsApp & Email -->
+        <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 hover:border-amber-300 card-interactive space-y-4 reveal delay-75">
+          <div class="flex items-center gap-2 text-amber-600 font-bold text-sm">
+            <span>📞</span>
+            <span>Saluran Komunikasi</span>
+          </div>
+          <div class="space-y-2.5 text-sm text-slate-700">
+            <!-- Telepon -->
+            <p class="flex items-center justify-between">
+              <span class="text-slate-500">Telepon:</span>
+              <span class="font-medium text-slate-900">{dummyKontak.kontak.telepon}</span>
+            </p>
+            <!-- WhatsApp Resmi -->
+            <p class="flex items-center justify-between">
+              <span class="text-slate-500">WhatsApp:</span>
+              <span class="font-medium text-slate-900">{dummyKontak.kontak.whatsapp}</span>
+            </p>
+            <!-- Email Resmi -->
+            <p class="flex items-center justify-between">
+              <span class="text-slate-500">Email:</span>
+              <span class="font-medium text-slate-900">{dummyKontak.kontak.email}</span>
+            </p>
+          </div>
+
+          <!-- Tombol WhatsApp Resmi (Khusus Emerald) -->
+          <div class="pt-2">
+            <a
+              href={dummyKontak.kontak.whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group inline-flex items-center justify-center gap-2 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-4 rounded-xl shadow-sm hover:shadow-md hover:shadow-emerald-600/25 btn-interactive text-sm"
+            >
+              <span class="transition-transform duration-200 group-hover:scale-110">💬</span>
+              <span>Chat WhatsApp Kami</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Kartu Jam Layanan / Operasional -->
+        <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 hover:border-amber-300 card-interactive space-y-3 reveal delay-150">
+          <div class="flex items-center gap-2 text-amber-600 font-bold text-sm">
+            <span>🕒</span>
+            <span>Jam Operasional Layanan</span>
+          </div>
+          <div class="space-y-2.5 text-xs sm:text-sm">
+            {dummyKontak.jamOperasional.map((jam) => (
+              <div class="flex justify-between border-b border-slate-100 pb-2 last:border-none last:pb-0">
+                <span class="text-slate-600">{jam.hari}</span>
+                <span class="font-semibold text-slate-800 text-right">{jam.jam}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Kolom Kanan: Peta Google Maps Embed -->
+      <div class="lg:col-span-7 flex flex-col reveal delay-150">
+        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 hover:border-amber-300 transition-colors shadow-xs h-full flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+                <span>🗺️</span>
+                <span>Peta Lokasi PAUD Sinar Kasih (Kupang)</span>
+              </h2>
+              <span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200">
+                Bakunase, Kota Kupang
+              </span>
+            </div>
+            
+            <!-- Embed Google Maps -->
+            <div class="w-full min-h-[380px] lg:min-h-[460px] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 relative">
+              <iframe
+                title="Peta Lokasi PAUD Sinar Kasih Kupang"
+                src={dummyKontak.peta.embedUrl}
+                width="100%"
+                height="100%"
+                class="border-0 w-full h-full min-h-[380px] lg:min-h-[460px]"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+          </div>
+
+          <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <span>Titik koordinat: PAUD Sinar Kasih, Bakunase, Kota Raja, Kota Kupang.</span>
+            <a
+              href={dummyKontak.peta.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-bold text-amber-600 hover:text-amber-700 underline"
+            >
+              Buka di Aplikasi Google Maps ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Formulir Pesan Sederhana Interaktif (MURNI TAMPILAN / MAILTO — TANPA BACKEND / DATABASE) -->
+    <div class="bg-white p-7 sm:p-10 rounded-3xl border border-slate-200/80 shadow-xs max-w-3xl mx-auto reveal">
+      <div class="text-center max-w-xl mx-auto mb-8 space-y-2">
+        <span class="text-xs font-bold text-amber-600 uppercase tracking-wider bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+          FORMULIR PESAN SEDERHANA
+        </span>
+        <h3 class="text-2xl font-bold text-slate-900">Kirim Pesan atau Pertanyaan</h3>
+        <p class="text-xs sm:text-sm text-slate-500">
+          Form ini menggunakan protokol kirim email perangkat Anda secara langsung (tanpa menyimpan data ke server atau database).
+        </p>
+      </div>
+
+      <!-- Notifikasi Konfirmasi Interaktif -->
+      <div
+        id="contact-feedback"
+        class="hidden mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold items-center gap-2.5"
+      >
+        <span>✅</span>
+        <span>Terima kasih! Membuka aplikasi email Anda untuk mengirimkan pesan ke PAUD Sinar Kasih...</span>
+      </div>
+
+      <form
+        id="contact-form"
+        action={`mailto:${dummyKontak.kontak.email}`}
+        method="GET"
+        enctype="text/plain"
+        class="space-y-5"
+      >
+        <div>
+          <label for="nama" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+            Nama Lengkap Orang Tua / Wali
+          </label>
+          <input
+            type="text"
+            id="nama"
+            name="subject"
+            placeholder="Contoh: Bapak Anton / Ibu Maria"
+            required
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
+          />
+        </div>
+
+        <div>
+          <label for="kontak" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+            Nomor WhatsApp / Email Anda
+          </label>
+          <input
+            type="text"
+            id="kontak"
+            placeholder="Contoh: 0812-xxxx-xxxx"
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
+          />
+        </div>
+
+        <div>
+          <label for="pesan" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+            Pesan / Pertanyaan
+          </label>
+          <textarea
+            id="pesan"
+            name="body"
+            rows="4"
+            placeholder="Tuliskan pertanyaan seputar kelompok belajar, usia pendaftaran, atau kunjungan sekolah..."
+            required
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="group w-full sm:w-auto px-8 py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow-sm hover:shadow-md hover:shadow-amber-500/25 btn-interactive text-sm cursor-pointer inline-flex items-center justify-center gap-2"
+        >
+          <span>Kirim via Email Aplikasi</span>
+          <span class="transition-transform duration-200 group-hover:translate-x-1">✉️</span>
+        </button>
+      </form>
+    </div>
+
+  </div>
+</Layout>
+
+<script>
+  function initContactForm() {
+    const form = document.getElementById("contact-form") as HTMLFormElement | null;
+    const feedback = document.getElementById("contact-feedback");
+    if (!form || !feedback) return;
+
+    form.addEventListener("submit", () => {
+      feedback.classList.remove("hidden");
+      feedback.classList.add("flex");
+    });
+  }
+
+  document.addEventListener("astro:page-load", initContactForm);
+  document.addEventListener("DOMContentLoaded", initContactForm);
+</script>

@@ -1,0 +1,314 @@
+---
+/**
+ * Komponen Reusable: Navbar
+ * Navigasi utama dengan:
+ * 1. Desktop: Sliding Hover Pill & Gliding Underline Indicator
+ * 2. Mobile: Tombol Garis 3 (Hamburger) dengan animasi Morphing ke 'X',
+ *    Panel Menu Slide-Down halus (CSS Grid transition), dan Staggered Item Reveal bersih tanpa emotikon.
+ */
+const navLinks = [
+  { href: "/", label: "Beranda" },
+  { href: "/profil", label: "Profil" },
+  { href: "/visi-misi", label: "Visi & Misi" },
+  { href: "/program", label: "Program" },
+  { href: "/guru", label: "Guru & Staf" },
+  { href: "/galeri", label: "Galeri" },
+  { href: "/kontak", label: "Kontak" },
+];
+
+// Normalisasi URL untuk akurasi active state terlepas dari trailing slash
+const normalizePath = (p: string) => p.replace(/\/+$/, "") || "/";
+const currentPath = normalizePath(Astro.url.pathname);
+---
+
+
+<!-- Top Banner Penanda Pratinjau (Tidak Menempel saat Scroll) -->
+<div class="bg-amber-500 text-white text-xs py-1.5 px-4 text-center font-medium tracking-wide">
+  <span class="inline-block bg-amber-700 px-1.5 py-0.5 rounded text-[10px] uppercase font-bold mr-1">Preview</span>
+  <span class="hidden sm:inline">Website ini menggunakan <strong class="underline decoration-white/70">data contoh</strong> menunggu hasil wawancara resmi dengan pihak PAUD Sinar Kasih.</span>
+  <span class="sm:hidden">Isi masih contoh, menunggu data resmi.</span>
+</div>
+
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-xs border-b border-slate-200">
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-20 bg-white/95 backdrop-blur-md">
+    <div class="flex items-center justify-between h-16 sm:h-20">
+      
+      <!-- Brand / Logo PAUD -->
+      <a href="/" class="flex items-center gap-3 group focus-visible:outline-2 focus-visible:outline-amber-500 rounded-xl">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-2xl shadow-xs group-hover:bg-amber-500 group-hover:text-white group-hover:rotate-12 group-hover:scale-105 transition duration-300">
+          ☀️
+        </div>
+        <div class="flex flex-col">
+          <span class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight group-hover:text-amber-600 transition">
+            PAUD Sinar Kasih
+          </span>
+          <span class="text-[11px] sm:text-xs text-slate-500 font-medium">
+            Pendidikan Anak Usia Dini
+          </span>
+        </div>
+      </a>
+
+      <!-- Navigasi Desktop dengan Sliding Pill & Gliding Underline -->
+      <nav
+        id="desktop-nav"
+        class="hidden md:flex items-center gap-1 relative py-1"
+        aria-label="Navigasi Utama"
+      >
+        <!-- Elemen Latar Pill Mengambang (Bergeser Mulus Mengikuti Kursor) -->
+        <span
+          id="nav-sliding-pill"
+          class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-xl bg-amber-50/95 border border-amber-200/80 shadow-2xs opacity-0 transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] z-0"
+        ></span>
+
+        <!-- Elemen Garis Bawah Oranye Mengambang (Bergeser Mulus Mengikuti Kursor) -->
+        <span
+          id="nav-sliding-line"
+          class="pointer-events-none absolute bottom-1.5 left-0 h-[2.5px] rounded-full bg-amber-500 opacity-0 transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] z-10"
+        ></span>
+
+        {navLinks.map((link) => {
+          const isHome = link.href === "/";
+          const isActive = isHome ? currentPath === "/" : currentPath.startsWith(link.href);
+          return (
+            <a
+              href={link.href}
+              data-nav-item
+              data-active={isActive ? "true" : "false"}
+              aria-current={isActive ? "page" : undefined}
+              class={`relative z-10 px-3.5 py-2 rounded-xl text-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-amber-500 ${
+                isActive
+                  ? "text-amber-700 font-bold data-[ssr-fallback]:bg-amber-50"
+                  : "text-slate-600 font-medium hover:text-amber-700"
+              }`}
+              data-ssr-fallback={isActive ? "" : undefined}
+            >
+              {link.label}
+            </a>
+          );
+        })}
+        
+        <!-- Tombol Aksi Kontak (Amber Interaktif) -->
+        <a
+          href="/kontak"
+          class="relative z-10 ml-3 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-xl shadow-xs hover:shadow-md hover:shadow-amber-500/25 btn-interactive focus-visible:outline-2 focus-visible:outline-amber-500 group"
+        >
+          <span>Hubungi Sekolah</span>
+          <span class="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+        </a>
+      </nav>
+
+      <!-- Tombol Hamburger Mobile Interaktif (Garis 3 Morphing ke X) -->
+      <button
+        id="mobile-menu-button"
+        type="button"
+        class="md:hidden relative inline-flex items-center justify-center w-11 h-11 rounded-2xl border border-slate-200/80 bg-slate-50/80 text-slate-700 hover:text-amber-600 hover:bg-amber-50 hover:border-amber-200 active:scale-90 focus-visible:outline-2 focus-visible:outline-amber-500 transition-all duration-300 cursor-pointer"
+        aria-label="Buka menu navigasi"
+        aria-expanded="false"
+      >
+        <div class="w-5 h-4 relative flex flex-col justify-between items-center pointer-events-none">
+          <!-- Garis 1 (Atas) -->
+          <span
+            id="bar-1"
+            class="w-full h-[2.5px] bg-current rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          ></span>
+          <!-- Garis 2 (Tengah) -->
+          <span
+            id="bar-2"
+            class="w-full h-[2.5px] bg-current rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          ></span>
+          <!-- Garis 3 (Bawah) -->
+          <span
+            id="bar-3"
+            class="w-full h-[2.5px] bg-current rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          ></span>
+        </div>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Menu Dropdown Mobile (Teks Bersih Tanpa Emotikon) -->
+  <div
+    id="mobile-menu-wrapper"
+    class="md:hidden grid grid-rows-[0fr] opacity-0 pointer-events-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-t border-transparent bg-white shadow-xl relative z-20"
+  >
+    <div class="overflow-hidden">
+      <div class="px-4 pt-3 pb-5 space-y-1">
+        {navLinks.map((link, index) => {
+          const isHome = link.href === "/";
+          const isActive = isHome ? currentPath === "/" : currentPath.startsWith(link.href);
+          return (
+            <a
+              href={link.href}
+              data-mobile-item
+              style={`transition-delay: ${index * 35}ms`}
+              aria-current={isActive ? "page" : undefined}
+              class={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold opacity-0 -translate-x-3 transition-all duration-300 active:scale-98 ${
+                isActive
+                  ? "text-amber-800 bg-amber-50 border-l-4 border-amber-500"
+                  : "text-slate-700 hover:text-amber-600 hover:bg-slate-50 hover:translate-x-1"
+              }`}
+            >
+              <span>{link.label}</span>
+              <span class={`text-xs transition-transform duration-200 ${isActive ? "text-amber-600 font-bold" : "text-slate-400"}`}>
+                →
+              </span>
+            </a>
+          );
+        })}
+
+        <div
+          data-mobile-item
+          style={`transition-delay: ${navLinks.length * 35}ms`}
+          class="pt-2 opacity-0 -translate-x-3 transition-all duration-300"
+        >
+          <a
+            href="/kontak"
+            class="flex items-center justify-center gap-2 w-full text-center px-4 py-3.5 text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 rounded-xl shadow-sm shadow-amber-500/25 btn-interactive"
+          >
+            <span>Hubungi Sekolah</span>
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backdrop Gelap Lembut saat Menu Mobile Terbuka -->
+  <div
+    id="mobile-menu-backdrop"
+    class="fixed inset-0 top-24 bg-slate-900/30 backdrop-blur-[1px] opacity-0 pointer-events-none transition-opacity duration-300 md:hidden z-10"
+  ></div>
+</header>
+
+<script>
+  function initNavbarInteractions() {
+    // 1. Desktop Sliding Pill & Gliding Underline
+    const nav = document.getElementById("desktop-nav");
+    const pill = document.getElementById("nav-sliding-pill");
+    const line = document.getElementById("nav-sliding-line");
+    const items = nav ? Array.from(nav.querySelectorAll<HTMLAnchorElement>("[data-nav-item]")) : [];
+
+    if (nav && pill && line && items.length > 0) {
+      let activeItem = items.find((el) => el.getAttribute("data-active") === "true") || items[0];
+
+      items.forEach((el) => el.removeAttribute("data-ssr-fallback"));
+
+      function moveIndicatorTo(target: HTMLElement, isHover = false) {
+        if (!nav || !pill || !line) return;
+        const navRect = nav.getBoundingClientRect();
+        const itemRect = target.getBoundingClientRect();
+
+        const left = itemRect.left - navRect.left;
+        const width = itemRect.width;
+
+        pill.style.width = `${width}px`;
+        pill.style.transform = `translateX(${left}px)`;
+        pill.style.opacity = "1";
+
+        const linePadding = 14;
+        const lineWidth = Math.max(width - linePadding * 2, 18);
+        const lineLeft = left + linePadding;
+
+        line.style.width = `${lineWidth}px`;
+        line.style.transform = `translateX(${lineLeft}px)`;
+        line.style.opacity = isHover ? "0.9" : "1";
+      }
+
+      requestAnimationFrame(() => {
+        moveIndicatorTo(activeItem, false);
+      });
+
+      items.forEach((item) => {
+        item.addEventListener("mouseenter", () => {
+          moveIndicatorTo(item, item !== activeItem);
+        });
+
+        item.addEventListener("click", () => {
+          activeItem = item;
+          moveIndicatorTo(item, false);
+        });
+      });
+
+      nav.addEventListener("mouseleave", () => {
+        moveIndicatorTo(activeItem, false);
+      });
+
+      window.addEventListener("resize", () => {
+        moveIndicatorTo(activeItem, false);
+      });
+    }
+
+    // 2. Mobile Hamburger Button (Morphing 3 Garis -> X + Staggered Menu Drawer)
+    const btn = document.getElementById("mobile-menu-button");
+    const wrapper = document.getElementById("mobile-menu-wrapper");
+    const backdrop = document.getElementById("mobile-menu-backdrop");
+
+    if (btn && wrapper) {
+      const newBtn = btn.cloneNode(true) as HTMLButtonElement;
+      btn.parentNode?.replaceChild(newBtn, btn);
+
+      const bar1 = newBtn.querySelector("#bar-1") as HTMLElement | null;
+      const bar2 = newBtn.querySelector("#bar-2") as HTMLElement | null;
+      const bar3 = newBtn.querySelector("#bar-3") as HTMLElement | null;
+      const mobileItems = wrapper.querySelectorAll<HTMLElement>("[data-mobile-item]");
+
+      function setMenuState(open: boolean) {
+        newBtn.setAttribute("aria-expanded", String(open));
+
+        if (open) {
+          newBtn.classList.add("bg-amber-50", "border-amber-300", "text-amber-600", "rotate-90");
+          newBtn.classList.remove("bg-slate-50/80", "border-slate-200/80", "text-slate-700");
+
+          bar1?.classList.add("translate-y-[6.75px]", "rotate-45");
+          bar2?.classList.add("opacity-0", "scale-x-0");
+          bar3?.classList.add("-translate-y-[6.75px]", "-rotate-45");
+
+          wrapper?.classList.remove("grid-rows-[0fr]", "opacity-0", "pointer-events-none", "border-transparent");
+          wrapper?.classList.add("grid-rows-[1fr]", "opacity-100", "pointer-events-auto", "border-slate-100");
+
+          requestAnimationFrame(() => {
+            mobileItems.forEach((item) => {
+              item.classList.remove("opacity-0", "-translate-x-3");
+              item.classList.add("opacity-100", "translate-x-0");
+            });
+          });
+
+          backdrop?.classList.remove("opacity-0", "pointer-events-none");
+          backdrop?.classList.add("opacity-100", "pointer-events-auto");
+        } else {
+          newBtn.classList.remove("bg-amber-50", "border-amber-300", "text-amber-600", "rotate-90");
+          newBtn.classList.add("bg-slate-50/80", "border-slate-200/80", "text-slate-700");
+
+          bar1?.classList.remove("translate-y-[6.75px]", "rotate-45");
+          bar2?.classList.remove("opacity-0", "scale-x-0");
+          bar3?.classList.remove("-translate-y-[6.75px]", "-rotate-45");
+
+          mobileItems.forEach((item) => {
+            item.classList.add("opacity-0", "-translate-x-3");
+            item.classList.remove("opacity-100", "translate-x-0");
+          });
+
+          wrapper?.classList.add("grid-rows-[0fr]", "opacity-0", "pointer-events-none", "border-transparent");
+          wrapper?.classList.remove("grid-rows-[1fr]", "opacity-100", "pointer-events-auto", "border-slate-100");
+
+          backdrop?.classList.add("opacity-0", "pointer-events-none");
+          backdrop?.classList.remove("opacity-100", "pointer-events-auto");
+        }
+      }
+
+      newBtn.addEventListener("click", () => {
+        const isOpen = newBtn.getAttribute("aria-expanded") === "true";
+        setMenuState(!isOpen);
+      });
+
+      backdrop?.addEventListener("click", () => {
+        setMenuState(false);
+      });
+    }
+  }
+
+  document.addEventListener("astro:page-load", initNavbarInteractions);
+  document.addEventListener("DOMContentLoaded", initNavbarInteractions);
+</script>
