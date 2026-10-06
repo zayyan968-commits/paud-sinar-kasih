@@ -13,10 +13,10 @@ import dummyVisiMisi from "../data/dummy-visi-misi.json";
   <!-- Header Halaman -->
   <div class="bg-gradient-to-b from-amber-50/70 to-white py-6 sm:py-8 border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
-      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+      <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight">
         Visi, Misi & Tujuan
       </h1>
-      <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
+      <p class="text-slate-600 text-copy mt-2 max-w-2xl leading-relaxed">
         Pedoman kami dalam menanamkan budi pekerti, kemandirian, dan keceriaan pada setiap anak didik.
       </p>
     </div>
@@ -173,14 +173,14 @@ import dummyVisiMisi from "../data/dummy-visi-misi.json";
 
       <!-- ================= KONTEN TEKS TENGAH (BERSIH & KONTRAS MAKSIMAL) ================= -->
       <div class="relative z-10 max-w-3xl mx-auto space-y-4">
-        <span class="inline-block bg-white/20 hover:bg-white/25 border border-white/20 backdrop-blur-xs text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-full shadow-xs transition-colors duration-200">
+        <span class="inline-block bg-white/20 hover:bg-white/25 border border-white/20 backdrop-blur-xs text-small font-bold tracking-wider uppercase px-4 py-1.5 rounded-full shadow-xs transition-colors duration-200">
           VISI LEMBAGA
         </span>
         <!-- Teks Visi (Sangat Kontras & Terbaca Jelas) -->
-        <blockquote class="text-xl sm:text-2xl md:text-3xl font-extrabold leading-snug tracking-tight text-white drop-shadow-xs" style="text-wrap: balance;">
+        <blockquote class="text-statement font-extrabold leading-snug tracking-tight text-white drop-shadow-xs" style="text-wrap: balance;">
           "{dummyVisiMisi.visi}"
         </blockquote>
-        <p class="text-amber-100/90 text-xs sm:text-sm pt-2 font-medium tracking-wide">
+        <p class="text-amber-100/90 text-small pt-2 font-medium tracking-wide">
           Komitmen bersama mewujudkan tumbuh kembang anak secara menyeluruh.
         </p>
       </div>
@@ -192,7 +192,7 @@ import dummyVisiMisi from "../data/dummy-visi-misi.json";
       <!-- Misi (~7/12: Grid 2x2 dengan Angka Besar di Atas Teks) -->
       <div class="lg:col-span-7 flex flex-col justify-between">
         <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 sm:mb-7">
+          <h2 class="text-section-title font-bold text-slate-900 mb-6 sm:mb-7">
             Misi
           </h2>
 
@@ -202,7 +202,7 @@ import dummyVisiMisi from "../data/dummy-visi-misi.json";
                 <span class="text-3xl sm:text-4xl font-black text-amber-500 tabular-nums leading-none mb-2.5">
                   {idx + 1}
                 </span>
-                <p class="text-sm sm:text-base text-slate-800 leading-relaxed font-medium">
+                <p class="text-copy text-slate-800 leading-relaxed font-medium">
                   {item}
                 </p>
               </div>
@@ -214,14 +214,14 @@ import dummyVisiMisi from "../data/dummy-visi-misi.json";
       <!-- Tujuan Pembelajaran (~5/12: Panel Berlatar Lembut Tanpa Border & Tanpa Shadow) -->
       <div class="lg:col-span-5 flex flex-col justify-between">
         <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-6 sm:mb-7">
+          <h2 class="text-section-title font-bold text-slate-900 mb-6 sm:mb-7">
             Tujuan Pembelajaran
           </h2>
 
           <div class="bg-amber-50/80 rounded-2xl sm:rounded-3xl p-6 sm:p-7">
             <ul class="divide-y divide-amber-200/60">
               {dummyVisiMisi.tujuan.map((item) => (
-                <li class="py-3.5 first:pt-0 last:pb-0 text-[15px] sm:text-base text-slate-700 leading-relaxed font-normal">
+                <li class="py-3.5 first:pt-0 last:pb-0 text-copy text-slate-700 leading-relaxed font-normal">
                   {item}
                 </li>
               ))}

@@ -60,6 +60,10 @@ npm run cek-dummy
 4. **Buka di Browser**:
    Akses `http://localhost:4321/` di peramban web Anda.
 
+### Cara Cepat Otomatis (Windows):
+Cukup klik dua kali file `start-server.bat` di root proyek. Skrip akan otomatis memeriksa dependensi, menyalakan server di port 4321, dan membuka peramban setelah server siap.
+Untuk menghentikan server: tekan `Ctrl+C` di jendela terminal server atau tutup jendela server tersebut.
+
 ---
 
 ## 📁 Struktur Folder Proyek
@@ -149,13 +153,28 @@ Cukup buka dan perbarui file data JSON di folder `src/data/`:
    ```bash
    npm run cek-dummy
    ```
-3. Ketika seluruh file (6 dari 6) telah berstatus `"asli"`, buka [src/components/layout/Navbar.astro](file:///d:/paud-sinar-kasih/src/components/layout/Navbar.astro) dan hapus atau komentari blok banner penanda preview di bagian atas:
-```html
-<!-- Top Banner Penanda Data Dummy (Terlihat Jelas) -->
-<div class="bg-amber-500 text-white text-xs py-1.5 px-4 text-center font-medium tracking-wide">
-  ...
-</div>
-```
+3. Ketika seluruh file (6 dari 6) telah berstatus `"asli"`, lakukan **langkah wajib rilis** di bawah.
+
+### ⛔ Langkah WAJIB Sebelum Rilis (Saat Data Sudah Asli)
+Selama pratinjau, situs sengaja **disembunyikan dari mesin pencari** dan diberi banner PREVIEW. Kedua penanda ini **harus dicabut bersamaan** saat rilis, jika tidak, situs tidak akan muncul di Google:
+
+1. **Cabut `noindex`**: buka [src/layouts/Layout.astro](file:///d:/paud-sinar-kasih/src/layouts/Layout.astro) dan ubah konstanta:
+   ```ts
+   const MODE_PRATINJAU = true;   // ← ubah menjadi false
+   ```
+   Konstanta ini mengendalikan tag `<meta name="robots" content="noindex, nofollow">` di semua halaman.
+2. **Hapus banner PREVIEW**: buka [src/components/layout/Navbar.astro](file:///d:/paud-sinar-kasih/src/components/layout/Navbar.astro) dan hapus blok banner penanda pratinjau di bagian atas:
+   ```html
+   <!-- Top Banner Penanda Pratinjau (Tidak Menempel saat Scroll) -->
+   <div class="bg-amber-500 text-white text-small py-1.5 px-4 text-center font-medium tracking-wide">
+     ...
+   </div>
+   ```
+3. Jalankan `npm run build`, lalu pastikan tag `noindex` sudah tidak ada:
+   ```bash
+   npx astro build && findstr /s /m "noindex" dist\*.html
+   ```
+   Perintah `findstr` di atas **tidak boleh** menampilkan file apa pun.
 
 ---
 

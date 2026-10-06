@@ -1,6 +1,20 @@
 @import "tailwindcss";
 
-/* Fraunces Variable (Self-hosted, subset latin saja, axes wght & opsz) */
+/* ==========================================================================
+   0. FONT (Di-host sendiri, subset latin saja, tanpa CDN)
+   ========================================================================== */
+
+/* Plus Jakarta Sans Variable — font isi (axis wght) */
+@font-face {
+  font-family: 'Plus Jakarta Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* Fraunces Variable — font display (axis wght & opsz) */
 @font-face {
   font-family: 'Fraunces Variable';
   font-style: normal;
@@ -11,8 +25,36 @@
 }
 
 @theme {
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Fraunces Variable', Georgia, serif;
+
+  /* ---- Token warna (nilai sama persis dengan hex yang sebelumnya ditulis manual) ---- */
+  --color-navy: #0F172A;
+  --color-cream: #FAF7F2;
+  --color-body: #334155;
+  --color-amber-brand: #F59E0B; /* dipakai di bayangan hover .card-interactive */
+
+  /* ---- Skala ukuran huruf (satu skala untuk semua halaman) ----
+     Nilai clamp dihitung agar setara dengan ukuran lama per breakpoint:
+     page-title     24px (HP) → 30px (sm) → 36px (lg)
+     section-title  24px (HP) → 30px (sm ke atas)
+     statement      30px (HP) → 44px (desktop)
+     subtitle       18px (HP) → 20px (sm ke atas)   judul item / sub-judul
+     copy           17px (HP) → 18px (desktop)       teks isi
+     small          15px                             teks kecil, label, tombol (batas bawah)
+  */
+  --text-page-title: clamp(1.5rem, 0.9rem + 2.4vw, 2.25rem);
+  --text-page-title--line-height: 1.15;
+  --text-section-title: clamp(1.5rem, 1rem + 2vw, 1.875rem);
+  --text-section-title--line-height: 1.25;
+  --text-statement: clamp(1.875rem, 4vw, 2.75rem);
+  --text-statement--line-height: 1.2;
+  --text-subtitle: clamp(1.125rem, 1rem + 0.6vw, 1.25rem);
+  --text-subtitle--line-height: 1.35;
+  --text-copy: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);
+  --text-copy--line-height: 1.7;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.5;
 }
 
 @utility font-display {
@@ -21,8 +63,10 @@
 
 /* ==========================================================================
    1. SCROLL REVEAL ANIMATIONS (Ringan, berbasis IntersectionObserver)
+   Elemen hanya disembunyikan bila <html> punya kelas "js" (ditambahkan oleh
+   skrip inline di <head>). Tanpa JavaScript, semua konten langsung terlihat.
    ========================================================================== */
-.reveal {
+.js .reveal {
   opacity: 0;
   transform: translateY(24px);
   transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
@@ -30,7 +74,7 @@
   will-change: opacity, transform;
 }
 
-.reveal.reveal-visible {
+.js .reveal.reveal-visible {
   opacity: 1;
   transform: translateY(0);
 }
@@ -41,12 +85,15 @@
 .delay-225 { transition-delay: 225ms; }
 .delay-300 { transition-delay: 300ms; }
 
-/* Menghormati preferensi aksesibilitas pengguna jika memilih kurangi animasi */
+/* Menghormati preferensi aksesibilitas pengguna jika memilih kurangi animasi:
+   tanpa animasi dan langsung terlihat. */
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .js .reveal,
+  .js .reveal.reveal-visible {
     opacity: 1;
     transform: none;
     transition: none;
+    will-change: auto;
   }
 }
 
@@ -73,8 +120,8 @@
 
 .card-interactive:hover {
   transform: translateY(-6px);
-  box-shadow: 0 16px 32px -10px rgba(245, 158, 11, 0.14),
-              0 8px 16px -6px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 16px 32px -10px color-mix(in srgb, var(--color-amber-brand) 14%, transparent),
+              0 8px 16px -6px color-mix(in srgb, var(--color-navy) 6%, transparent);
 }
 
 /* Animasi mengambang halus untuk gambar Hero */

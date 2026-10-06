@@ -14,10 +14,10 @@ import dummyKontak from "../data/dummy-kontak.json";
   <!-- Header Halaman (Langsung & Hangat, Tanpa Eyebrow Huruf Kapital) -->
   <div class="bg-gradient-to-b from-amber-50/70 to-white py-8 sm:py-12 border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
-      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-        Program Belajar & Tumbuh Kembang
+      <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight">
+        Program Belajar &amp; Tumbuh Kembang
       </h1>
-      <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
+      <p class="text-slate-600 text-copy mt-2 max-w-2xl leading-relaxed">
         Tahapan pembelajaran bertingkat yang disesuaikan secara berkesinambungan dengan tahapan usia dan kesiapan sosial-motorik anak.
       </p>
     </div>
@@ -28,10 +28,10 @@ import dummyKontak from "../data/dummy-kontak.json";
     <!-- 1. Timeline Perjalanan Usia (Teks Terbuka Menggantung dari Titik Timeline) -->
     <section class="pt-8 pb-10 sm:pt-12 sm:pb-14 border-b border-slate-200/80 space-y-8 sm:space-y-10">
       <div class="max-w-3xl reveal">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Alur Tumbuh Kembang & Jenjang Belajar
+        <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
+          Alur Tumbuh Kembang &amp; Jenjang Belajar
         </h2>
-        <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+        <p class="text-slate-600 text-copy mt-2 leading-relaxed">
           Setiap jenjang merupakan tahapan bertingkat yang membimbing anak dari stimulasi sensorik awal hingga kematangan kesiapan masuk Sekolah Dasar.
         </p>
       </div>
@@ -62,23 +62,23 @@ import dummyKontak from "../data/dummy-kontak.json";
                 aria-hidden="true"
               ></div>
 
-              <!-- Usia: Label Besar di Titik Timeline -->
+              <!-- Usia: Label Besar di Titik Timeline (angka aksen, di luar skala teks) -->
               <div class="text-xl sm:text-2xl font-black text-amber-600 tracking-tight mb-2">
                 {item.rentangUsia}
               </div>
 
               <!-- Nama Kelas: Judul di Bawah Usia -->
-              <h3 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-snug mb-2">
+              <h3 class="text-subtitle font-bold text-slate-900 tracking-tight leading-snug mb-2">
                 {item.nama}
               </h3>
 
               <!-- Teks Fokus Pembelajaran -->
-              <p class="text-sm text-slate-600 leading-relaxed mb-3">
+              <p class="text-copy text-slate-600 leading-relaxed mb-3">
                 {item.fokus}
               </p>
 
               <!-- Jadwal Kelas (Tepat di Bawah Fokus Tanpa Ruang Kosong Buatan) -->
-              <div class="text-xs text-slate-500 flex items-center gap-1.5">
+              <div class="text-small text-slate-500 flex items-center gap-1.5">
                 <span class="text-amber-500 font-bold">🕒</span>
                 <span class="font-medium text-slate-700">{item.jadwal}</span>
               </div>
@@ -92,16 +92,16 @@ import dummyKontak from "../data/dummy-kontak.json";
   </div>
 
   <!-- 2. Aktivitas Pembiasaan & Eksplorasi (Pita Selebar Halaman, Latar Krem/Amber Sangat Muda Datar) -->
-  <section class="bg-[#FAF7F2] py-12 sm:py-16 border-y border-amber-200/60">
+  <section class="bg-cream py-12 sm:py-16 border-y border-amber-200/60">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
         
         <!-- Kolom Kiri (~4/12): Judul & Kalimat Pengantar (Sticky di Desktop) -->
         <div class="lg:col-span-4 lg:sticky lg:top-28 reveal">
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-            Aktivitas Pembiasaan & Eksplorasi
+          <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight leading-tight">
+            Aktivitas Pembiasaan &amp; Eksplorasi
           </h2>
-          <p class="text-slate-600 text-base mt-3 leading-relaxed">
+          <p class="text-slate-600 text-copy mt-3 leading-relaxed">
             Rangkaian program rutin dan kegiatan tematik yang melengkapi pembelajaran kelas untuk mengasah kemandirian, keberanian berekspresi, dan kesehatan jasmani anak.
           </p>
         </div>
@@ -110,10 +110,10 @@ import dummyKontak from "../data/dummy-kontak.json";
         <div class="lg:col-span-8 divide-y divide-amber-200/70 reveal">
           {dummyProgram.kegiatanUnggulan.map((item) => (
             <div class="py-6 first:pt-0 last:pb-0 space-y-2">
-              <h3 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-snug">
+              <h3 class="text-subtitle font-bold text-slate-900 tracking-tight leading-snug">
                 {item.nama}
               </h3>
-              <p class="text-base text-slate-700 leading-relaxed">
+              <p class="text-copy text-slate-700 leading-relaxed">
                 {item.deskripsi}
               </p>
             </div>
@@ -129,10 +129,10 @@ import dummyKontak from "../data/dummy-kontak.json";
     <section class="py-12 sm:py-16">
       <div class="bg-amber-50/70 rounded-2xl p-7 sm:p-10 border border-amber-200/90 flex flex-col sm:flex-row items-center justify-between gap-6 reveal">
         <div class="space-y-1.5 text-center sm:text-left">
-          <h3 class="text-lg sm:text-xl font-bold text-slate-900">
+          <h3 class="text-subtitle font-bold text-slate-900">
             Bingung menentukan jenjang yang tepat untuk anak Anda?
           </h3>
-          <p class="text-sm text-slate-600 max-w-xl">
+          <p class="text-copy text-slate-600 max-w-xl">
             Silakan berkonsultasi dengan pendidik kami untuk evaluasi kesiapan dan tahapan usia buah hati Anda.
           </p>
         </div>
@@ -141,13 +141,13 @@ import dummyKontak from "../data/dummy-kontak.json";
             href={dummyKontak.kontak.whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
-            class="w-full sm:w-auto px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl shadow-xs hover:shadow-md hover:shadow-emerald-600/25 btn-interactive inline-flex items-center justify-center gap-2"
+            class="w-full sm:w-auto px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-small rounded-xl shadow-xs hover:shadow-md hover:shadow-emerald-600/25 btn-interactive inline-flex items-center justify-center gap-2"
           >
             <span>💬 Konsultasi via WA</span>
           </a>
           <a
             href="/kontak"
-            class="w-full sm:w-auto px-5 py-3 bg-white hover:bg-amber-500 text-slate-800 hover:text-white font-bold text-sm rounded-xl border border-slate-200 hover:border-amber-500 shadow-xs btn-interactive inline-flex items-center justify-center gap-2 transition-colors"
+            class="w-full sm:w-auto px-5 py-3 bg-white hover:bg-amber-500 text-slate-800 hover:text-white font-bold text-small rounded-xl border border-slate-200 hover:border-amber-500 shadow-xs btn-interactive inline-flex items-center justify-center gap-2 transition-colors"
           >
             <span>Kunjungi Sekolah</span>
             <span>→</span>

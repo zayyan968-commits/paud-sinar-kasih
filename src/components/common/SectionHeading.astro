@@ -2,30 +2,34 @@
 /**
  * Komponen Reusable: SectionHeading
  * Digunakan untuk judul dan subjudul seragam di seluruh halaman.
+ * Prop `as="h1"` dipakai bila komponen ini menjadi judul halaman (ukuran page-title);
+ * bawaan `h2` memakai ukuran section-title.
  */
 interface Props {
   badge?: string;
   judul: string;
   subjudul?: string;
   align?: "center" | "left";
+  as?: "h1" | "h2";
 }
 
-const { badge, judul, subjudul, align = "center" } = Astro.props;
+const { badge, judul, subjudul, align = "center", as: Tag = "h2" } = Astro.props;
 
 const alignmentClasses = align === "left" ? "text-left" : "text-center mx-auto";
+const ukuranJudul = Tag === "h1" ? "text-page-title" : "text-section-title";
 ---
 
 <div class={`max-w-2xl mb-10 ${alignmentClasses}`}>
   {badge && (
-    <span class="inline-block text-xs font-bold text-amber-600 uppercase tracking-wider bg-amber-50 px-3 py-1 rounded-full border border-amber-200 mb-2">
+    <span class="inline-block text-small font-bold text-amber-600 uppercase tracking-wider bg-amber-50 px-3 py-1 rounded-full border border-amber-200 mb-2">
       {badge}
     </span>
   )}
-  <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+  <Tag class={`${ukuranJudul} font-extrabold text-slate-900 tracking-tight`}>
     {judul}
-  </h2>
+  </Tag>
   {subjudul && (
-    <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+    <p class="text-slate-600 text-copy mt-2 leading-relaxed">
       {subjudul}
     </p>
   )}

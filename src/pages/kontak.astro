@@ -15,6 +15,7 @@ import dummyKontak from "../data/dummy-kontak.json";
   <div class="bg-gradient-to-b from-amber-50/70 to-white py-12 border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
       <SectionHeading
+        as="h1"
         badge="HUBUNGI KAMI"
         judul="Kontak & Informasi Lokasi"
         subjudul="Kunjungi sekolah kami atau hubungi kami untuk informasi seputar pendaftaran tahun ajaran baru."
@@ -34,15 +35,15 @@ import dummyKontak from "../data/dummy-kontak.json";
         
         <!-- Kartu Alamat -->
         <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 hover:border-amber-300 card-interactive space-y-2 reveal">
-          <div class="flex items-center gap-2 text-amber-600 font-bold text-sm">
+          <div class="flex items-center gap-2 text-amber-600 font-bold text-small">
             <span>📍</span>
             <span>Alamat Sekolah</span>
           </div>
           <!-- Alamat Real Sesuai Google Maps -->
-          <p class="text-sm text-slate-800 leading-relaxed font-semibold">
+          <p class="text-copy text-slate-800 leading-relaxed font-semibold">
             {dummyKontak.alamat.jalan}
           </p>
-          <p class="text-xs text-slate-500 leading-relaxed">
+          <p class="text-small text-slate-500 leading-relaxed">
             Kelurahan {dummyKontak.alamat.kelurahan}, Kecamatan {dummyKontak.alamat.kecamatan}, {dummyKontak.alamat.kota}, {dummyKontak.alamat.provinsi}
           </p>
           <div class="pt-2">
@@ -50,7 +51,7 @@ import dummyKontak from "../data/dummy-kontak.json";
               href={dummyKontak.peta.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="group inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-700 underline"
+              class="group inline-flex items-center gap-1.5 text-small font-bold text-amber-600 hover:text-amber-700 underline"
             >
               <span>Buka di Google Maps Langsung</span>
               <span class="transition-transform duration-200 group-hover:translate-x-0.5">↗</span>
@@ -60,11 +61,11 @@ import dummyKontak from "../data/dummy-kontak.json";
 
         <!-- Kartu Telepon, WhatsApp & Email -->
         <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 hover:border-amber-300 card-interactive space-y-4 reveal delay-75">
-          <div class="flex items-center gap-2 text-amber-600 font-bold text-sm">
+          <div class="flex items-center gap-2 text-amber-600 font-bold text-small">
             <span>📞</span>
             <span>Saluran Komunikasi</span>
           </div>
-          <div class="space-y-2.5 text-sm text-slate-700">
+          <div class="space-y-2.5 text-small text-slate-700">
             <!-- Telepon -->
             <p class="flex items-center justify-between">
               <span class="text-slate-500">Telepon:</span>
@@ -88,7 +89,7 @@ import dummyKontak from "../data/dummy-kontak.json";
               href={dummyKontak.kontak.whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              class="group inline-flex items-center justify-center gap-2 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-4 rounded-xl shadow-sm hover:shadow-md hover:shadow-emerald-600/25 btn-interactive text-sm"
+              class="group inline-flex items-center justify-center gap-2 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-4 rounded-xl shadow-sm hover:shadow-md hover:shadow-emerald-600/25 btn-interactive text-small"
             >
               <span class="transition-transform duration-200 group-hover:scale-110">💬</span>
               <span>Chat WhatsApp Kami</span>
@@ -98,11 +99,11 @@ import dummyKontak from "../data/dummy-kontak.json";
 
         <!-- Kartu Jam Layanan / Operasional -->
         <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 hover:border-amber-300 card-interactive space-y-3 reveal delay-150">
-          <div class="flex items-center gap-2 text-amber-600 font-bold text-sm">
+          <div class="flex items-center gap-2 text-amber-600 font-bold text-small">
             <span>🕒</span>
             <span>Jam Operasional Layanan</span>
           </div>
-          <div class="space-y-2.5 text-xs sm:text-sm">
+          <div class="space-y-2.5 text-small">
             {dummyKontak.jamOperasional.map((jam) => (
               <div class="flex justify-between border-b border-slate-100 pb-2 last:border-none last:pb-0">
                 <span class="text-slate-600">{jam.hari}</span>
@@ -119,11 +120,11 @@ import dummyKontak from "../data/dummy-kontak.json";
         <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 hover:border-amber-300 transition-colors shadow-xs h-full flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-4">
-              <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+              <h2 class="font-bold text-subtitle text-slate-900 flex items-center gap-2">
                 <span>🗺️</span>
                 <span>Peta Lokasi PAUD Sinar Kasih (Kupang)</span>
               </h2>
-              <span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200">
+              <span class="text-small font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200">
                 Bakunase, Kota Kupang
               </span>
             </div>
@@ -142,7 +143,7 @@ import dummyKontak from "../data/dummy-kontak.json";
             </div>
           </div>
 
-          <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-small text-slate-500">
             <span>Titik koordinat: PAUD Sinar Kasih, Bakunase, Kota Raja, Kota Kupang.</span>
             <a
               href={dummyKontak.peta.googleMapsUrl}
@@ -161,11 +162,11 @@ import dummyKontak from "../data/dummy-kontak.json";
     <!-- Formulir Pesan Sederhana Interaktif (MURNI TAMPILAN / MAILTO — TANPA BACKEND / DATABASE) -->
     <div class="bg-white p-7 sm:p-10 rounded-3xl border border-slate-200/80 shadow-xs max-w-3xl mx-auto reveal">
       <div class="text-center max-w-xl mx-auto mb-8 space-y-2">
-        <span class="text-xs font-bold text-amber-600 uppercase tracking-wider bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+        <span class="text-small font-bold text-amber-600 uppercase tracking-wider bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
           FORMULIR PESAN SEDERHANA
         </span>
-        <h3 class="text-2xl font-bold text-slate-900">Kirim Pesan atau Pertanyaan</h3>
-        <p class="text-xs sm:text-sm text-slate-500">
+        <h3 class="text-section-title font-bold text-slate-900">Kirim Pesan atau Pertanyaan</h3>
+        <p class="text-small text-slate-500">
           Form ini menggunakan protokol kirim email perangkat Anda secara langsung (tanpa menyimpan data ke server atau database).
         </p>
       </div>
@@ -173,7 +174,7 @@ import dummyKontak from "../data/dummy-kontak.json";
       <!-- Notifikasi Konfirmasi Interaktif -->
       <div
         id="contact-feedback"
-        class="hidden mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold items-center gap-2.5"
+        class="hidden mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-small font-semibold items-center gap-2.5"
       >
         <span>✅</span>
         <span>Terima kasih! Membuka aplikasi email Anda untuk mengirimkan pesan ke PAUD Sinar Kasih...</span>
@@ -187,7 +188,7 @@ import dummyKontak from "../data/dummy-kontak.json";
         class="space-y-5"
       >
         <div>
-          <label for="nama" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+          <label for="nama" class="block text-small font-bold text-slate-700 uppercase tracking-wider mb-2">
             Nama Lengkap Orang Tua / Wali
           </label>
           <input
@@ -196,24 +197,24 @@ import dummyKontak from "../data/dummy-kontak.json";
             name="subject"
             placeholder="Contoh: Bapak Anton / Ibu Maria"
             required
-            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-copy focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
           />
         </div>
 
         <div>
-          <label for="kontak" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+          <label for="kontak" class="block text-small font-bold text-slate-700 uppercase tracking-wider mb-2">
             Nomor WhatsApp / Email Anda
           </label>
           <input
             type="text"
             id="kontak"
             placeholder="Contoh: 0812-xxxx-xxxx"
-            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-copy focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
           />
         </div>
 
         <div>
-          <label for="pesan" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+          <label for="pesan" class="block text-small font-bold text-slate-700 uppercase tracking-wider mb-2">
             Pesan / Pertanyaan
           </label>
           <textarea
@@ -222,13 +223,13 @@ import dummyKontak from "../data/dummy-kontak.json";
             rows="4"
             placeholder="Tuliskan pertanyaan seputar kelompok belajar, usia pendaftaran, atau kunjungan sekolah..."
             required
-            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-copy focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
           ></textarea>
         </div>
 
         <button
           type="submit"
-          class="group w-full sm:w-auto px-8 py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow-sm hover:shadow-md hover:shadow-amber-500/25 btn-interactive text-sm cursor-pointer inline-flex items-center justify-center gap-2"
+          class="group w-full sm:w-auto px-8 py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow-sm hover:shadow-md hover:shadow-amber-500/25 btn-interactive text-small cursor-pointer inline-flex items-center justify-center gap-2"
         >
           <span>Kirim via Email Aplikasi</span>
           <span class="transition-transform duration-200 group-hover:translate-x-1">✉️</span>

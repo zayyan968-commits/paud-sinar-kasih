@@ -22,25 +22,25 @@ const { nama, rentangUsia, jadwal, fokus } = Astro.props;
     <!-- Baris Header Kartu: Rentang Usia (Bersih & Elegan) -->
     <div class="mb-4">
       <!-- [DUMMY] Rentang Usia -->
-      <span class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200/80 group-hover:bg-amber-500 group-hover:text-white group-hover:border-amber-500 transition-colors duration-200">
+      <span class="inline-block text-small font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200/80 group-hover:bg-amber-500 group-hover:text-white group-hover:border-amber-500 transition-colors duration-200">
         {rentangUsia}
       </span>
     </div>
 
     <!-- [DUMMY] Nama Program -->
-    <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-3 group-hover:text-amber-600 transition-colors duration-200 leading-snug">
+    <h3 class="text-subtitle font-bold text-slate-900 mb-3 group-hover:text-amber-600 transition-colors duration-200 leading-snug">
       {nama}
     </h3>
 
     <!-- [DUMMY] Fokus Pembelajaran -->
-    <p class="text-sm text-slate-600 leading-relaxed mb-6">
+    <p class="text-copy text-slate-600 leading-relaxed mb-6">
       {fokus}
     </p>
   </div>
 
   <!-- [DUMMY] Jadwal Belajar -->
-  <div class="pt-4 border-t border-slate-100 text-xs text-slate-500 flex items-center gap-2 group-hover:border-amber-100 transition-colors">
-    <span class="text-amber-500 font-bold text-sm">🕒</span>
+  <div class="pt-4 border-t border-slate-100 text-small text-slate-500 flex items-center gap-2 group-hover:border-amber-100 transition-colors">
+    <span class="text-amber-500 font-bold text-small">🕒</span>
     <span class="font-medium text-slate-700">{jadwal}</span>
   </div>
 </div>

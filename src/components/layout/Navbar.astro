@@ -22,11 +22,12 @@ const currentPath = normalizePath(Astro.url.pathname);
 ---
 
 
-<!-- Top Banner Penanda Pratinjau (Tidak Menempel saat Scroll) -->
-<div class="bg-amber-500 text-white text-xs py-1.5 px-4 text-center font-medium tracking-wide">
-  <span class="inline-block bg-amber-700 px-1.5 py-0.5 rounded text-[10px] uppercase font-bold mr-1">Preview</span>
-  <span class="hidden sm:inline">Website ini menggunakan <strong class="underline decoration-white/70">data contoh</strong> menunggu hasil wawancara resmi dengan pihak PAUD Sinar Kasih.</span>
-  <span class="sm:hidden">Isi masih contoh, menunggu data resmi.</span>
+<!-- Top Banner Penanda Pratinjau (Tidak Menempel saat Scroll).
+     Di bawah lg hanya kalimat pendek agar tetap satu baris pada ukuran teks minimal 15px. -->
+<div class="bg-amber-500 text-white text-small py-1.5 px-4 text-center font-medium tracking-wide">
+  <span class="hidden lg:inline-block bg-amber-700 px-1.5 py-0.5 rounded text-small uppercase font-bold mr-1">Preview</span>
+  <span class="hidden lg:inline">Website ini menggunakan <strong class="underline decoration-white/70">data contoh</strong> menunggu hasil wawancara resmi dengan pihak PAUD Sinar Kasih.</span>
+  <span class="lg:hidden">Isi masih contoh, menunggu data resmi.</span>
 </div>
 
 <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-xs border-b border-slate-200">
@@ -40,10 +41,10 @@ const currentPath = normalizePath(Astro.url.pathname);
           ☀️
         </div>
         <div class="flex flex-col">
-          <span class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight group-hover:text-amber-600 transition">
+          <span class="text-subtitle font-bold text-slate-900 tracking-tight group-hover:text-amber-600 transition">
             PAUD Sinar Kasih
           </span>
-          <span class="text-[11px] sm:text-xs text-slate-500 font-medium">
+          <span class="text-small text-slate-500 font-medium">
             Pendidikan Anak Usia Dini
           </span>
         </div>
@@ -52,7 +53,7 @@ const currentPath = normalizePath(Astro.url.pathname);
       <!-- Navigasi Desktop dengan Sliding Pill & Gliding Underline -->
       <nav
         id="desktop-nav"
-        class="hidden md:flex items-center gap-1 relative py-1"
+        class="hidden lg:flex items-center gap-1 relative py-1"
         aria-label="Navigasi Utama"
       >
         <!-- Elemen Latar Pill Mengambang (Bergeser Mulus Mengikuti Kursor) -->
@@ -76,7 +77,7 @@ const currentPath = normalizePath(Astro.url.pathname);
               data-nav-item
               data-active={isActive ? "true" : "false"}
               aria-current={isActive ? "page" : undefined}
-              class={`relative z-10 px-3.5 py-2 rounded-xl text-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-amber-500 ${
+              class={`relative z-10 px-3.5 py-2 rounded-xl text-small transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-amber-500 ${
                 isActive
                   ? "text-amber-700 font-bold data-[ssr-fallback]:bg-amber-50"
                   : "text-slate-600 font-medium hover:text-amber-700"
@@ -91,7 +92,7 @@ const currentPath = normalizePath(Astro.url.pathname);
         <!-- Tombol Aksi Kontak (Amber Interaktif) -->
         <a
           href="/kontak"
-          class="relative z-10 ml-3 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-xl shadow-xs hover:shadow-md hover:shadow-amber-500/25 btn-interactive focus-visible:outline-2 focus-visible:outline-amber-500 group"
+          class="relative z-10 ml-3 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-small font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-xl shadow-xs hover:shadow-md hover:shadow-amber-500/25 btn-interactive focus-visible:outline-2 focus-visible:outline-amber-500 group"
         >
           <span>Hubungi Sekolah</span>
           <span class="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
@@ -102,7 +103,7 @@ const currentPath = normalizePath(Astro.url.pathname);
       <button
         id="mobile-menu-button"
         type="button"
-        class="md:hidden relative inline-flex items-center justify-center w-11 h-11 rounded-2xl border border-slate-200/80 bg-slate-50/80 text-slate-700 hover:text-amber-600 hover:bg-amber-50 hover:border-amber-200 active:scale-90 focus-visible:outline-2 focus-visible:outline-amber-500 transition-all duration-300 cursor-pointer"
+        class="lg:hidden relative inline-flex items-center justify-center w-11 h-11 rounded-2xl border border-slate-200/80 bg-slate-50/80 text-slate-700 hover:text-amber-600 hover:bg-amber-50 hover:border-amber-200 active:scale-90 focus-visible:outline-2 focus-visible:outline-amber-500 transition-all duration-300 cursor-pointer"
         aria-label="Buka menu navigasi"
         aria-expanded="false"
       >
@@ -131,7 +132,7 @@ const currentPath = normalizePath(Astro.url.pathname);
   <!-- Menu Dropdown Mobile (Teks Bersih Tanpa Emotikon) -->
   <div
     id="mobile-menu-wrapper"
-    class="md:hidden grid grid-rows-[0fr] opacity-0 pointer-events-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-t border-transparent bg-white shadow-xl relative z-20"
+    class="lg:hidden grid grid-rows-[0fr] opacity-0 pointer-events-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-t border-transparent bg-white shadow-xl relative z-20"
   >
     <div class="overflow-hidden">
       <div class="px-4 pt-3 pb-5 space-y-1">
@@ -144,14 +145,14 @@ const currentPath = normalizePath(Astro.url.pathname);
               data-mobile-item
               style={`transition-delay: ${index * 35}ms`}
               aria-current={isActive ? "page" : undefined}
-              class={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold opacity-0 -translate-x-3 transition-all duration-300 active:scale-98 ${
+              class={`flex items-center justify-between px-4 py-3 rounded-xl text-small font-semibold opacity-0 -translate-x-3 transition-all duration-300 active:scale-98 ${
                 isActive
                   ? "text-amber-800 bg-amber-50 border-l-4 border-amber-500"
                   : "text-slate-700 hover:text-amber-600 hover:bg-slate-50 hover:translate-x-1"
               }`}
             >
               <span>{link.label}</span>
-              <span class={`text-xs transition-transform duration-200 ${isActive ? "text-amber-600 font-bold" : "text-slate-400"}`}>
+              <span class={`text-small transition-transform duration-200 ${isActive ? "text-amber-600 font-bold" : "text-slate-400"}`}>
                 →
               </span>
             </a>
@@ -165,7 +166,7 @@ const currentPath = normalizePath(Astro.url.pathname);
         >
           <a
             href="/kontak"
-            class="flex items-center justify-center gap-2 w-full text-center px-4 py-3.5 text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 rounded-xl shadow-sm shadow-amber-500/25 btn-interactive"
+            class="flex items-center justify-center gap-2 w-full text-center px-4 py-3.5 text-small font-bold text-white bg-amber-500 hover:bg-amber-600 rounded-xl shadow-sm shadow-amber-500/25 btn-interactive"
           >
             <span>Hubungi Sekolah</span>
             <span>→</span>
@@ -178,7 +179,7 @@ const currentPath = normalizePath(Astro.url.pathname);
   <!-- Backdrop Gelap Lembut saat Menu Mobile Terbuka -->
   <div
     id="mobile-menu-backdrop"
-    class="fixed inset-0 top-24 bg-slate-900/30 backdrop-blur-[1px] opacity-0 pointer-events-none transition-opacity duration-300 md:hidden z-10"
+    class="fixed inset-0 top-24 bg-slate-900/30 backdrop-blur-[1px] opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden z-10"
   ></div>
 </header>
 

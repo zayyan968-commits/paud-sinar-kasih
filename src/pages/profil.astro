@@ -9,14 +9,14 @@ import dummySekolah from "../data/dummy-sekolah.json";
 import dummyKontak from "../data/dummy-kontak.json";
 ---
 
-<Layout title="Profil Sekolah | PAUD Sinar Kasih">
+<Layout title="Profil Sekolah | PAUD Sinar Kasih" preloadFontDisplay>
   <!-- Header Halaman (Latar Krem Datar Tanpa Gradien, Padding Berkurang) -->
-  <div class="bg-[#FAF7F2] pt-8 pb-10 sm:pt-10 sm:pb-14 border-b border-slate-200/80">
+  <div class="bg-cream pt-8 pb-10 sm:pt-10 sm:pb-14 border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
-      <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+      <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight">
         Profil PAUD Sinar Kasih
       </h1>
-      <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
+      <p class="text-slate-600 text-copy mt-2 max-w-2xl leading-relaxed">
         Mengenal dedikasi, lingkungan belajar, dan komitmen kami dalam mendampingi usia emas anak di Kota Kupang.
       </p>
     </div>
@@ -28,7 +28,7 @@ import dummyKontak from "../data/dummy-kontak.json";
       
       <!-- a. Judul Section (Plus Jakarta Sans, 18-20px, Semibold 600, Slate Gelap Tenang) -->
       <div>
-        <h2 class="font-sans text-[18px] sm:text-[20px] font-semibold text-slate-800 leading-snug">
+        <h2 class="font-sans text-subtitle font-semibold text-slate-800 leading-snug">
           Langkah Awal Mendidik dengan Kasih
         </h2>
       </div>
@@ -36,19 +36,19 @@ import dummyKontak from "../data/dummy-kontak.json";
       <!-- b. Pernyataan Pembuka Besar (Fraunces Display, Clamp 30-44px, Semibold 600, Navy) -->
       <div>
         <p
-          class="font-display font-semibold text-[#0F172A] max-w-4xl"
-          style="font-size: clamp(30px, 4vw, 44px); line-height: 1.2; letter-spacing: -0.01em; word-spacing: normal; font-optical-sizing: auto; text-wrap: balance;"
+          class="font-display text-statement font-semibold text-navy max-w-4xl"
+          style="letter-spacing: -0.01em; word-spacing: normal; font-optical-sizing: auto; text-wrap: balance;"
         >
           Setiap anak dipandang sebagai pribadi istimewa yang memiliki potensi unik untuk dikembangkan dalam suasana kasih sayang yang bebas dari tekanan.
         </p>
       </div>
 
-      <!-- c. Dua Paragraf Cerita (Dua Kolom di Desktop, Weight 400, #334155, 17-18px, Line-height 1.7, Max-w ~65ch) -->
+      <!-- c. Dua Paragraf Cerita (Dua Kolom di Desktop, Weight 400, Slate Body, 17-18px, Line-height 1.7, Max-w ~65ch) -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14 pt-2 sm:pt-3">
-        <p class="font-sans font-normal text-[#334155] text-[17px] sm:text-[18px] leading-[1.7] max-w-[65ch]">
+        <p class="font-sans font-normal text-body text-copy max-w-[65ch]">
           PAUD Sinar Kasih hadir di Kota Kupang, Nusa Tenggara Timur, berawal dari kerinduan untuk menyediakan tempat belajar yang aman, penuh sukacita, dan sarat nilai budi pekerti bagi anak-anak usia prasekolah.
         </p>
-        <p class="font-sans font-normal text-[#334155] text-[17px] sm:text-[18px] leading-[1.7] max-w-[65ch]">
+        <p class="font-sans font-normal text-body text-copy max-w-[65ch]">
           Dengan bimbingan para guru yang berdedikasi, sekolah ini terus mengedepankan pendekatan pembelajaran bermain sambil belajar.
         </p>
       </div>
@@ -60,28 +60,28 @@ import dummyKontak from "../data/dummy-kontak.json";
   <section class="bg-white py-14 sm:py-20 border-y border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 reveal">
       <div>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
           Lembar Data Pokok Lembaga
         </h2>
-        <p class="text-slate-600 text-sm sm:text-base mt-1.5">
+        <p class="text-slate-600 text-copy mt-1.5">
           Identitas dan legalitas operasional pendidikan PAUD Sinar Kasih.
         </p>
       </div>
 
       <!-- Format Lembar Dokumen / Factsheet Resmi -->
       <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <div class="bg-slate-50 px-6 sm:px-8 py-3.5 border-b border-slate-200/80 text-xs font-semibold text-slate-500">
-          <span>Informasi Legalitas & Lembaga</span>
+        <div class="bg-slate-50 px-6 sm:px-8 py-3.5 border-b border-slate-200/80 text-small font-semibold text-slate-500">
+          <span>Informasi Legalitas &amp; Lembaga</span>
         </div>
         
-        <div class="divide-y divide-slate-100 text-sm">
+        <div class="divide-y divide-slate-100 text-copy">
           <div class="px-6 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 items-baseline">
-            <span class="text-slate-500 font-medium text-xs sm:text-sm">Nama Satuan Pendidikan</span>
+            <span class="text-slate-500 font-medium text-small">Nama Satuan Pendidikan</span>
             <span class="sm:col-span-2 font-bold text-slate-900">{dummySekolah.namaSekolah}</span>
           </div>
 
           <div class="px-6 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 items-baseline">
-            <span class="text-slate-500 font-medium text-xs sm:text-sm">Nomor Pokok Sekolah Nasional (NPSN)</span>
+            <span class="text-slate-500 font-medium text-small">Nomor Pokok Sekolah Nasional (NPSN)</span>
             <span class="sm:col-span-2 font-bold text-slate-900">
               {dummySekolah._status === "asli" ? (
                 <span class="font-mono tracking-wide">{dummySekolah.npsn}</span>
@@ -92,7 +92,7 @@ import dummyKontak from "../data/dummy-kontak.json";
           </div>
 
           <div class="px-6 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 items-baseline">
-            <span class="text-slate-500 font-medium text-xs sm:text-sm">Status Akreditasi</span>
+            <span class="text-slate-500 font-medium text-small">Status Akreditasi</span>
             <span class="sm:col-span-2 font-bold text-slate-900">
               {dummySekolah._status === "asli" ? (
                 `Terakreditasi ${dummySekolah.akreditasi}`
@@ -103,7 +103,7 @@ import dummyKontak from "../data/dummy-kontak.json";
           </div>
 
           <div class="px-6 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 items-baseline">
-            <span class="text-slate-500 font-medium text-xs sm:text-sm">Tahun Berdiri</span>
+            <span class="text-slate-500 font-medium text-small">Tahun Berdiri</span>
             <span class="sm:col-span-2 font-bold text-slate-900">
               {dummySekolah._status === "asli" ? (
                 dummySekolah.tahunBerdiri
@@ -114,7 +114,7 @@ import dummyKontak from "../data/dummy-kontak.json";
           </div>
 
           <div class="px-6 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 items-baseline">
-            <span class="text-slate-500 font-medium text-xs sm:text-sm">Alamat Lokasi Sekolah</span>
+            <span class="text-slate-500 font-medium text-small">Alamat Lokasi Sekolah</span>
             <span class="sm:col-span-2 text-slate-800 leading-relaxed">
               {dummyKontak.alamat.jalan}, Kel. {dummyKontak.alamat.kelurahan}, Kec. {dummyKontak.alamat.kecamatan}, {dummyKontak.alamat.kota}, {dummyKontak.alamat.provinsi} ({dummyKontak.alamat.kodePos})
             </span>
@@ -127,35 +127,32 @@ import dummyKontak from "../data/dummy-kontak.json";
   <!-- Section 3 & 4 (Latar Halaman Biasa) -->
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-16 sm:space-y-20">
     
-    <!-- 3. Alamat Lokasi Sekolah & Peta Maps -->
-    <section class="bg-amber-50/70 p-7 sm:p-9 rounded-2xl border border-amber-200/90 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-6 reveal">
-      <div class="space-y-1.5">
-        <span class="text-xs font-semibold text-amber-900/80 bg-amber-100/70 px-3 py-1 rounded-full border border-amber-200/60 inline-block mb-1">
-          Lokasi Sekolah
-        </span>
-        <h3 class="text-xl font-bold text-slate-900">Alamat Resmi PAUD Sinar Kasih</h3>
-        <p class="text-sm text-slate-700 leading-relaxed">
-          📍 {dummyKontak.alamat.jalan}, Kel. {dummyKontak.alamat.kelurahan}, Kec. {dummyKontak.alamat.kecamatan}, {dummyKontak.alamat.kota}
-        </p>
-      </div>
+    <!-- 3. Alamat Sekolah (Teks Terbuka: Judul, Alamat, Tautan Teks ke Google Maps) -->
+    <section class="reveal">
+      <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
+        Alamat Sekolah
+      </h2>
+      <p class="text-copy text-slate-700 leading-relaxed mt-3 max-w-[65ch]">
+        {dummyKontak.alamat.jalan}, Kel. {dummyKontak.alamat.kelurahan}, Kec. {dummyKontak.alamat.kecamatan}, {dummyKontak.alamat.kota}
+      </p>
       <a
         href={dummyKontak.peta.googleMapsUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="group inline-flex items-center justify-center gap-2 px-5 py-3 bg-white hover:bg-amber-500 text-slate-800 hover:text-white font-bold rounded-xl border border-slate-200 hover:border-amber-500 shadow-xs btn-interactive text-sm shrink-0 transition-colors"
+        class="inline-flex items-center gap-1.5 mt-3 text-copy font-semibold text-amber-700 hover:text-amber-800 underline underline-offset-4 decoration-amber-300 hover:decoration-amber-600 transition-colors"
       >
-        <span>🗺️ Buka di Google Maps</span>
-        <span class="transition-transform duration-200 group-hover:translate-x-1">↗</span>
+        <span>Buka di Google Maps</span>
+        <span aria-hidden="true">↗</span>
       </a>
     </section>
 
-    <!-- 4. Fasilitas Lingkungan Belajar (Format Foto-Pertama Bersih, Latar Hangat, Teks di Bawah Bingkai) -->
+    <!-- 4. Fasilitas Lingkungan Belajar (Format Foto-Pertama Bersih, Latar Hangat, Teks di Bawah Bingkai, Tanpa Border & Tanpa Hover-Zoom) -->
     <section class="space-y-8 reveal">
       <div class="max-w-3xl">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
           Fasilitas Lingkungan Belajar
         </h2>
-        <p class="text-slate-600 text-sm sm:text-base mt-1.5 leading-relaxed">
+        <p class="text-slate-600 text-copy mt-1.5 leading-relaxed">
           Sarana pembelajaran dan arena bermain dirancang mengutamakan keselamatan, stimulasi sensorik, dan kenyamanan anak.
         </p>
       </div>
@@ -165,7 +162,7 @@ import dummyKontak from "../data/dummy-kontak.json";
         
         <!-- Fasilitas 1 (Kiri: Memanjang Dua Baris, 7 Kolom) -->
         <div class="lg:col-span-7 lg:row-span-2 flex flex-col">
-          <div class="rounded-2xl overflow-hidden border border-slate-200/90 bg-[#FAF7F2] aspect-[4/3] sm:aspect-[16/11] lg:aspect-auto lg:flex-1 min-h-[240px] sm:min-h-[320px] group relative">
+          <div class="rounded-2xl overflow-hidden bg-cream aspect-[4/3] sm:aspect-[16/11] lg:aspect-auto lg:flex-1 min-h-[240px] sm:min-h-[320px]">
             <img
               src={dummySekolah.fasilitas[0].foto}
               alt={dummySekolah.fasilitas[0].nama}
@@ -173,14 +170,14 @@ import dummyKontak from "../data/dummy-kontak.json";
               height="600"
               loading="lazy"
               decoding="async"
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              class="w-full h-full object-cover"
             />
           </div>
           <div class="pt-3.5 sm:pt-4">
-            <h3 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
+            <h3 class="text-subtitle font-bold text-slate-900 leading-snug">
               {dummySekolah.fasilitas[0].nama}
             </h3>
-            <p class="text-sm sm:text-base text-slate-600 mt-1.5 leading-relaxed">
+            <p class="text-copy text-slate-600 mt-1.5 leading-relaxed">
               {dummySekolah.fasilitas[0].deskripsi}
             </p>
           </div>
@@ -188,7 +185,7 @@ import dummyKontak from "../data/dummy-kontak.json";
 
         <!-- Fasilitas 2 (Kanan Atas, 5 Kolom) -->
         <div class="lg:col-span-5 flex flex-col">
-          <div class="rounded-2xl overflow-hidden border border-slate-200/90 bg-[#FAF7F2] aspect-[16/10] group relative">
+          <div class="rounded-2xl overflow-hidden bg-cream aspect-[16/10]">
             <img
               src={dummySekolah.fasilitas[1].foto}
               alt={dummySekolah.fasilitas[1].nama}
@@ -196,14 +193,14 @@ import dummyKontak from "../data/dummy-kontak.json";
               height="375"
               loading="lazy"
               decoding="async"
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              class="w-full h-full object-cover"
             />
           </div>
           <div class="pt-3">
-            <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+            <h3 class="text-subtitle font-bold text-slate-900 leading-snug">
               {dummySekolah.fasilitas[1].nama}
             </h3>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+            <p class="text-copy text-slate-600 mt-1 leading-relaxed">
               {dummySekolah.fasilitas[1].deskripsi}
             </p>
           </div>
@@ -211,7 +208,7 @@ import dummyKontak from "../data/dummy-kontak.json";
 
         <!-- Fasilitas 3 (Kanan Bawah, 5 Kolom) -->
         <div class="lg:col-span-5 flex flex-col">
-          <div class="rounded-2xl overflow-hidden border border-slate-200/90 bg-[#FAF7F2] aspect-[16/10] group relative">
+          <div class="rounded-2xl overflow-hidden bg-cream aspect-[16/10]">
             <img
               src={dummySekolah.fasilitas[2].foto}
               alt={dummySekolah.fasilitas[2].nama}
@@ -219,14 +216,14 @@ import dummyKontak from "../data/dummy-kontak.json";
               height="375"
               loading="lazy"
               decoding="async"
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              class="w-full h-full object-cover"
             />
           </div>
           <div class="pt-3">
-            <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+            <h3 class="text-subtitle font-bold text-slate-900 leading-snug">
               {dummySekolah.fasilitas[2].nama}
             </h3>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+            <p class="text-copy text-slate-600 mt-1 leading-relaxed">
               {dummySekolah.fasilitas[2].deskripsi}
             </p>
           </div>
@@ -238,7 +235,7 @@ import dummyKontak from "../data/dummy-kontak.json";
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
         {dummySekolah.fasilitas.slice(3).map((fasil) => (
           <div class="flex flex-col">
-            <div class="rounded-2xl overflow-hidden border border-slate-200/90 bg-[#FAF7F2] aspect-[4/3] group relative">
+            <div class="rounded-2xl overflow-hidden bg-cream aspect-[4/3]">
               <img
                 src={fasil.foto}
                 alt={fasil.nama}
@@ -246,14 +243,14 @@ import dummyKontak from "../data/dummy-kontak.json";
                 height="450"
                 loading="lazy"
                 decoding="async"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                class="w-full h-full object-cover"
               />
             </div>
             <div class="pt-3">
-              <h3 class="text-base font-bold text-slate-900 leading-snug">
+              <h3 class="text-subtitle font-bold text-slate-900 leading-snug">
                 {fasil.nama}
               </h3>
-              <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+              <p class="text-copy text-slate-600 mt-1 leading-relaxed">
                 {fasil.deskripsi}
               </p>
             </div>

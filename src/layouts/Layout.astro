@@ -5,14 +5,29 @@ import Footer from "../components/layout/Footer.astro";
 import FloatingWhatsApp from "../components/common/FloatingWhatsApp.astro";
 import "../styles/global.css";
 
+// URL file font lokal (hash sama dengan yang dipakai @font-face di global.css)
+import fontIsiLatin from "@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url";
+import fontDisplayLatin from "@fontsource-variable/fraunces/files/fraunces-latin-standard-normal.woff2?url";
+
+/**
+ * PENGAMAN PRATINJAU
+ * Selama data masih contoh, mesin pencari diminta tidak mengindeks situs ini.
+ * WAJIB diubah ke `false` saat data sudah asli dan siap rilis
+ * (bersamaan dengan penghapusan banner PREVIEW di Navbar.astro). Lihat README.
+ */
+const MODE_PRATINJAU = true;
+
 interface Props {
   title?: string;
   description?: string;
+  /** Preload font display (Fraunces) — hanya untuk halaman yang memakainya di bagian atas. */
+  preloadFontDisplay?: boolean;
 }
 
 const {
   title = "PAUD Sinar Kasih - Sekolah Anak Usia Dini Ceria & Berkarakter",
   description = "Website profil resmi PAUD Sinar Kasih. Informasi program, profil guru, fasilitas, dan kegiatan belajar anak usia dini.",
+  preloadFontDisplay = false,
 } = Astro.props;
 ---
 
@@ -21,14 +36,35 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Penanda JS: elemen .reveal hanya disembunyikan bila kelas "js" ada.
+         Failsafe: bila skrip reveal tidak sempat berjalan dalam 4 detik, kelas dicabut agar konten tetap terlihat. -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("js");
+        if (window.__jsFlagInit) return;
+        window.__jsFlagInit = true;
+        document.addEventListener("astro:after-swap", function () {
+          document.documentElement.classList.add("js");
+        });
+        setTimeout(function () {
+          if (!window.__revealReady) document.documentElement.classList.remove("js");
+        }, 4000);
+      })();
+    </script>
+
+    {MODE_PRATINJAU && <meta name="robots" content="noindex, nofollow" />}
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
-    
-    <!-- Google Fonts: Plus Jakarta Sans -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Font lokal: preload hanya font yang tampil di bagian atas halaman -->
+    <link rel="preload" href={fontIsiLatin} as="font" type="font/woff2" crossorigin />
+    {preloadFontDisplay && (
+      <link rel="preload" href={fontDisplayLatin} as="font" type="font/woff2" crossorigin />
+    )}
 
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -53,9 +89,24 @@ const {
 
     <!-- Global Scroll Reveal Script (IntersectionObserver bawaan browser) -->
     <script>
+      let revealObserver: IntersectionObserver | null = null;
+
       function initScrollReveal() {
-        const revealElements = document.querySelectorAll(".reveal");
+        (window as any).__revealReady = true;
+
+        // Lepas observer halaman sebelumnya (View Transitions) sebelum memasang yang baru
+        revealObserver?.disconnect();
+        revealObserver = null;
+
+        const revealElements = document.querySelectorAll<HTMLElement>(".reveal:not(.reveal-visible)");
         if (!revealElements.length) return;
+
+        // Pengguna yang memilih kurangi animasi, atau browser tanpa IntersectionObserver: langsung tampil
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduceMotion || !("IntersectionObserver" in window)) {
+          revealElements.forEach((el) => el.classList.add("reveal-visible"));
+          return;
+        }
 
         const observer = new IntersectionObserver(
           (entries) => {
@@ -73,11 +124,12 @@ const {
         );
 
         revealElements.forEach((el) => observer.observe(el));
+        revealObserver = observer;
       }
 
-      // Jalankan saat pertama kali muat dan setiap kali berpindah halaman (View Transitions)
+      // Dengan <ClientRouter />, "astro:page-load" terpicu tepat sekali saat muat awal
+      // dan sekali setiap pindah halaman. Tidak perlu DOMContentLoaded (penyebab init dobel).
       document.addEventListener("astro:page-load", initScrollReveal);
-      document.addEventListener("DOMContentLoaded", initScrollReveal);
     </script>
   </body>
 </html>
