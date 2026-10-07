@@ -16,7 +16,6 @@ import dummyKontak from "../data/dummy-kontak.json";
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
       <SectionHeading
         as="h1"
-        badge="HUBUNGI KAMI"
         judul="Kontak & Informasi Lokasi"
         subjudul="Kunjungi sekolah kami atau hubungi kami untuk informasi seputar pendaftaran tahun ajaran baru."
         align="left"
@@ -28,86 +27,86 @@ import dummyKontak from "../data/dummy-kontak.json";
     
 
     <!-- Grid Informasi Kontak & Peta -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       
-      <!-- Kolom Kiri: Detail Kontak & Jam Operasional -->
-      <div class="lg:col-span-5 space-y-6">
+      <!-- Kolom Kiri: Detail Alamat, Kontak, & Jam Layanan Terpadu -->
+      <div class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/90 shadow-2xs space-y-7 reveal">
         
-        <!-- Kartu Alamat -->
-        <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 hover:border-amber-300 card-interactive space-y-2 reveal">
-          <div class="flex items-center gap-2 text-amber-600 font-bold text-small">
-            <span>📍</span>
-            <span>Alamat Sekolah</span>
-          </div>
-          <!-- Alamat Real Sesuai Google Maps -->
+        <!-- Alamat Sekolah -->
+        <div class="space-y-2">
+          <h2 class="text-subtitle font-bold text-slate-900">
+            Alamat Sekolah
+          </h2>
           <p class="text-copy text-slate-800 leading-relaxed font-semibold">
             {dummyKontak.alamat.jalan}
           </p>
           <p class="text-small text-slate-500 leading-relaxed">
             Kelurahan {dummyKontak.alamat.kelurahan}, Kecamatan {dummyKontak.alamat.kecamatan}, {dummyKontak.alamat.kota}, {dummyKontak.alamat.provinsi}
           </p>
-          <div class="pt-2">
+          <div class="pt-1">
             <a
               href={dummyKontak.peta.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               class="group inline-flex items-center gap-1.5 text-small font-bold text-amber-600 hover:text-amber-700 underline"
             >
-              <span>Buka di Google Maps Langsung</span>
+              <span>Buka di Google Maps</span>
               <span class="transition-transform duration-200 group-hover:translate-x-0.5">↗</span>
             </a>
           </div>
         </div>
 
-        <!-- Kartu Telepon, WhatsApp & Email -->
-        <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 hover:border-amber-300 card-interactive space-y-4 reveal delay-75">
-          <div class="flex items-center gap-2 text-amber-600 font-bold text-small">
-            <span>📞</span>
-            <span>Saluran Komunikasi</span>
-          </div>
+        <!-- Garis Pemisah Halus -->
+        <div class="border-t border-slate-100"></div>
+
+        <!-- Saluran Komunikasi -->
+        <div class="space-y-3.5">
+          <h2 class="text-subtitle font-bold text-slate-900">
+            Kontak &amp; Informasi
+          </h2>
           <div class="space-y-2.5 text-small text-slate-700">
-            <!-- Telepon -->
-            <p class="flex items-center justify-between">
-              <span class="text-slate-500">Telepon:</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-slate-500">Telepon</span>
               <span class="font-medium text-slate-900">{dummyKontak.kontak.telepon}</span>
-            </p>
-            <!-- WhatsApp Resmi -->
-            <p class="flex items-center justify-between">
-              <span class="text-slate-500">WhatsApp:</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-slate-500">WhatsApp</span>
               <span class="font-medium text-slate-900">{dummyKontak.kontak.whatsapp}</span>
-            </p>
-            <!-- Email Resmi -->
-            <p class="flex items-center justify-between">
-              <span class="text-slate-500">Email:</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-slate-500">Email</span>
               <span class="font-medium text-slate-900">{dummyKontak.kontak.email}</span>
-            </p>
+            </div>
           </div>
 
-          <!-- Tombol WhatsApp Resmi (Khusus Emerald) -->
           <div class="pt-2">
             <a
               href={dummyKontak.kontak.whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              class="group inline-flex items-center justify-center gap-2 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-4 rounded-xl shadow-sm hover:shadow-md hover:shadow-emerald-600/25 btn-interactive text-small"
+              class="group inline-flex items-center justify-center gap-2.5 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-4 rounded-xl shadow-xs hover:shadow-md hover:shadow-emerald-600/25 btn-interactive text-small"
             >
-              <span class="transition-transform duration-200 group-hover:scale-110">💬</span>
+              <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
+              </svg>
               <span>Chat WhatsApp Kami</span>
             </a>
           </div>
         </div>
 
-        <!-- Kartu Jam Layanan / Operasional -->
-        <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 hover:border-amber-300 card-interactive space-y-3 reveal delay-150">
-          <div class="flex items-center gap-2 text-amber-600 font-bold text-small">
-            <span>🕒</span>
-            <span>Jam Operasional Layanan</span>
-          </div>
-          <div class="space-y-2.5 text-small">
+        <!-- Garis Pemisah Halus -->
+        <div class="border-t border-slate-100"></div>
+
+        <!-- Jam Layanan Operasional -->
+        <div class="space-y-3">
+          <h2 class="text-subtitle font-bold text-slate-900">
+            Jam Layanan Operasional
+          </h2>
+          <div class="space-y-2 text-small">
             {dummyKontak.jamOperasional.map((jam) => (
               <div class="flex justify-between border-b border-slate-100 pb-2 last:border-none last:pb-0">
                 <span class="text-slate-600">{jam.hari}</span>
-                <span class="font-semibold text-slate-800 text-right">{jam.jam}</span>
+                <span class="font-medium text-slate-800 text-right">{jam.jam}</span>
               </div>
             ))}
           </div>
@@ -117,14 +116,13 @@ import dummyKontak from "../data/dummy-kontak.json";
 
       <!-- Kolom Kanan: Peta Google Maps Embed -->
       <div class="lg:col-span-7 flex flex-col reveal delay-150">
-        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 hover:border-amber-300 transition-colors shadow-xs h-full flex flex-col justify-between">
+        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/90 shadow-2xs h-full flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-4">
-              <h2 class="font-bold text-subtitle text-slate-900 flex items-center gap-2">
-                <span>🗺️</span>
-                <span>Peta Lokasi PAUD Sinar Kasih (Kupang)</span>
+              <h2 class="font-bold text-subtitle text-slate-900">
+                Peta Lokasi PAUD Sinar Kasih (Kupang)
               </h2>
-              <span class="text-small font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200">
+              <span class="text-small font-medium bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200">
                 Bakunase, Kota Kupang
               </span>
             </div>
@@ -159,25 +157,21 @@ import dummyKontak from "../data/dummy-kontak.json";
 
     </div>
 
-    <!-- Formulir Pesan Sederhana Interaktif (MURNI TAMPILAN / MAILTO — TANPA BACKEND / DATABASE) -->
-    <div class="bg-white p-7 sm:p-10 rounded-3xl border border-slate-200/80 shadow-xs max-w-3xl mx-auto reveal">
+    <!-- Formulir Pesan -->
+    <div class="bg-white p-7 sm:p-10 rounded-3xl border border-slate-200/90 shadow-2xs max-w-3xl mx-auto reveal">
       <div class="text-center max-w-xl mx-auto mb-8 space-y-2">
-        <span class="text-small font-bold text-amber-600 uppercase tracking-wider bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
-          FORMULIR PESAN SEDERHANA
-        </span>
         <h3 class="text-section-title font-bold text-slate-900">Kirim Pesan atau Pertanyaan</h3>
-        <p class="text-small text-slate-500">
-          Form ini menggunakan protokol kirim email perangkat Anda secara langsung (tanpa menyimpan data ke server atau database).
+        <p class="text-copy text-slate-600 leading-relaxed">
+          Sampaikan pertanyaan seputar pendaftaran atau kunjungan sekolah. Pesan Anda akan langsung disiapkan di aplikasi email perangkat Anda untuk dikirim ke email sekolah.
         </p>
       </div>
 
-      <!-- Notifikasi Konfirmasi Interaktif -->
+      <!-- Notifikasi Konfirmasi -->
       <div
         id="contact-feedback"
-        class="hidden mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-small font-semibold items-center gap-2.5"
+        class="hidden mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-small font-medium items-center gap-2.5"
       >
-        <span>✅</span>
-        <span>Terima kasih! Membuka aplikasi email Anda untuk mengirimkan pesan ke PAUD Sinar Kasih...</span>
+        <span>Membuka aplikasi email perangkat Anda untuk mengirimkan pesan ke PAUD Sinar Kasih...</span>
       </div>
 
       <form
@@ -188,7 +182,7 @@ import dummyKontak from "../data/dummy-kontak.json";
         class="space-y-5"
       >
         <div>
-          <label for="nama" class="block text-small font-bold text-slate-700 uppercase tracking-wider mb-2">
+          <label for="nama" class="block text-small font-semibold text-slate-700 mb-2">
             Nama Lengkap Orang Tua / Wali
           </label>
           <input
@@ -202,8 +196,8 @@ import dummyKontak from "../data/dummy-kontak.json";
         </div>
 
         <div>
-          <label for="kontak" class="block text-small font-bold text-slate-700 uppercase tracking-wider mb-2">
-            Nomor WhatsApp / Email Anda
+          <label for="kontak" class="block text-small font-semibold text-slate-700 mb-2">
+            Nomor WhatsApp atau Email Anda
           </label>
           <input
             type="text"
@@ -214,8 +208,8 @@ import dummyKontak from "../data/dummy-kontak.json";
         </div>
 
         <div>
-          <label for="pesan" class="block text-small font-bold text-slate-700 uppercase tracking-wider mb-2">
-            Pesan / Pertanyaan
+          <label for="pesan" class="block text-small font-semibold text-slate-700 mb-2">
+            Pesan atau Pertanyaan
           </label>
           <textarea
             id="pesan"
@@ -229,10 +223,10 @@ import dummyKontak from "../data/dummy-kontak.json";
 
         <button
           type="submit"
-          class="group w-full sm:w-auto px-8 py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow-sm hover:shadow-md hover:shadow-amber-500/25 btn-interactive text-small cursor-pointer inline-flex items-center justify-center gap-2"
+          class="group w-full sm:w-auto px-8 py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow-xs hover:shadow-md hover:shadow-amber-500/25 btn-interactive text-small cursor-pointer inline-flex items-center justify-center gap-2"
         >
-          <span>Kirim via Email Aplikasi</span>
-          <span class="transition-transform duration-200 group-hover:translate-x-1">✉️</span>
+          <span>Kirim Pesan</span>
+          <span class="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
         </button>
       </form>
     </div>
@@ -253,5 +247,4 @@ import dummyKontak from "../data/dummy-kontak.json";
   }
 
   document.addEventListener("astro:page-load", initContactForm);
-  document.addEventListener("DOMContentLoaded", initContactForm);
 </script>

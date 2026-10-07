@@ -20,49 +20,41 @@ interface Props {
 const { nama, jabatan, pendidikan, pengalaman, foto } = Astro.props;
 ---
 
-<div class="bg-white rounded-2xl border border-slate-200/80 hover:border-amber-300 overflow-hidden card-interactive flex flex-col group reveal">
-  <!-- [FOTO GURU DUMMY] dengan efek Zoom saat Hover -->
+<div class="bg-white rounded-2xl border border-slate-200/90 hover:border-amber-300 overflow-hidden flex flex-col transition-colors duration-200 reveal">
+  <!-- Foto Guru (Bingkai Rapi Tanpa Efek Zoom Berlebihan) -->
   <div class="aspect-square bg-slate-100 overflow-hidden relative">
     <img
       src={foto}
       alt={nama}
       width="500"
       height="500"
-      class="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500 ease-out"
+      class="w-full h-full object-cover object-center"
       loading="lazy"
       decoding="async"
     />
-    <!-- Overlay Gradien Halus saat Hover -->
-    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none flex items-end p-4">
-      <span class="text-white text-small font-semibold tracking-wide">
-        ✨ Pendidik PAUD Sinar Kasih
-      </span>
-    </div>
   </div>
 
   <!-- Detail Informasi Guru -->
   <div class="p-5 flex-1 flex flex-col justify-between">
     <div>
-      <!-- [NAMA GURU DUMMY] -->
-      <h3 class="text-subtitle font-bold text-slate-900 group-hover:text-amber-600 transition-colors duration-200">
+      <h3 class="text-subtitle font-bold text-slate-900 leading-snug">
         {nama}
       </h3>
-      <!-- [JABATAN DUMMY] -->
-      <p class="inline-block text-small font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-md border border-amber-100 mt-1.5 group-hover:bg-amber-500 group-hover:text-white group-hover:border-amber-500 transition-colors duration-200">
+      <p class="inline-block text-small font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200/70 mt-2">
         {jabatan}
       </p>
     </div>
 
-    <!-- [KUALIFIKASI DUMMY] -->
-    <div class="mt-4 pt-3 border-t border-slate-100 text-small text-slate-500 space-y-1.5">
-      <p class="flex items-center gap-1.5">
-        <span class="text-slate-400 group-hover:scale-110 transition-transform">🎓</span>
-        <span>{pendidikan}</span>
-      </p>
-      <p class="flex items-center gap-1.5">
-        <span class="text-slate-400 group-hover:scale-110 transition-transform">⏳</span>
-        <span>{pengalaman}</span>
-      </p>
+    <!-- Kualifikasi Guru (Label Rapi Tanpa Emotikon) -->
+    <div class="mt-5 pt-3.5 border-t border-slate-100 text-small text-slate-600 space-y-1.5">
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="text-slate-400">Pendidikan</span>
+        <span class="font-medium text-slate-800 text-right">{pendidikan}</span>
+      </div>
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="text-slate-400">Pengalaman</span>
+        <span class="font-medium text-slate-800 text-right">{pengalaman}</span>
+      </div>
     </div>
   </div>
 </div>

@@ -40,7 +40,10 @@ const { nama, rentangUsia, jadwal, fokus } = Astro.props;
 
   <!-- [DUMMY] Jadwal Belajar -->
   <div class="pt-4 border-t border-slate-100 text-small text-slate-500 flex items-center gap-2 group-hover:border-amber-100 transition-colors">
-    <span class="text-amber-500 font-bold text-small">🕒</span>
+    <svg viewBox="0 0 24 24" fill="none" class="w-4 h-4 stroke-current text-amber-500 shrink-0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </svg>
     <span class="font-medium text-slate-700">{jadwal}</span>
   </div>
 </div>

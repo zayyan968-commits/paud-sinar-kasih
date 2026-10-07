@@ -17,8 +17,11 @@ const currentYear = new Date().getFullYear();
       <!-- Kolom 1: Profil & Legalitas (Data Dummy) -->
       <div class="md:col-span-1 space-y-4">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold text-xl shadow-xs">
-            ☀️
+          <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-xs">
+            <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.25" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
           </div>
           <div>
             <!-- Nama Sekolah -->
@@ -43,7 +46,7 @@ const currentYear = new Date().getFullYear();
 
       <!-- Kolom 2: Navigasi Cepat Halaman -->
       <div>
-        <h4 class="text-white font-bold mb-4 text-small tracking-wider uppercase">Menu Halaman</h4>
+        <h4 class="text-white font-bold mb-4 text-small">Menu Halaman</h4>
         <ul class="space-y-2.5 text-small text-slate-400">
           <li><a href="/" class="hover:text-amber-400 transition">Beranda</a></li>
           <li><a href="/profil" class="hover:text-amber-400 transition">Profil Sekolah</a></li>
@@ -57,24 +60,24 @@ const currentYear = new Date().getFullYear();
 
       <!-- Kolom 3: Kontak Singkat & Tombol WA (Emerald) -->
       <div>
-        <h4 class="text-white font-bold mb-4 text-small tracking-wider uppercase">Kontak Sekolah</h4>
-        <div class="space-y-2.5 text-small text-slate-400">
-          <!-- [ASLI] Alamat Singkat -->
-          <p class="leading-relaxed">
-            📍 {dummyKontak.alamat.jalan}, {dummyKontak.alamat.kota}
-          </p>
-          <!-- [DUMMY] Nomor Telepon -->
-          <p>
-            📞 {dummyKontak.kontak.telepon}
-          </p>
-          <!-- [ASLI] WhatsApp Resmi -->
-          <p>
-            📱 {dummyKontak.kontak.whatsapp}
-          </p>
-          <!-- [ASLI] Email Resmi Sekolah -->
-          <p>
-            ✉️ {dummyKontak.kontak.email}
-          </p>
+        <h4 class="text-white font-bold mb-4 text-small">Kontak Sekolah</h4>
+        <div class="space-y-3 text-small text-slate-300">
+          <div>
+            <span class="text-slate-500 block text-xs">Alamat</span>
+            <span>{dummyKontak.alamat.jalan}, {dummyKontak.alamat.kota}</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block text-xs">Telepon</span>
+            <span>{dummyKontak.kontak.telepon}</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block text-xs">WhatsApp</span>
+            <span>{dummyKontak.kontak.whatsapp}</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block text-xs">Email</span>
+            <span>{dummyKontak.kontak.email}</span>
+          </div>
         </div>
 
         <!-- Tombol WhatsApp Resmi (Khusus Emerald) -->
@@ -85,14 +88,17 @@ const currentYear = new Date().getFullYear();
             rel="noopener noreferrer"
             class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-small font-bold px-4 py-2.5 rounded-xl shadow-xs transition active:scale-95"
           >
-            <span>💬 Chat WhatsApp Kami</span>
+            <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
+            </svg>
+            <span>Chat WhatsApp Kami</span>
           </a>
         </div>
       </div>
 
       <!-- Kolom 4: Media Sosial -->
       <div>
-        <h4 class="text-white font-bold mb-4 text-small tracking-wider uppercase">Media Sosial</h4>
+        <h4 class="text-white font-bold mb-4 text-small">Media Sosial</h4>
         <p class="text-small text-slate-400 mb-3 leading-relaxed">
           Kanal media sosial resmi sekolah:
         </p>

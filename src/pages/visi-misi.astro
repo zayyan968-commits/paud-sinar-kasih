@@ -9,7 +9,7 @@ import Layout from "../layouts/Layout.astro";
 import dummyVisiMisi from "../data/dummy-visi-misi.json";
 ---
 
-<Layout title="Visi & Misi | PAUD Sinar Kasih">
+<Layout title="Visi & Misi | PAUD Sinar Kasih" preloadFontDisplay>
   <!-- Header Halaman -->
   <div class="bg-gradient-to-b from-amber-50/70 to-white py-6 sm:py-8 border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
@@ -173,11 +173,11 @@ import dummyVisiMisi from "../data/dummy-visi-misi.json";
 
       <!-- ================= KONTEN TEKS TENGAH (BERSIH & KONTRAS MAKSIMAL) ================= -->
       <div class="relative z-10 max-w-3xl mx-auto space-y-4">
-        <span class="inline-block bg-white/20 hover:bg-white/25 border border-white/20 backdrop-blur-xs text-small font-bold tracking-wider uppercase px-4 py-1.5 rounded-full shadow-xs transition-colors duration-200">
-          VISI LEMBAGA
+        <span class="inline-block bg-white/20 border border-white/25 backdrop-blur-xs text-small font-semibold px-4 py-1.5 rounded-full text-white shadow-xs">
+          Visi Lembaga
         </span>
-        <!-- Teks Visi (Sangat Kontras & Terbaca Jelas) -->
-        <blockquote class="text-statement font-extrabold leading-snug tracking-tight text-white drop-shadow-xs" style="text-wrap: balance;">
+        <!-- Teks Visi (Fraunces Display, Sangat Kontras & Terbaca Jelas) -->
+        <blockquote class="font-display text-statement font-semibold leading-snug tracking-tight text-white drop-shadow-xs" style="text-wrap: balance;">
           "{dummyVisiMisi.visi}"
         </blockquote>
         <p class="text-amber-100/90 text-small pt-2 font-medium tracking-wide">
