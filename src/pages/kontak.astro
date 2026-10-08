@@ -8,6 +8,8 @@
 import Layout from "../layouts/Layout.astro";
 import SectionHeading from "../components/common/SectionHeading.astro";
 import dummyKontak from "../data/dummy-kontak.json";
+import dummyPendaftaran from "../data/dummy-pendaftaran.json";
+import { isPendaftaranAktif } from "../utils/pendaftaran";
 ---
 
 <Layout title="Kontak & Lokasi | PAUD Sinar Kasih">
@@ -156,6 +158,26 @@ import dummyKontak from "../data/dummy-kontak.json";
       </div>
 
     </div>
+
+    {isPendaftaranAktif() && (
+      <div class="bg-cream border border-amber-200/90 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 reveal">
+        <div class="space-y-2 max-w-xl">
+          <h2 class="text-subtitle font-bold text-slate-900 tracking-tight">
+            {dummyPendaftaran.navigasi.blokKontak.judul}
+          </h2>
+          <p class="text-copy text-slate-700 leading-relaxed">
+            {dummyPendaftaran.navigasi.blokKontak.deskripsi}
+          </p>
+        </div>
+        <a
+          href="/daftar"
+          class="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-small rounded-xl shadow-xs transition btn-interactive"
+        >
+          <span>{dummyPendaftaran.navigasi.blokKontak.tombolTeks}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    )}
 
     <!-- Formulir Pesan -->
     <div class="bg-white p-7 sm:p-10 rounded-3xl border border-slate-200/90 shadow-2xs max-w-3xl mx-auto reveal">

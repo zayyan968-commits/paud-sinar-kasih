@@ -62,7 +62,31 @@ npm run cek-dummy
 
 ### Cara Cepat Otomatis (Windows):
 Cukup klik dua kali file `start-server.bat` di root proyek. Skrip akan otomatis memeriksa dependensi, menyalakan server di port 4321, dan membuka peramban setelah server siap.
-Untuk menghentikan server: tekan `Ctrl+C` di jendela terminal server atau tutup jendela server tersebut.
+---
+
+## 🚪 Pengaturan Gerbang Pendaftaran Murid (`PENDAFTARAN_AKTIF`)
+
+Fitur formulir pendaftaran murid online (`/daftar`) dan halaman kebijakan privasi (`/privasi`) dikendalikan oleh variabel lingkungan `PENDAFTARAN_AKTIF`.
+
+### Cara Mengaktifkan:
+1. Buat atau perbarui file `.env` di root proyek:
+   ```env
+   PENDAFTARAN_AKTIF=true
+   ```
+2. Saat aktif:
+   - Halaman `/daftar` dan `/privasi` otomatis tersedia di hasil build (`dist/`).
+   - Tautan pendaftaran muncul pada satu blok ajakan di halaman Kontak (`/kontak`) dan menu footer.
+   - Seluruh halaman tetap berstatus `noindex` selama mode pratinjau.
+
+### Cara Menonaktifkan:
+1. Ubah nilai di file `.env` menjadi:
+   ```env
+   PENDAFTARAN_AKTIF=false
+   ```
+   *(atau hapus baris tersebut / kosongkan, bawaan sistem adalah `false`)*.
+2. Saat nonaktif:
+   - Halaman `/daftar` dan `/privasi` **TIDAK ADA** di folder hasil build (`dist/`).
+   - Tautan pendaftaran di halaman Kontak dan menu footer disembunyikan secara otomatis.
 
 ---
 

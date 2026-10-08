@@ -1,0 +1,862 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import SectionHeading from "../../components/common/SectionHeading.astro";
+import dummyPendaftaran from "../../data/dummy-pendaftaran.json";
+import dummyProgram from "../../data/dummy-program.json";
+import dummyKontak from "../../data/dummy-kontak.json";
+import { isPendaftaranAktif } from "../../utils/pendaftaran";
+
+export async function getStaticPaths() {
+  if (!isPendaftaranAktif()) return [];
+  return [{ params: { pendaftaran: undefined } }];
+}
+
+const { halamanDaftar } = dummyPendaftaran;
+const jenjangList = dummyProgram.kelompokBelajar.map((item) => item.nama);
+---
+
+<Layout
+  title={`${halamanDaftar.judul} | PAUD Sinar Kasih`}
+  description={halamanDaftar.pengantar}
+>
+  <!-- Header Halaman (Latar Datar Tanpa Gradien) -->
+  <div class="bg-amber-50/60 py-12 border-b border-amber-200/60">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <SectionHeading
+        as="h1"
+        judul={halamanDaftar.judul}
+        align="left"
+      />
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+      
+      <!-- Kolom Kiri (~5/12): Pengantar & Catatan Privasi (Sticky di Desktop) -->
+      <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-6 self-start">
+        <div class="space-y-4">
+          <p class="text-copy text-slate-700 leading-relaxed font-normal">
+            {halamanDaftar.pengantar}
+          </p>
+          <p class="text-small text-slate-500 leading-relaxed">
+            {halamanDaftar.catatanWajib}
+          </p>
+        </div>
+
+        <div class="pt-2">
+          <a
+            href="/privasi"
+            class="inline-flex items-center gap-1.5 text-small font-semibold text-amber-700 hover:text-amber-800 underline focus-visible:outline-2 focus-visible:outline-slate-800 rounded"
+          >
+            <span>{halamanDaftar.tautanPrivasiPengantar}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan (~7/12): Formulir di Latar Putih Rata (Tanpa Card Box / Border / Shadow) -->
+      <div class="lg:col-span-7">
+        
+        <!-- Noscript Fallback -->
+        <noscript>
+          <div class="p-5 bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl mb-6 text-small leading-relaxed" role="alert">
+            {halamanDaftar.noscript}
+          </div>
+        </noscript>
+
+        <!-- Ringkasan Error (Menerima Fokus saat Submit Gagal) -->
+        <div
+          id="error-summary"
+          tabindex="-1"
+          role="alert"
+          class="hidden p-5 bg-red-50 border border-red-300 rounded-2xl mb-8 scroll-mt-28 focus:outline-none focus:ring-2 focus:ring-red-700"
+          aria-labelledby="error-summary-heading"
+        >
+          <h2 id="error-summary-heading" class="text-subtitle font-bold text-red-950 mb-3">
+            {halamanDaftar.pesanError.ringkasanJudul}
+          </h2>
+          <ul id="error-summary-list" class="space-y-2 text-small text-red-900 list-disc list-inside"></ul>
+        </div>
+
+        <!-- Panel Hasil Gagal Pengiriman -->
+        <div
+          id="panel-gagal"
+          tabindex="-1"
+          role="alert"
+          class="hidden p-6 bg-red-50 border border-red-300 rounded-2xl mb-8 scroll-mt-28 focus:outline-none focus:ring-2 focus:ring-red-700 space-y-4"
+        >
+          <h2 id="judul-gagal" class="text-subtitle font-bold text-red-950">
+            {halamanDaftar.gagal.judul}
+          </h2>
+          <p id="pesan-gagal" class="text-small text-red-900 leading-relaxed">
+            {halamanDaftar.gagal.deskripsi}
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              id="btn-coba-lagi"
+              class="min-h-[44px] px-5 py-2.5 bg-red-800 hover:bg-red-900 text-white font-bold text-small rounded-xl transition cursor-pointer focus-visible:outline-2 focus-visible:outline-slate-900"
+            >
+              {halamanDaftar.gagal.tombolCobaLagi}
+            </button>
+            <a
+              href={dummyKontak.kontak.whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-red-300 text-red-950 hover:bg-red-100 font-bold text-small rounded-xl transition focus-visible:outline-2 focus-visible:outline-slate-900"
+            >
+              <svg class="w-4 h-4 fill-emerald-600 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
+              </svg>
+              <span>{halamanDaftar.gagal.tombolWhatsApp}</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Formulir Pendaftaran -->
+        <form id="form-pendaftaran" novalidate class="space-y-10">
+          
+          <!-- Honeypot & Timestamp Anti-Spam -->
+          <div style="position: absolute; left: -9999px; opacity: 0; pointer-events: none;" aria-hidden="true">
+            <label for="situs_web">Situs Web (kosongkan)</label>
+            <input type="text" name="situs_web" id="situs_web" tabindex="-1" autocomplete="off" />
+            <input type="hidden" name="dibuka" id="dibuka" value="" />
+          </div>
+
+          <!-- Kelompok 1: Data Anak -->
+          <fieldset class="space-y-6 pt-6 border-t border-slate-200">
+            <legend class="text-subtitle font-bold text-slate-900 pb-2">
+              {halamanDaftar.kelompok.dataAnak}
+            </legend>
+
+            <!-- 1. namaAnak -->
+            <div class="space-y-1.5 scroll-mt-28" id="field-namaAnak">
+              <label for="namaAnak" class="block font-semibold text-slate-900 text-small">
+                {halamanDaftar.kolom.namaAnak.label}
+              </label>
+              <input
+                type="text"
+                id="namaAnak"
+                name="namaAnak"
+                autocomplete="off"
+                maxlength="80"
+                required
+                aria-describedby="namaAnak-error"
+                aria-invalid="false"
+                class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800 focus:border-slate-800 transition"
+              />
+              <p id="namaAnak-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
+                <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
+              </p>
+            </div>
+
+            <!-- 2. tanggalLahir -->
+            <div class="space-y-1.5 scroll-mt-28" id="field-tanggalLahir">
+              <label for="tanggalLahir" class="block font-semibold text-slate-900 text-small">
+                {halamanDaftar.kolom.tanggalLahir.label}
+              </label>
+              <p id="tanggalLahir-bantuan" class="text-small text-slate-500">
+                {halamanDaftar.kolom.tanggalLahir.bantuan}
+              </p>
+              <input
+                type="date"
+                id="tanggalLahir"
+                name="tanggalLahir"
+                required
+                aria-describedby="tanggalLahir-bantuan tanggalLahir-error"
+                aria-invalid="false"
+                class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-slate-300 text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-800 focus:border-slate-800 transition"
+              />
+              <p id="tanggalLahir-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
+                <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
+              </p>
+            </div>
+
+            <!-- 3. jenjang -->
+            <div class="space-y-2 scroll-mt-28" id="field-jenjang">
+              <span class="block font-semibold text-slate-900 text-small" id="jenjang-label">
+                {halamanDaftar.kolom.jenjang.label}
+              </span>
+              <div class="space-y-2" role="radiogroup" aria-labelledby="jenjang-label" aria-describedby="jenjang-error">
+                {jenjangList.map((jenjang) => (
+                  <label class="flex items-center gap-3 p-3.5 min-h-[48px] rounded-xl border border-slate-200 hover:border-slate-400 cursor-pointer text-small font-medium text-slate-800 transition has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-slate-800">
+                    <input
+                      type="radio"
+                      name="jenjang"
+                      value={jenjang}
+                      class="w-5 h-5 text-amber-600 border-slate-300 focus:ring-slate-800 cursor-pointer shrink-0"
+                    />
+                    <span>{jenjang}</span>
+                  </label>
+                ))}
+                <label class="flex items-center gap-3 p-3.5 min-h-[48px] rounded-xl border border-slate-200 hover:border-slate-400 cursor-pointer text-small font-medium text-slate-800 transition has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50/50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-slate-800">
+                  <input
+                    type="radio"
+                    name="jenjang"
+                    value={halamanDaftar.kolom.jenjang.opsiTanya}
+                    class="w-5 h-5 text-amber-600 border-slate-300 focus:ring-slate-800 cursor-pointer shrink-0"
+                  />
+                  <span>{halamanDaftar.kolom.jenjang.opsiTanya}</span>
+                </label>
+              </div>
+              <p id="jenjang-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
+                <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
+              </p>
+            </div>
+
+          </fieldset>
+
+          <!-- Kelompok 2: Data Orang Tua/Wali -->
+          <fieldset class="space-y-6 pt-6 border-t border-slate-200">
+            <legend class="text-subtitle font-bold text-slate-900 pb-2">
+              {halamanDaftar.kelompok.dataOrtu}
+            </legend>
+
+            <!-- 4. namaOrtu -->
+            <div class="space-y-1.5 scroll-mt-28" id="field-namaOrtu">
+              <label for="namaOrtu" class="block font-semibold text-slate-900 text-small">
+                {halamanDaftar.kolom.namaOrtu.label}
+              </label>
+              <input
+                type="text"
+                id="namaOrtu"
+                name="namaOrtu"
+                autocomplete="name"
+                required
+                aria-describedby="namaOrtu-error"
+                aria-invalid="false"
+                class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800 focus:border-slate-800 transition"
+              />
+              <p id="namaOrtu-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
+                <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
+              </p>
+            </div>
+
+            <!-- 5. whatsapp -->
+            <div class="space-y-1.5 scroll-mt-28" id="field-whatsapp">
+              <label for="whatsapp" class="block font-semibold text-slate-900 text-small">
+                {halamanDaftar.kolom.whatsapp.label}
+              </label>
+              <p id="whatsapp-bantuan" class="text-small text-slate-500">
+                {halamanDaftar.kolom.whatsapp.bantuan}
+              </p>
+              <input
+                type="tel"
+                id="whatsapp"
+                name="whatsapp"
+                inputmode="tel"
+                autocomplete="tel"
+                required
+                aria-describedby="whatsapp-bantuan whatsapp-error"
+                aria-invalid="false"
+                class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800 focus:border-slate-800 transition"
+              />
+              <p id="whatsapp-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
+                <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
+              </p>
+            </div>
+
+            <!-- 6. email -->
+            <div class="space-y-1.5 scroll-mt-28" id="field-email">
+              <label for="email" class="block font-semibold text-slate-900 text-small">
+                {halamanDaftar.kolom.email.label}
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                autocomplete="email"
+                aria-describedby="email-error"
+                aria-invalid="false"
+                class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800 focus:border-slate-800 transition"
+              />
+              <p id="email-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
+                <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
+              </p>
+            </div>
+
+            <!-- 7. catatan -->
+            <div class="space-y-1.5 scroll-mt-28" id="field-catatan">
+              <label for="catatan" class="block font-semibold text-slate-900 text-small">
+                {halamanDaftar.kolom.catatan.label}
+              </label>
+              <p id="catatan-bantuan" class="text-small text-slate-500">
+                {halamanDaftar.kolom.catatan.bantuan}
+              </p>
+              <textarea
+                id="catatan"
+                name="catatan"
+                rows="4"
+                maxlength="500"
+                aria-describedby="catatan-bantuan catatan-counter catatan-error"
+                aria-invalid="false"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-800 focus:border-slate-800 transition"
+              ></textarea>
+              <div class="flex justify-between items-center text-small text-slate-500">
+                <span></span>
+                <span id="catatan-counter">0 / 500 karakter</span>
+              </div>
+              <p id="catatan-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
+                <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
+              </p>
+            </div>
+
+          </fieldset>
+
+          <!-- Kelompok 3: Persetujuan -->
+          <fieldset class="space-y-6 pt-6 border-t border-slate-200">
+            <legend class="text-subtitle font-bold text-slate-900 pb-2">
+              {halamanDaftar.kelompok.persetujuan}
+            </legend>
+
+            <!-- 8. persetujuan -->
+            <div class="space-y-2 scroll-mt-28" id="field-persetujuan">
+              <div class="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  id="persetujuan"
+                  name="persetujuan"
+                  required
+                  aria-describedby="persetujuan-error"
+                  aria-invalid="false"
+                  class="mt-1 w-5 h-5 rounded border-slate-300 text-amber-600 focus:ring-slate-800 cursor-pointer shrink-0"
+                />
+                <label for="persetujuan" class="text-small text-slate-700 leading-relaxed cursor-pointer select-none">
+                  {halamanDaftar.kolom.persetujuan.labelAwal}{" "}
+                  <a
+                    href="/privasi"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-amber-700 hover:text-amber-800 underline font-semibold focus-visible:outline-2 focus-visible:outline-slate-800 rounded"
+                  >
+                    <span>{halamanDaftar.kolom.persetujuan.labelTautan}</span>
+                    <span class="sr-only"> {halamanDaftar.kolom.persetujuan.teksTabBaru}</span>
+                    <span aria-hidden="true"> ↗</span>
+                  </a>.
+                </label>
+              </div>
+              <p id="persetujuan-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
+                <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
+              </p>
+            </div>
+
+          </fieldset>
+
+          <!-- Tombol Kirim Pendaftaran -->
+          <div class="pt-4">
+            <button
+              type="submit"
+              id="btn-submit"
+              class="w-full sm:w-auto min-h-[48px] px-8 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-small rounded-xl shadow-xs transition btn-interactive cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-slate-800"
+            >
+              <span id="btn-text">{halamanDaftar.tombol.kirim}</span>
+            </button>
+          </div>
+
+        </form>
+
+        <!-- Panel Hasil Berhasil Pengiriman -->
+        <div
+          id="panel-sukses"
+          tabindex="-1"
+          role="region"
+          aria-labelledby="judul-sukses"
+          class="hidden p-8 sm:p-10 bg-white rounded-2xl border border-emerald-200 text-left scroll-mt-28 space-y-6 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+        >
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-xs">
+            <svg class="w-7 h-7 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h2 id="judul-sukses" class="text-section-title font-bold text-slate-900 mb-2">
+              {halamanDaftar.sukses.judul}
+            </h2>
+            <p class="text-copy text-slate-600 leading-relaxed">
+              {halamanDaftar.sukses.deskripsi}
+            </p>
+          </div>
+          {halamanDaftar.sukses.langkahBerikutnya && (
+            <p class="text-small text-slate-600 leading-relaxed">
+              {halamanDaftar.sukses.langkahBerikutnya}
+            </p>
+          )}
+          <div class="pt-2">
+            <a
+              href={dummyKontak.kontak.whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2.5 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-small rounded-xl shadow-xs hover:shadow-md hover:shadow-emerald-600/25 btn-interactive transition focus-visible:outline-2 focus-visible:outline-slate-900"
+            >
+              <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
+              </svg>
+              <span>{halamanDaftar.sukses.tombolWhatsApp}</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import dummyPendaftaran from "../../data/dummy-pendaftaran.json";
+
+  const { pesanError, tombol, sukses, gagal, offline } = dummyPendaftaran.halamanDaftar;
+
+  // Penanganan pengiriman: hanya di mode dev simulasi aktif via parameter URL
+  let kirimPendaftaran: (data: Record<string, any>) => Promise<{ ok: boolean }>;
+
+  if (import.meta.env.DEV) {
+    kirimPendaftaran = async (_payload) => {
+      const search = new URLSearchParams(window.location.search);
+      const mode = search.get("simulasi") || "sukses";
+
+      if (mode === "offline" || !navigator.onLine) {
+        throw new Error("offline");
+      }
+
+      const delay = mode === "lambat" ? 3000 : 800;
+      await new Promise((res) => setTimeout(res, delay));
+
+      if (mode === "gagal") {
+        throw new Error("gagal");
+      }
+
+      return { ok: true };
+    };
+  } else {
+    kirimPendaftaran = async () => {
+      // Pada produksi Tahap 4A pengiriman email belum dikerjakan (dikerjakan Tahap 4B)
+      throw new Error("offline");
+    };
+  }
+
+  function initPendaftaranForm() {
+    const form = document.getElementById("form-pendaftaran") as HTMLFormElement | null;
+    if (!form || (form as any).__initDone) return;
+    (form as any).__initDone = true;
+
+    // Set waktu dibuka
+    const fieldDibuka = document.getElementById("dibuka") as HTMLInputElement | null;
+    if (fieldDibuka) {
+      fieldDibuka.value = String(Date.now());
+    }
+
+    // Set batas input tanggal lahir
+    const inputTgl = document.getElementById("tanggalLahir") as HTMLInputElement | null;
+    if (inputTgl) {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      inputTgl.max = `${yyyy}-${mm}-${dd}`;
+      inputTgl.min = `${yyyy - 10}-${mm}-${dd}`;
+    }
+
+    // Penghitung karakter catatan
+    const catatanArea = document.getElementById("catatan") as HTMLTextAreaElement | null;
+    const catatanCounter = document.getElementById("catatan-counter");
+    if (catatanArea && catatanCounter) {
+      const updateCounter = () => {
+        catatanCounter.textContent = `${catatanArea.value.length} / 500 karakter`;
+      };
+      catatanArea.addEventListener("input", updateCounter);
+      updateCounter();
+    }
+
+    // Elemen DOM form
+    const namaAnakInput = document.getElementById("namaAnak") as HTMLInputElement | null;
+    const namaOrtuInput = document.getElementById("namaOrtu") as HTMLInputElement | null;
+    const whatsappInput = document.getElementById("whatsapp") as HTMLInputElement | null;
+    const emailInput = document.getElementById("email") as HTMLInputElement | null;
+    const persetujuanCheckbox = document.getElementById("persetujuan") as HTMLInputElement | null;
+    const honeypotInput = document.getElementById("situs_web") as HTMLInputElement | null;
+
+    const errorSummary = document.getElementById("error-summary");
+    const errorSummaryList = document.getElementById("error-summary-list");
+    const submitBtn = document.getElementById("btn-submit") as HTMLButtonElement | null;
+    const submitText = document.getElementById("btn-text");
+    const panelSukses = document.getElementById("panel-sukses");
+    const judulSukses = document.getElementById("judul-sukses");
+    const panelGagal = document.getElementById("panel-gagal");
+    const pesanGagal = document.getElementById("pesan-gagal");
+    const judulGagal = document.getElementById("judul-gagal");
+    const btnCobaLagi = document.getElementById("btn-coba-lagi");
+
+    // Pelacak status error tiap kolom untuk pola "reward early, punish late"
+    const hasErrorState: Record<string, boolean> = {
+      namaAnak: false,
+      tanggalLahir: false,
+      jenjang: false,
+      namaOrtu: false,
+      whatsapp: false,
+      email: false,
+      catatan: false,
+      persetujuan: false,
+    };
+
+    // Fungsi validasi murni tiap kolom
+    function checkNamaAnak(): string | null {
+      const val = namaAnakInput?.value.trim() || "";
+      if (!val) return pesanError.namaAnakKosong;
+      // Huruf (termasuk non-Latin), spasi, titik, apostrof, tanda hubung
+      const regex = /^[\p{L}\s.'-]+$/u;
+      if (!regex.test(val)) return pesanError.namaAnakInvalid;
+      return null;
+    }
+
+    function checkTanggalLahir(): string | null {
+      const val = inputTgl?.value || "";
+      if (!val) return pesanError.tanggalLahirKosong;
+      const inputDate = new Date(`${val}T00:00:00`);
+      if (isNaN(inputDate.getTime())) return pesanError.tanggalLahirKosong;
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (inputDate > today) return pesanError.tanggalLahirMasaDepan;
+
+      const tenYearsAgo = new Date(now.getFullYear() - 10, now.getMonth(), now.getDate());
+      if (inputDate < tenYearsAgo) return pesanError.tanggalLahirTerlaluLama;
+
+      return null;
+    }
+
+    function checkJenjang(): string | null {
+      const selected = form?.querySelector<HTMLInputElement>('input[name="jenjang"]:checked');
+      if (!selected) return pesanError.jenjangKosong;
+      return null;
+    }
+
+    function checkNamaOrtu(): string | null {
+      const val = namaOrtuInput?.value.trim() || "";
+      if (!val) return pesanError.namaOrtuKosong;
+      return null;
+    }
+
+    function checkWhatsApp(): string | null {
+      const raw = whatsappInput?.value.trim() || "";
+      if (!raw) return pesanError.whatsappKosong;
+
+      // Normalisasi: buang spasi dan tanda hubung
+      let cleaned = raw.replace(/[\s-]/g, "");
+      if (cleaned.startsWith("+62")) {
+        cleaned = cleaned.slice(1);
+      } else if (cleaned.startsWith("08")) {
+        cleaned = "62" + cleaned.slice(1);
+      } else if (cleaned.startsWith("628")) {
+        // sudah diawali 628
+      } else {
+        return pesanError.whatsappInvalid;
+      }
+
+      // Harus 62 diikuti angka dimulai 8, digit saja, panjang total 11 sampai 14 digit
+      if (!/^628\d+$/.test(cleaned) || cleaned.length < 11 || cleaned.length > 14) {
+        return pesanError.whatsappInvalid;
+      }
+
+      return null;
+    }
+
+    function checkEmail(): string | null {
+      const val = emailInput?.value.trim() || "";
+      if (!val) return null; // Opsional
+      const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!regex.test(val)) return pesanError.emailInvalid;
+      return null;
+    }
+
+    function checkCatatan(): string | null {
+      const val = catatanArea?.value || "";
+      if (val.length > 500) return pesanError.catatanTerlaluPanjang;
+      return null;
+    }
+
+    function checkPersetujuan(): string | null {
+      if (!persetujuanCheckbox?.checked) return pesanError.persetujuanBelumDicentang;
+      return null;
+    }
+
+    // Tampilkan / sembunyikan pesan error per elemen
+    function setFieldError(fieldId: string, inputEl: HTMLElement | null, errorElId: string, errorMsg: string | null) {
+      const errEl = document.getElementById(errorElId);
+      if (!errEl) return;
+      const textSpan = errEl.querySelector(".error-text");
+
+      if (errorMsg) {
+        hasErrorState[fieldId] = true;
+        if (textSpan) textSpan.textContent = errorMsg;
+        errEl.classList.remove("hidden");
+        if (inputEl) {
+          inputEl.setAttribute("aria-invalid", "true");
+          inputEl.classList.add("border-red-600");
+          inputEl.classList.remove("border-slate-300");
+        }
+      } else {
+        hasErrorState[fieldId] = false;
+        errEl.classList.add("hidden");
+        if (textSpan) textSpan.textContent = "";
+        if (inputEl) {
+          inputEl.setAttribute("aria-invalid", "false");
+          inputEl.classList.remove("border-red-600");
+          inputEl.classList.add("border-slate-300");
+        }
+      }
+    }
+
+    // Setup listener tiap field (Validasi saat Blur, re-validasi saat Input jika pernah error)
+    if (namaAnakInput) {
+      namaAnakInput.addEventListener("blur", () => {
+        setFieldError("namaAnak", namaAnakInput, "namaAnak-error", checkNamaAnak());
+      });
+      namaAnakInput.addEventListener("input", () => {
+        if (hasErrorState.namaAnak) {
+          setFieldError("namaAnak", namaAnakInput, "namaAnak-error", checkNamaAnak());
+        }
+      });
+    }
+
+    if (inputTgl) {
+      inputTgl.addEventListener("blur", () => {
+        setFieldError("tanggalLahir", inputTgl, "tanggalLahir-error", checkTanggalLahir());
+      });
+      inputTgl.addEventListener("input", () => {
+        if (hasErrorState.tanggalLahir) {
+          setFieldError("tanggalLahir", inputTgl, "tanggalLahir-error", checkTanggalLahir());
+        }
+      });
+    }
+
+    const jenjangRadios = form.querySelectorAll<HTMLInputElement>('input[name="jenjang"]');
+    jenjangRadios.forEach((r) => {
+      r.addEventListener("change", () => {
+        if (hasErrorState.jenjang) {
+          setFieldError("jenjang", null, "jenjang-error", checkJenjang());
+        }
+      });
+    });
+
+    if (namaOrtuInput) {
+      namaOrtuInput.addEventListener("blur", () => {
+        setFieldError("namaOrtu", namaOrtuInput, "namaOrtu-error", checkNamaOrtu());
+      });
+      namaOrtuInput.addEventListener("input", () => {
+        if (hasErrorState.namaOrtu) {
+          setFieldError("namaOrtu", namaOrtuInput, "namaOrtu-error", checkNamaOrtu());
+        }
+      });
+    }
+
+    if (whatsappInput) {
+      whatsappInput.addEventListener("blur", () => {
+        setFieldError("whatsapp", whatsappInput, "whatsapp-error", checkWhatsApp());
+      });
+      whatsappInput.addEventListener("input", () => {
+        if (hasErrorState.whatsapp) {
+          setFieldError("whatsapp", whatsappInput, "whatsapp-error", checkWhatsApp());
+        }
+      });
+    }
+
+    if (emailInput) {
+      emailInput.addEventListener("blur", () => {
+        setFieldError("email", emailInput, "email-error", checkEmail());
+      });
+      emailInput.addEventListener("input", () => {
+        if (hasErrorState.email) {
+          setFieldError("email", emailInput, "email-error", checkEmail());
+        }
+      });
+    }
+
+    if (catatanArea) {
+      catatanArea.addEventListener("blur", () => {
+        setFieldError("catatan", catatanArea, "catatan-error", checkCatatan());
+      });
+      catatanArea.addEventListener("input", () => {
+        if (hasErrorState.catatan) {
+          setFieldError("catatan", catatanArea, "catatan-error", checkCatatan());
+        }
+      });
+    }
+
+    if (persetujuanCheckbox) {
+      persetujuanCheckbox.addEventListener("change", () => {
+        if (hasErrorState.persetujuan) {
+          setFieldError("persetujuan", persetujuanCheckbox, "persetujuan-error", checkPersetujuan());
+        }
+      });
+    }
+
+    // Tombol coba lagi di panel gagal
+    if (btnCobaLagi) {
+      btnCobaLagi.addEventListener("click", () => {
+        panelGagal?.classList.add("hidden");
+        submitBtn?.focus();
+      });
+    }
+
+    // Form Submit
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      // Sembunyikan panel gagal sebelumnya jika ada
+      panelGagal?.classList.add("hidden");
+
+      // Validasi semua kolom
+      const errors: Array<{ fieldId: string; targetId: string; label: string; msg: string }> = [];
+
+      const errNamaAnak = checkNamaAnak();
+      setFieldError("namaAnak", namaAnakInput, "namaAnak-error", errNamaAnak);
+      if (errNamaAnak) {
+        errors.push({ fieldId: "namaAnak", targetId: "namaAnak", label: "Nama lengkap anak", msg: errNamaAnak });
+      }
+
+      const errTgl = checkTanggalLahir();
+      setFieldError("tanggalLahir", inputTgl, "tanggalLahir-error", errTgl);
+      if (errTgl) {
+        errors.push({ fieldId: "tanggalLahir", targetId: "tanggalLahir", label: "Tanggal lahir anak", msg: errTgl });
+      }
+
+      const errJenjang = checkJenjang();
+      setFieldError("jenjang", null, "jenjang-error", errJenjang);
+      if (errJenjang) {
+        errors.push({ fieldId: "jenjang", targetId: "field-jenjang", label: "Jenjang yang diminati", msg: errJenjang });
+      }
+
+      const errNamaOrtu = checkNamaOrtu();
+      setFieldError("namaOrtu", namaOrtuInput, "namaOrtu-error", errNamaOrtu);
+      if (errNamaOrtu) {
+        errors.push({ fieldId: "namaOrtu", targetId: "namaOrtu", label: "Nama orang tua/wali", msg: errNamaOrtu });
+      }
+
+      const errWa = checkWhatsApp();
+      setFieldError("whatsapp", whatsappInput, "whatsapp-error", errWa);
+      if (errWa) {
+        errors.push({ fieldId: "whatsapp", targetId: "whatsapp", label: "Nomor WhatsApp", msg: errWa });
+      }
+
+      const errEmail = checkEmail();
+      setFieldError("email", emailInput, "email-error", errEmail);
+      if (errEmail) {
+        errors.push({ fieldId: "email", targetId: "email", label: "Email orang tua/wali", msg: errEmail });
+      }
+
+      const errCatatan = checkCatatan();
+      setFieldError("catatan", catatanArea, "catatan-error", errCatatan);
+      if (errCatatan) {
+        errors.push({ fieldId: "catatan", targetId: "catatan", label: "Catatan", msg: errCatatan });
+      }
+
+      const errPersetujuan = checkPersetujuan();
+      setFieldError("persetujuan", persetujuanCheckbox, "persetujuan-error", errPersetujuan);
+      if (errPersetujuan) {
+        errors.push({ fieldId: "persetujuan", targetId: "persetujuan", label: "Persetujuan", msg: errPersetujuan });
+      }
+
+      // Jika ada error: render ringkasan error dan pindahkan fokus ke ringkasan
+      if (errors.length > 0) {
+        if (errorSummary && errorSummaryList) {
+          errorSummaryList.innerHTML = "";
+          errors.forEach((item) => {
+            const li = document.createElement("li");
+            const a = document.createElement("a");
+            a.href = `#${item.targetId}`;
+            a.className = "underline hover:text-red-950 font-medium focus-visible:outline-2 focus-visible:outline-slate-900 rounded";
+            a.textContent = `${item.label}: ${item.msg}`;
+            a.addEventListener("click", (evt) => {
+              evt.preventDefault();
+              const target = document.getElementById(item.targetId);
+              if (target) {
+                target.focus();
+                target.scrollIntoView({ behavior: "smooth", block: "center" });
+              }
+            });
+            li.appendChild(a);
+            errorSummaryList.appendChild(li);
+          });
+          errorSummary.classList.remove("hidden");
+          errorSummary.focus();
+        }
+        return;
+      }
+
+      // Validasi lolos: sembunyikan ringkasan error
+      if (errorSummary) errorSummary.classList.add("hidden");
+
+      // Cek honeypot spam
+      if (honeypotInput && honeypotInput.value) {
+        // Spam bot terdeteksi: tampilkan seolah-olah sukses tanpa kirim apa pun
+        form.classList.add("hidden");
+        panelSukses?.classList.remove("hidden");
+        judulSukses?.focus();
+        return;
+      }
+
+      // Kumpulkan data
+      const jenjangVal = form.querySelector<HTMLInputElement>('input[name="jenjang"]:checked')?.value || "";
+      const payload = {
+        namaAnak: namaAnakInput?.value.trim(),
+        tanggalLahir: inputTgl?.value,
+        jenjang: jenjangVal,
+        namaOrtu: namaOrtuInput?.value.trim(),
+        whatsapp: whatsappInput?.value.trim(),
+        email: emailInput?.value.trim() || undefined,
+        catatan: catatanArea?.value.trim() || undefined,
+        persetujuan: true,
+        dibuka: fieldDibuka?.value,
+      };
+
+      // Set keadaan memuat (Mengirim...)
+      if (submitBtn && submitText) {
+        submitBtn.setAttribute("aria-busy", "true");
+        submitBtn.disabled = true;
+        submitBtn.classList.add("opacity-75", "cursor-not-allowed");
+        submitText.textContent = tombol.mengirim;
+      }
+
+      try {
+        await kirimPendaftaran(payload);
+
+        // Keadaan Sukses: ganti formulir dengan panel hasil, pindahkan fokus ke judulnya
+        form.classList.add("hidden");
+        panelGagal?.classList.add("hidden");
+        if (panelSukses) {
+          panelSukses.classList.remove("hidden");
+          panelSukses.focus();
+          judulSukses?.focus();
+        }
+      } catch (err: any) {
+        // Keadaan Gagal: kembalikan tombol, isian TETAP UTUH di form
+        if (submitBtn && submitText) {
+          submitBtn.setAttribute("aria-busy", "false");
+          submitBtn.disabled = false;
+          submitBtn.classList.remove("opacity-75", "cursor-not-allowed");
+          submitText.textContent = tombol.kirim;
+        }
+
+        if (panelGagal && pesanGagal && judulGagal) {
+          if (err && (err.message === "offline" || !navigator.onLine)) {
+            pesanGagal.textContent = offline;
+          } else {
+            pesanGagal.textContent = gagal.deskripsi;
+          }
+          panelGagal.classList.remove("hidden");
+          panelGagal.focus();
+          judulGagal.focus();
+        }
+      }
+    });
+  }
+
+  document.addEventListener("astro:page-load", initPendaftaranForm);
+  if (document.readyState !== "loading") {
+    initPendaftaranForm();
+  } else {
+    document.addEventListener("DOMContentLoaded", initPendaftaranForm);
+  }
+</script>

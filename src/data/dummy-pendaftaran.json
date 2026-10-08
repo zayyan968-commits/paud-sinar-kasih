@@ -1,0 +1,135 @@
+{
+  "_status": "dummy",
+  "_catatan": "Draf formulir pendaftaran murid dan kebijakan privasi. Prosedur, syarat, biaya, dan kebijakan penyimpanan resmi menunggu penetapan dari pihak sekolah. Wajib ditinjau sekolah sebelum dipublikasikan. Bukan nasihat hukum.",
+  "navigasi": {
+    "labelFooter": "Pendaftaran Murid",
+    "blokKontak": {
+      "judul": "Pendaftaran Murid Baru",
+      "deskripsi": "Berminat mendaftarkan putra-putri Anda di PAUD Sinar Kasih? Isi formulir pendaftaran secara online atau konsultasikan langsung dengan pihak sekolah.",
+      "tombolTeks": "Buka Formulir Pendaftaran"
+    }
+  },
+  "halamanDaftar": {
+    "judul": "Pendaftaran Murid",
+    "pengantar": "Isi data berikut untuk mendaftarkan anak Anda di PAUD Sinar Kasih. Data dikirim ke email sekolah.",
+    "catatanWajib": "Semua kolom wajib diisi kecuali yang bertanda (opsional).",
+    "tautanPrivasiPengantar": "Kebijakan Privasi",
+    "kelompok": {
+      "dataAnak": "Data anak",
+      "dataOrtu": "Data orang tua/wali",
+      "persetujuan": "Persetujuan"
+    },
+    "kolom": {
+      "namaAnak": {
+        "label": "Nama lengkap anak"
+      },
+      "tanggalLahir": {
+        "label": "Tanggal lahir anak",
+        "bantuan": "Pilih tanggal dari kalender."
+      },
+      "jenjang": {
+        "label": "Jenjang yang diminati",
+        "opsiTanya": "Belum yakin, ingin bertanya dulu"
+      },
+      "namaOrtu": {
+        "label": "Nama orang tua/wali"
+      },
+      "whatsapp": {
+        "label": "Nomor WhatsApp orang tua/wali",
+        "bantuan": "Nomor aktif yang bisa dihubungi, contoh 081234567890."
+      },
+      "email": {
+        "label": "Email orang tua/wali (opsional)"
+      },
+      "catatan": {
+        "label": "Catatan (opsional)",
+        "bantuan": "Mohon tidak menulis data kesehatan atau nomor dokumen di sini."
+      },
+      "persetujuan": {
+        "labelAwal": "Saya menyetujui data ini dikirim ke sekolah sesuai",
+        "labelTautan": "Kebijakan Privasi",
+        "teksTabBaru": "(membuka tab baru)"
+      }
+    },
+    "pesanError": {
+      "awalan": "Perhatian:",
+      "ringkasanJudul": "Terdapat kesalahan pada isian formulir:",
+      "namaAnakKosong": "Isi nama lengkap anak.",
+      "namaAnakInvalid": "Nama hanya boleh berisi huruf, spasi, titik, apostrof, dan tanda hubung.",
+      "tanggalLahirKosong": "Pilih tanggal lahir anak.",
+      "tanggalLahirMasaDepan": "Tanggal lahir tidak boleh di masa depan.",
+      "tanggalLahirTerlaluLama": "Periksa kembali tanggal lahir anak.",
+      "jenjangKosong": "Pilih salah satu jenjang.",
+      "namaOrtuKosong": "Isi nama orang tua atau wali.",
+      "whatsappKosong": "Isi nomor WhatsApp yang bisa dihubungi.",
+      "whatsappInvalid": "Nomor tidak valid. Contoh yang benar: 081234567890 atau +6281234567890.",
+      "emailInvalid": "Alamat email tidak valid. Contoh: nama@example.com.",
+      "catatanTerlaluPanjang": "Catatan maksimal 500 karakter.",
+      "persetujuanBelumDicentang": "Centang persetujuan untuk melanjutkan."
+    },
+    "tombol": {
+      "kirim": "Kirim Pendaftaran",
+      "mengirim": "Mengirim..."
+    },
+    "sukses": {
+      "judul": "Pendaftaran terkirim",
+      "deskripsi": "Data pendaftaran sudah dikirim ke sekolah.",
+      "tombolWhatsApp": "Hubungi sekolah lewat WhatsApp",
+      "langkahBerikutnya": ""
+    },
+    "gagal": {
+      "judul": "Pendaftaran belum terkirim",
+      "deskripsi": "Maaf, data Anda belum terkirim. Isian Anda masih ada di halaman ini. Silakan coba lagi, atau hubungi sekolah lewat WhatsApp.",
+      "tombolCobaLagi": "Coba kirim lagi",
+      "tombolWhatsApp": "Hubungi sekolah lewat WhatsApp"
+    },
+    "offline": "Tidak ada koneksi internet. Periksa koneksi Anda lalu coba lagi.",
+    "noscript": "Formulir ini membutuhkan JavaScript untuk validasi dan pengiriman langsung. Silakan aktifkan JavaScript atau hubungi sekolah langsung melalui nomor WhatsApp resmi kami."
+  },
+  "halamanPrivasi": {
+    "judul": "Kebijakan Privasi",
+    "subjudul": "Informasi mengenai data yang dikumpulkan melalui formulir pendaftaran daring PAUD Sinar Kasih.",
+    "catatanStatus": "Draf. Wajib ditinjau sekolah sebelum dipublikasikan. Bukan nasihat hukum.",
+    "bagian": [
+      {
+        "id": "data-diminta",
+        "judul": "Data yang kami minta",
+        "isi": "Melalui formulir pendaftaran murid, data yang kami minta meliputi:",
+        "poin": [
+          "Nama lengkap anak",
+          "Tanggal lahir anak",
+          "Jenjang yang diminati",
+          "Nama orang tua/wali",
+          "Nomor WhatsApp orang tua/wali",
+          "Email orang tua/wali (opsional)",
+          "Catatan tambahan (opsional)"
+        ]
+      },
+      {
+        "id": "tujuan-data",
+        "judul": "Untuk apa data ini",
+        "isi": "Untuk memproses pendaftaran anak Anda di PAUD Sinar Kasih."
+      },
+      {
+        "id": "tujuan-pengiriman",
+        "judul": "Ke mana data dikirim",
+        "isi": "Ke alamat email sekolah. Situs ini tidak menyimpan salinan data Anda. Layanan teknis untuk hosting dan pengiriman email memproses data sementara hanya untuk mengantarkannya."
+      },
+      {
+        "id": "lama-penyimpanan",
+        "judul": "Berapa lama sekolah menyimpan data",
+        "isi": "Sedang dilengkapi."
+      },
+      {
+        "id": "koreksi-penghapusan",
+        "judul": "Koreksi atau penghapusan data",
+        "isi": "Hubungi sekolah melalui halaman Kontak. Prosedur rinci: Sedang dilengkapi."
+      },
+      {
+        "id": "catatan-keamanan",
+        "judul": "Catatan",
+        "isi": "Mohon tidak mengirim data kesehatan atau nomor dokumen lewat formulir ini."
+      }
+    ]
+  }
+}

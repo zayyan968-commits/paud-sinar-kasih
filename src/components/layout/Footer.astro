@@ -6,6 +6,8 @@
  */
 import dummySekolah from "../../data/dummy-sekolah.json";
 import dummyKontak from "../../data/dummy-kontak.json";
+import dummyPendaftaran from "../../data/dummy-pendaftaran.json";
+import { isPendaftaranAktif } from "../../utils/pendaftaran";
 
 const currentYear = new Date().getFullYear();
 ---
@@ -55,6 +57,9 @@ const currentYear = new Date().getFullYear();
           <li><a href="/guru" class="hover:text-amber-400 transition">Guru & Staf</a></li>
           <li><a href="/galeri" class="hover:text-amber-400 transition">Galeri Kegiatan</a></li>
           <li><a href="/kontak" class="hover:text-amber-400 transition">Kontak & Lokasi</a></li>
+          {isPendaftaranAktif() && (
+            <li><a href="/daftar" class="hover:text-amber-400 transition">{dummyPendaftaran.navigasi.labelFooter}</a></li>
+          )}
         </ul>
       </div>
 
