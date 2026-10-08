@@ -1,11 +1,11 @@
-<#
+﻿<#
 .SYNOPSIS
   Skrip otomasi build dan deploy versi demo ke Cloudflare Pages.
 .DESCRIPTION
-  1. Memeriksa kebersihan status Git (peringatan & konfirmasi jika ada uncommitted changes).
-  2. Menyetel PENDAFTARAN_AKTIF=true dan MODE_DEMO=true khusus untuk sesi build Astro (lalu mengembalikannya).
-  3. Memindai folder dist sebelum diunggah (mencegah kebocoran kunci Resend, file .env/.dev.vars, dan kata "simulasi").
-  4. Meminta konfirmasi pengguna sebelum menjalankan 'npx wrangler pages deploy'.
+  1. Memeriksa kebersihan status Git (peringatan dan konfirmasi jika ada uncommitted changes).
+  2. Menyetel PENDAFTARAN_AKTIF=true dan MODE_DEMO=true khusus untuk sesi build Astro.
+  3. Memindai folder dist sebelum diunggah (mencegah kebocoran kunci Resend, file .env/.dev.vars, dan kata simulasi).
+  4. Meminta konfirmasi pengguna sebelum menjalankan npx wrangler pages deploy.
 .PARAMETER ProjectName
   Nama proyek Cloudflare Pages. Nilai bawaan: 'paud-sinar-kasih'.
 #>
@@ -17,7 +17,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "      DEPLOY DEMO — PAUD SINAR KASIH (CLOUDFLARE PAGES)     " -ForegroundColor Cyan
+Write-Host "      DEPLOY DEMO - PAUD SINAR KASIH (CLOUDFLARE PAGES)     " -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 
 # 1. Peringatkan jika git status tidak bersih, minta konfirmasi untuk lanjut
@@ -56,7 +56,6 @@ try {
     }
 }
 finally {
-    # Kembalikan variabel lingkungan ke kondisi awal
     $env:PENDAFTARAN_AKTIF = $prevPendaftaran
     $env:MODE_DEMO = $prevModeDemo
 }
@@ -131,3 +130,4 @@ if ($konfirmasi -notmatch '^(y|ya|yes)$') {
 
 Write-Host "==> Menjalankan: npx wrangler pages deploy dist --project-name=$ProjectName" -ForegroundColor Cyan
 npx wrangler pages deploy dist --project-name=$ProjectName
+
