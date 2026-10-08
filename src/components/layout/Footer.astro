@@ -71,10 +71,12 @@ const currentYear = new Date().getFullYear();
             <span class="text-slate-500 block text-xs">Alamat</span>
             <span>{dummyKontak.alamat.jalan}, {dummyKontak.alamat.kota}</span>
           </div>
-          <div>
-            <span class="text-slate-500 block text-xs">Telepon</span>
-            <span>{dummyKontak.kontak.telepon}</span>
-          </div>
+          {dummyKontak.telepon?.asli && (
+            <div>
+              <span class="text-slate-500 block text-xs">Telepon</span>
+              <span>{dummyKontak.telepon.nomor}</span>
+            </div>
+          )}
           <div>
             <span class="text-slate-500 block text-xs">WhatsApp</span>
             <span>{dummyKontak.kontak.whatsapp}</span>
@@ -101,28 +103,30 @@ const currentYear = new Date().getFullYear();
         </div>
       </div>
 
-      <!-- Kolom 4: Media Sosial -->
-      <div>
-        <h4 class="text-white font-bold mb-4 text-small">Media Sosial</h4>
-        <p class="text-small text-slate-400 mb-3 leading-relaxed">
-          Kanal media sosial resmi sekolah:
-        </p>
-        <ul class="space-y-2 text-small text-slate-400">
-          {dummyKontak.sosialMedia.map((sosmed) => (
-            <li class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-              <a
-                href={sosmed.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hover:text-amber-400 transition truncate"
-              >
-                {sosmed.username}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <!-- Kolom 4: Media Sosial (Hanya tampil jika data asli terverifikasi) -->
+      {dummyKontak.sosialMedia?.asli && (
+        <div>
+          <h4 class="text-white font-bold mb-4 text-small">Media Sosial</h4>
+          <p class="text-small text-slate-400 mb-3 leading-relaxed">
+            Kanal media sosial sekolah:
+          </p>
+          <ul class="space-y-2 text-small text-slate-400">
+            {dummyKontak.sosialMedia.daftar.map((sosmed) => (
+              <li class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <a
+                  href={sosmed.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-amber-400 transition truncate"
+                >
+                  {sosmed.username}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
     </div>
 

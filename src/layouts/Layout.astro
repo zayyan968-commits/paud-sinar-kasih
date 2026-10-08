@@ -22,12 +22,15 @@ interface Props {
   description?: string;
   /** Preload font display (Fraunces) — hanya untuk halaman yang memakainya di bagian atas. */
   preloadFontDisplay?: boolean;
+  /** Sembunyikan tombol WhatsApp floating (misal pada form pendaftaran) agar tidak menutupi tombol/input */
+  hideFloatingWhatsApp?: boolean;
 }
 
 const {
   title = "PAUD Sinar Kasih - Sekolah Anak Usia Dini Ceria & Berkarakter",
   description = "Website profil resmi PAUD Sinar Kasih. Informasi program, profil guru, fasilitas, dan kegiatan belajar anak usia dini.",
   preloadFontDisplay = false,
+  hideFloatingWhatsApp = false,
 } = Astro.props;
 ---
 
@@ -85,7 +88,7 @@ const {
     <Footer />
 
     <!-- Tombol WhatsApp Mengambang Interaktif -->
-    <FloatingWhatsApp />
+    {!hideFloatingWhatsApp && <FloatingWhatsApp />}
 
     <!-- Global Scroll Reveal Script (IntersectionObserver bawaan browser) -->
     <script>

@@ -67,10 +67,12 @@ import { isPendaftaranAktif } from "../utils/pendaftaran";
             Kontak &amp; Informasi
           </h2>
           <div class="space-y-2.5 text-small text-slate-700">
-            <div class="flex items-baseline justify-between gap-2">
-              <span class="text-slate-500">Telepon</span>
-              <span class="font-medium text-slate-900">{dummyKontak.kontak.telepon}</span>
-            </div>
+            {dummyKontak.telepon?.asli && (
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-slate-500">Telepon</span>
+                <span class="font-medium text-slate-900">{dummyKontak.telepon.nomor}</span>
+              </div>
+            )}
             <div class="flex items-baseline justify-between gap-2">
               <span class="text-slate-500">WhatsApp</span>
               <span class="font-medium text-slate-900">{dummyKontak.kontak.whatsapp}</span>

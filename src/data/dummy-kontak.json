@@ -1,7 +1,8 @@
 {
   "_status": "sebagian",
-  "_catatan": "Alamat sekolah, Google Maps, email resmi (akunk397@gmail.com), dan WhatsApp (0813-5301-7575) SUDAH ASLI. Nomor telepon kantor kabel, media sosial, dan jam operasional masih data contoh menunggu konfirmasi resmi.",
+  "_catatan": "Alamat sekolah dan Google Maps sudah asli (asli: true). WhatsApp dan email belum dikonfirmasi milik sekolah (asli: false, menunggu konfirmasi). Nomor telepon kantor dan media sosial adalah data contoh yang belum diberikan sekolah (asli: false) sehingga disembunyikan sampai diverifikasi resmi.",
   "alamat": {
+    "asli": true,
     "jalan": "Jalan Cermelek RT007 / RW002",
     "kelurahan": "Bakunase",
     "kecamatan": "Kota Raja",
@@ -9,29 +10,50 @@
     "provinsi": "Nusa Tenggara Timur",
     "kodePos": "85215"
   },
+  "peta": {
+    "asli": true,
+    "googleMapsUrl": "https://maps.app.goo.gl/41GcyVgwdxLuJuq67",
+    "embedUrl": "https://maps.google.com/maps?q=PAUD+Sinar+Kasih,+Jalan+Cermelek+RT007%2FRW002,+Bakunase,+Kota+Raja,+Kupang&t=&z=16&ie=UTF8&iwloc=&output=embed"
+  },
+  "telepon": {
+    "asli": false,
+    "nomor": "(0380) 821-234"
+  },
+  "whatsapp": {
+    "asli": false,
+    "nomor": "0813-5301-7575",
+    "link": "https://wa.me/6281353017575?text=Halo%20PAUD%20Sinar%20Kasih,%20saya%20ingin%20bertanya%20informasi%20sekolah."
+  },
+  "email": {
+    "asli": false,
+    "alamat": "akunk397@gmail.com"
+  },
+  "sosialMedia": {
+    "asli": false,
+    "daftar": [
+      {
+        "platform": "Instagram",
+        "username": "@paudsinarkasih",
+        "url": "https://instagram.com"
+      },
+      {
+        "platform": "YouTube",
+        "username": "PAUD Sinar Kasih Kupang",
+        "url": "https://youtube.com"
+      },
+      {
+        "platform": "Facebook",
+        "username": "PAUD Sinar Kasih",
+        "url": "https://facebook.com"
+      }
+    ]
+  },
   "kontak": {
     "telepon": "(0380) 821-234",
     "whatsapp": "0813-5301-7575",
     "email": "akunk397@gmail.com",
     "whatsappLink": "https://wa.me/6281353017575?text=Halo%20PAUD%20Sinar%20Kasih,%20saya%20ingin%20bertanya%20informasi%20sekolah."
   },
-  "sosialMedia": [
-    {
-      "platform": "Instagram",
-      "username": "@paudsinarkasih",
-      "url": "https://instagram.com"
-    },
-    {
-      "platform": "YouTube",
-      "username": "PAUD Sinar Kasih Kupang",
-      "url": "https://youtube.com"
-    },
-    {
-      "platform": "Facebook",
-      "username": "PAUD Sinar Kasih",
-      "url": "https://facebook.com"
-    }
-  ],
   "jamOperasional": [
     {
       "hari": "Senin - Jumat",
@@ -45,9 +67,5 @@
       "hari": "Minggu & Hari Libur Nasional",
       "jam": "Tutup"
     }
-  ],
-  "peta": {
-    "googleMapsUrl": "https://maps.app.goo.gl/41GcyVgwdxLuJuq67",
-    "embedUrl": "https://maps.google.com/maps?q=PAUD+Sinar+Kasih,+Jalan+Cermelek+RT007%2FRW002,+Bakunase,+Kota+Raja,+Kupang&t=&z=16&ie=UTF8&iwloc=&output=embed"
-  }
+  ]
 }
