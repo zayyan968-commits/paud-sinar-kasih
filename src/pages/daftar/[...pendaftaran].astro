@@ -305,13 +305,13 @@ const jenjangList = dummyProgram.kelompokBelajar.map((item) => item.nama);
           </fieldset>
 
           <!-- Kelompok 3: Persetujuan -->
-          <fieldset class="space-y-6 pt-6 border-t border-slate-200">
-            <legend class="text-subtitle font-bold text-slate-900 pb-2">
+          <fieldset class="!mt-6 pt-4 border-t border-slate-200 space-y-3">
+            <legend class="text-subtitle font-bold text-slate-900 pb-1">
               {halamanDaftar.kelompok.persetujuan}
             </legend>
 
             <!-- 8. persetujuan -->
-            <div class="space-y-2 scroll-mt-28" id="field-persetujuan">
+            <div class="scroll-mt-28" id="field-persetujuan">
               <div class="flex items-start gap-3">
                 <input
                   type="checkbox"
@@ -344,7 +344,7 @@ const jenjangList = dummyProgram.kelompokBelajar.map((item) => item.nama);
           </fieldset>
 
           <!-- Tombol Kirim Pendaftaran -->
-          <div class="pt-4">
+          <div class="!mt-5 pt-0">
             <button
               type="submit"
               id="btn-submit"
@@ -362,38 +362,76 @@ const jenjangList = dummyProgram.kelompokBelajar.map((item) => item.nama);
           tabindex="-1"
           role="region"
           aria-labelledby="judul-sukses"
-          class="hidden p-8 sm:p-10 bg-white rounded-2xl border border-emerald-200 text-left scroll-mt-28 space-y-6 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+          class="hidden p-8 sm:p-10 bg-emerald-50/40 rounded-3xl border border-emerald-200/80 text-left scroll-mt-28 space-y-6 focus:outline-none focus:ring-2 focus:ring-emerald-600 shadow-xs"
         >
-          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-xs">
-            <svg class="w-7 h-7 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
+          <!-- Badge & Header -->
+          <div class="space-y-3.5">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 shrink-0">
+                <svg class="w-6 h-6 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                {halamanDaftar.sukses.badge}
+              </span>
+            </div>
+
+            <div>
+              <h2 id="judul-sukses" class="text-section-title font-bold text-slate-900 mb-1">
+                {halamanDaftar.sukses.judul}
+              </h2>
+              <p class="text-copy text-slate-600 leading-relaxed font-normal">
+                {halamanDaftar.sukses.deskripsi}
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 id="judul-sukses" class="text-section-title font-bold text-slate-900 mb-2">
-              {halamanDaftar.sukses.judul}
-            </h2>
-            <p class="text-copy text-slate-600 leading-relaxed">
-              {halamanDaftar.sukses.deskripsi}
-            </p>
+
+          <!-- Kartu Info Konfirmasi -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-emerald-100 shadow-2xs space-y-3">
+            <div class="flex items-start gap-3.5">
+              <div class="p-2.5 rounded-xl bg-amber-50 text-amber-700 shrink-0 mt-0.5 border border-amber-200/50">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div class="space-y-1">
+                <h3 class="font-bold text-slate-900 text-small">
+                  {halamanDaftar.sukses.infoJudul}
+                </h3>
+                <p class="text-small text-slate-600 leading-relaxed">
+                  {halamanDaftar.sukses.infoDeskripsi}
+                </p>
+              </div>
+            </div>
           </div>
-          {halamanDaftar.sukses.langkahBerikutnya && (
-            <p class="text-small text-slate-600 leading-relaxed">
-              {halamanDaftar.sukses.langkahBerikutnya}
+
+          <!-- Aksi Selanjutnya: Tombol WA & Tombol Daftar Lain -->
+          <div class="pt-2 space-y-3.5">
+            <p class="text-small text-slate-700 font-medium">
+              {halamanDaftar.sukses.ajakanKontak}
             </p>
-          )}
-          <div class="pt-2">
-            <a
-              href={dummyKontak.kontak.whatsappLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2.5 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-small rounded-xl shadow-xs hover:shadow-md hover:shadow-emerald-600/25 btn-interactive transition focus-visible:outline-2 focus-visible:outline-slate-900"
-            >
-              <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
-              </svg>
-              <span>{halamanDaftar.sukses.tombolWhatsApp}</span>
-            </a>
+            <div class="flex flex-wrap items-center gap-3">
+              <a
+                href={dummyKontak.kontak.whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2.5 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-small rounded-xl shadow-xs hover:shadow-md hover:shadow-emerald-600/25 btn-interactive transition focus-visible:outline-2 focus-visible:outline-slate-900"
+              >
+                <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
+                </svg>
+                <span>{halamanDaftar.sukses.tombolWhatsApp}</span>
+              </a>
+
+              <button
+                type="button"
+                id="btn-daftar-lain"
+                class="inline-flex items-center gap-2 px-5 py-3.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-small rounded-xl border border-slate-200 shadow-2xs transition focus-visible:outline-2 focus-visible:outline-slate-800 cursor-pointer"
+              >
+                <span>{halamanDaftar.sukses.tombolDaftarLain}</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -405,34 +443,81 @@ const jenjangList = dummyProgram.kelompokBelajar.map((item) => item.nama);
 
 <script>
   import dummyPendaftaran from "../../data/dummy-pendaftaran.json";
+  import {
+    validasiNamaAnak,
+    validasiTanggalLahir,
+    validasiJenjang,
+    validasiNamaOrtu,
+    validasiWhatsApp,
+    validasiEmail,
+    validasiCatatan,
+    validasiPersetujuan,
+  } from "../../utils/validasi-pendaftaran";
 
-  const { pesanError, tombol, sukses, gagal, offline } = dummyPendaftaran.halamanDaftar;
+  const { pesanError, tombol, gagal, offline } = dummyPendaftaran.halamanDaftar;
 
-  // Penanganan pengiriman: hanya di mode dev simulasi aktif via parameter URL
+  async function kirimKeServer(payload: Record<string, any>): Promise<{ ok: boolean }> {
+    if (!navigator.onLine) {
+      throw new Error("offline");
+    }
+
+    let res: Response;
+    try {
+      res = await fetch("/api/daftar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+    } catch (_netErr) {
+      throw new Error("offline");
+    }
+
+    let data: any = {};
+    try {
+      data = await res.json();
+    } catch (_) {}
+
+    if (res.ok && data.ok) {
+      return { ok: true };
+    }
+
+    if (res.status === 422 && data.galat) {
+      const err = new Error("validasi");
+      (err as any).galat = data.galat;
+      throw err;
+    }
+
+    throw new Error("gagal");
+  }
+
+  // Penanganan pengiriman
   let kirimPendaftaran: (data: Record<string, any>) => Promise<{ ok: boolean }>;
 
   if (import.meta.env.DEV) {
-    kirimPendaftaran = async (_payload) => {
+    kirimPendaftaran = async (payload) => {
       const search = new URLSearchParams(window.location.search);
-      const mode = search.get("simulasi") || "sukses";
+      const mode = search.get("simulasi");
 
-      if (mode === "offline" || !navigator.onLine) {
-        throw new Error("offline");
+      // Mode simulasi khusus dev via parameter URL (?simulasi=...)
+      if (mode) {
+        if (mode === "offline" || !navigator.onLine) {
+          throw new Error("offline");
+        }
+        const delay = mode === "lambat" ? 3000 : 800;
+        await new Promise((res) => setTimeout(res, delay));
+        if (mode === "gagal") {
+          throw new Error("gagal");
+        }
+        return { ok: true };
       }
 
-      const delay = mode === "lambat" ? 3000 : 800;
-      await new Promise((res) => setTimeout(res, delay));
-
-      if (mode === "gagal") {
-        throw new Error("gagal");
-      }
-
-      return { ok: true };
+      return kirimKeServer(payload);
     };
   } else {
-    kirimPendaftaran = async () => {
-      // Pada produksi Tahap 4A pengiriman email belum dikerjakan (dikerjakan Tahap 4B)
-      throw new Error("offline");
+    kirimPendaftaran = async (payload) => {
+      return kirimKeServer(payload);
     };
   }
 
@@ -488,6 +573,14 @@ const jenjangList = dummyProgram.kelompokBelajar.map((item) => item.nama);
     const judulGagal = document.getElementById("judul-gagal");
     const btnCobaLagi = document.getElementById("btn-coba-lagi");
 
+    if (import.meta.env.DEV) {
+      const search = new URLSearchParams(window.location.search);
+      if (search.get("view") === "sukses") {
+        form.classList.add("hidden");
+        panelSukses?.classList.remove("hidden");
+      }
+    }
+
     // Pelacak status error tiap kolom untuk pola "reward early, punish late"
     const hasErrorState: Record<string, boolean> = {
       namaAnak: false,
@@ -500,85 +593,38 @@ const jenjangList = dummyProgram.kelompokBelajar.map((item) => item.nama);
       persetujuan: false,
     };
 
-    // Fungsi validasi murni tiap kolom
+    // Fungsi validasi murni tiap kolom menggunakan modul bersama
     function checkNamaAnak(): string | null {
-      const val = namaAnakInput?.value.trim() || "";
-      if (!val) return pesanError.namaAnakKosong;
-      // Huruf (termasuk non-Latin), spasi, titik, apostrof, tanda hubung
-      const regex = /^[\p{L}\s.'-]+$/u;
-      if (!regex.test(val)) return pesanError.namaAnakInvalid;
-      return null;
+      return validasiNamaAnak(namaAnakInput?.value);
     }
 
     function checkTanggalLahir(): string | null {
-      const val = inputTgl?.value || "";
-      if (!val) return pesanError.tanggalLahirKosong;
-      const inputDate = new Date(`${val}T00:00:00`);
-      if (isNaN(inputDate.getTime())) return pesanError.tanggalLahirKosong;
-
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      if (inputDate > today) return pesanError.tanggalLahirMasaDepan;
-
-      const tenYearsAgo = new Date(now.getFullYear() - 10, now.getMonth(), now.getDate());
-      if (inputDate < tenYearsAgo) return pesanError.tanggalLahirTerlaluLama;
-
-      return null;
+      return validasiTanggalLahir(inputTgl?.value);
     }
 
     function checkJenjang(): string | null {
       const selected = form?.querySelector<HTMLInputElement>('input[name="jenjang"]:checked');
-      if (!selected) return pesanError.jenjangKosong;
-      return null;
+      return validasiJenjang(selected?.value);
     }
 
     function checkNamaOrtu(): string | null {
-      const val = namaOrtuInput?.value.trim() || "";
-      if (!val) return pesanError.namaOrtuKosong;
-      return null;
+      return validasiNamaOrtu(namaOrtuInput?.value);
     }
 
     function checkWhatsApp(): string | null {
-      const raw = whatsappInput?.value.trim() || "";
-      if (!raw) return pesanError.whatsappKosong;
-
-      // Normalisasi: buang spasi dan tanda hubung
-      let cleaned = raw.replace(/[\s-]/g, "");
-      if (cleaned.startsWith("+62")) {
-        cleaned = cleaned.slice(1);
-      } else if (cleaned.startsWith("08")) {
-        cleaned = "62" + cleaned.slice(1);
-      } else if (cleaned.startsWith("628")) {
-        // sudah diawali 628
-      } else {
-        return pesanError.whatsappInvalid;
-      }
-
-      // Harus 62 diikuti angka dimulai 8, digit saja, panjang total 11 sampai 14 digit
-      if (!/^628\d+$/.test(cleaned) || cleaned.length < 11 || cleaned.length > 14) {
-        return pesanError.whatsappInvalid;
-      }
-
-      return null;
+      return validasiWhatsApp(whatsappInput?.value).error;
     }
 
     function checkEmail(): string | null {
-      const val = emailInput?.value.trim() || "";
-      if (!val) return null; // Opsional
-      const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!regex.test(val)) return pesanError.emailInvalid;
-      return null;
+      return validasiEmail(emailInput?.value);
     }
 
     function checkCatatan(): string | null {
-      const val = catatanArea?.value || "";
-      if (val.length > 500) return pesanError.catatanTerlaluPanjang;
-      return null;
+      return validasiCatatan(catatanArea?.value);
     }
 
     function checkPersetujuan(): string | null {
-      if (!persetujuanCheckbox?.checked) return pesanError.persetujuanBelumDicentang;
-      return null;
+      return validasiPersetujuan(persetujuanCheckbox?.checked);
     }
 
     // Tampilkan / sembunyikan pesan error per elemen
@@ -697,6 +743,21 @@ const jenjangList = dummyProgram.kelompokBelajar.map((item) => item.nama);
       btnCobaLagi.addEventListener("click", () => {
         panelGagal?.classList.add("hidden");
         submitBtn?.focus();
+      });
+    }
+
+    // Tombol daftarkan murid lain di panel sukses
+    const btnDaftarLain = document.getElementById("btn-daftar-lain");
+    if (btnDaftarLain) {
+      btnDaftarLain.addEventListener("click", () => {
+        form.reset();
+        if (catatanCounter) catatanCounter.textContent = "0 / 500 karakter";
+        panelSukses?.classList.add("hidden");
+        form.classList.remove("hidden");
+        Object.keys(hasErrorState).forEach((k) => (hasErrorState[k] = false));
+        if (fieldDibuka) fieldDibuka.value = String(Date.now());
+        namaAnakInput?.focus();
+        namaAnakInput?.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     }
 
@@ -837,6 +898,49 @@ const jenjangList = dummyProgram.kelompokBelajar.map((item) => item.nama);
           submitBtn.disabled = false;
           submitBtn.classList.remove("opacity-75", "cursor-not-allowed");
           submitText.textContent = tombol.kirim;
+        }
+
+        // Jika error validasi dari server (422)
+        if (err && err.message === "validasi" && err.galat) {
+          if (errorSummary && errorSummaryList) {
+            errorSummaryList.innerHTML = "";
+            const fieldMap: Record<string, { targetId: string; label: string; inputEl: HTMLElement | null }> = {
+              namaAnak: { targetId: "namaAnak", label: "Nama lengkap anak", inputEl: namaAnakInput },
+              tanggalLahir: { targetId: "tanggalLahir", label: "Tanggal lahir anak", inputEl: inputTgl },
+              jenjang: { targetId: "field-jenjang", label: "Jenjang yang diminati", inputEl: null },
+              namaOrtu: { targetId: "namaOrtu", label: "Nama orang tua/wali", inputEl: namaOrtuInput },
+              whatsapp: { targetId: "whatsapp", label: "Nomor WhatsApp", inputEl: whatsappInput },
+              email: { targetId: "email", label: "Email orang tua/wali", inputEl: emailInput },
+              catatan: { targetId: "catatan", label: "Catatan", inputEl: catatanArea },
+              persetujuan: { targetId: "persetujuan", label: "Persetujuan", inputEl: persetujuanCheckbox },
+            };
+
+            Object.entries(err.galat).forEach(([fieldKey, msg]) => {
+              const meta = fieldMap[fieldKey];
+              if (meta) {
+                setFieldError(fieldKey, meta.inputEl, `${fieldKey}-error`, msg as string);
+                const li = document.createElement("li");
+                const a = document.createElement("a");
+                a.href = `#${meta.targetId}`;
+                a.className = "underline hover:text-red-950 font-medium focus-visible:outline-2 focus-visible:outline-slate-900 rounded";
+                a.textContent = `${meta.label}: ${msg}`;
+                a.addEventListener("click", (evt) => {
+                  evt.preventDefault();
+                  const target = document.getElementById(meta.targetId);
+                  if (target) {
+                    target.focus();
+                    target.scrollIntoView({ behavior: "smooth", block: "center" });
+                  }
+                });
+                li.appendChild(a);
+                errorSummaryList.appendChild(li);
+              }
+            });
+
+            errorSummary.classList.remove("hidden");
+            errorSummary.focus();
+          }
+          return;
         }
 
         if (panelGagal && pesanGagal && judulGagal) {

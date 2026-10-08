@@ -72,9 +72,14 @@
       "mengirim": "Mengirim..."
     },
     "sukses": {
+      "badge": "Pendaftaran Berhasil",
       "judul": "Pendaftaran terkirim",
-      "deskripsi": "Data pendaftaran sudah dikirim ke sekolah.",
+      "deskripsi": "Data pendaftaran sudah dikirim ke email sekolah.",
+      "infoJudul": "Email Notifikasi Telah Terkirim",
+      "infoDeskripsi": "Data calon murid baru telah diteruskan ke email resmi PAUD Sinar Kasih untuk diverifikasi pihak sekolah.",
+      "ajakanKontak": "Ingin konfirmasi lebih cepat atau konsultasi langsung?",
       "tombolWhatsApp": "Hubungi sekolah lewat WhatsApp",
+      "tombolDaftarLain": "Daftarkan Murid Lain",
       "langkahBerikutnya": ""
     },
     "gagal": {

@@ -64,29 +64,93 @@ npm run cek-dummy
 Cukup klik dua kali file `start-server.bat` di root proyek. Skrip akan otomatis memeriksa dependensi, menyalakan server di port 4321, dan membuka peramban setelah server siap.
 ---
 
-## 🚪 Pengaturan Gerbang Pendaftaran Murid (`PENDAFTARAN_AKTIF`)
+## 🚪 Pendaftaran Online & Endpoint Server (`/api/daftar`)
 
-Fitur formulir pendaftaran murid online (`/daftar`) dan halaman kebijakan privasi (`/privasi`) dikendalikan oleh variabel lingkungan `PENDAFTARAN_AKTIF`.
+Fitur formulir pendaftaran murid online (`/daftar`), halaman kebijakan privasi (`/privasi`), dan pemrosesan pengiriman email melalui Resend REST API dikelola melalui modul serverless portable (Cloudflare Pages Function) dan variabel lingkungan.
 
-### Cara Mengaktifkan:
-1. Buat atau perbarui file `.env` di root proyek:
-   ```env
-   PENDAFTARAN_AKTIF=true
-   ```
-2. Saat aktif:
-   - Halaman `/daftar` dan `/privasi` otomatis tersedia di hasil build (`dist/`).
-   - Tautan pendaftaran muncul pada satu blok ajakan di halaman Kontak (`/kontak`) dan menu footer.
-   - Seluruh halaman tetap berstatus `noindex` selama mode pratinjau.
+### 1. Cara Mengaktifkan & Menonaktifkan (Dual-Stage Configuration)
+> [!IMPORTANT]
+> **`PENDAFTARAN_AKTIF` dibaca di DUA tempat berbeda**:
+> 1. **Saat Build Statis (Astro SSG)**: Menentukan apakah halaman statis `/daftar` dan `/privasi` serta tautan navigasi digenerate ke folder `dist/`.
+> 2. **Saat Runtime Serverless (Cloudflare Pages Functions)**: Menentukan apakah endpoint `POST /api/daftar` melayani permintaan data atau membalas dengan status `404 Not Found`.
+>
+> **Konsekuensi Deploy**: Saat melakukan deploy di Cloudflare Pages, variabel `PENDAFTARAN_AKTIF` harus diatur pada pengaturan Environment Variables. Mengubah status fitur ini (mengaktifkan atau menonaktifkan) **selalu membutuhkan build ulang (redeploy) situs**, karena halaman statis dan fungsi server bergantung pada nilai ini.
 
-### Cara Menonaktifkan:
-1. Ubah nilai di file `.env` menjadi:
-   ```env
-   PENDAFTARAN_AKTIF=false
-   ```
-   *(atau hapus baris tersebut / kosongkan, bawaan sistem adalah `false`)*.
-2. Saat nonaktif:
-   - Halaman `/daftar` dan `/privasi` **TIDAK ADA** di folder hasil build (`dist/`).
-   - Tautan pendaftaran di halaman Kontak dan menu footer disembunyikan secara otomatis.
+* **Mengaktifkan**:
+  Setel `PENDAFTARAN_AKTIF=true` di file `.dev.vars` (saat pengujian emulator lokal) dan di dashboard hosting. Bangun ulang situs (`npm run build`).
+* **Menonaktifkan**:
+  Setel `PENDAFTARAN_AKTIF=false` (atau kosongkan). Bangun ulang situs (`npm run build`). Halaman pendaftaran tidak akan ada di `dist/` dan endpoint `/api/daftar` membalas 404.
+
+---
+
+### 2. Daftar Variabel Lingkungan & Fungsinya
+
+| Variabel | Sifat | Deskripsi & Nilai Bawaan |
+| :--- | :--- | :--- |
+| `PENDAFTARAN_AKTIF` | Wajib | `"true"` untuk mengaktifkan fitur pendaftaran, `"false"` untuk menonaktifkan. |
+| `EMAIL_PENERIMA` | Wajib | Alamat email tujuan sekolah yang akan menerima data pendaftaran anak. **Penting:** Pada akun gratis Resend tanpa custom domain, nilai ini **wajib** sama dengan email pemilik akun Resend. |
+| `EMAIL_PENGIRIM` | Opsional | Alamat pengirim email. Nilai bawaan jika kosong: `onboarding@resend.dev`. |
+| `EMAIL_API_KEY` | Rahasia | Kunci otentikasi Resend API (`re_...`). Jangan pernah menuliskan kunci ini di kode atau Git! |
+| `EMAIL_API_URL` | Opsional | URL endpoint REST API Resend. Bawaan: `https://api.resend.com/emails`. Hanya disetel saat pengujian lokal dengan mock server. |
+
+---
+
+### 3. Cara Mengatur di Layanan Hosting (Cloudflare Pages)
+1. Buka dashboard Cloudflare Pages: **Workers & Pages** -> Pilih proyek web Anda.
+2. Masuk ke tab **Settings** -> **Environment variables**.
+3. Tambahkan variabel lingkungan untuk environment **Production** dan **Preview**:
+   - `PENDAFTARAN_AKTIF` = `true`
+   - `EMAIL_PENERIMA` = `email_pemilik_resend@example.com`
+   - `EMAIL_PENGIRIM` = `onboarding@resend.dev`
+   - `EMAIL_API_KEY` = `re_xxxxxxxxxxxx` (enkripsi sebagai *Secret*)
+4. Simpan perubahan dan lakukan *Retry deployment* / build ulang situs. Rahasia tidak akan pernah bocor ke Git atau pengunjung publik.
+
+---
+
+### 4. Batasan Paket Gratis Resend & Keterbatasan Tanpa Domain Kustom
+* **Batas Kuota Gratis**:
+  3.000 email per bulan dan 100 email per hari (dapat diverifikasi di halaman resmi [resend.com/pricing](https://resend.com/pricing)).
+* **Keterbatasan Tanpa Domain (Mode `onboarding@resend.dev`)**:
+  1. **Hanya 1 Penerima**: Resend menolak (status `403 Forbidden`) pengiriman ke alamat mana pun selain email yang dipakai saat mendaftar akun Resend.
+  2. **Risiko Masuk Folder Spam**: Pengiriman dari domain bersama (`resend.dev`) memiliki reputasi umum yang berisiko masuk folder spam/junk penerima.
+* **Solusi Saat Sekolah Memiliki Domain Sendiri**:
+  Daftarkan domain sekolah (contoh: `paudsinarkasih.sch.id`) di menu **Domains** dashboard Resend, tambahkan DNS record (DKIM, SPF, MX) di penyedia domain, lalu ubah `EMAIL_PENGIRIM` menjadi (misal) `pendaftaran@paudsinarkasih.sch.id` dan `EMAIL_PENERIMA` ke alamat email staf sekolah mana pun.
+
+---
+
+### 5. Cara Mengganti Email Penerima
+Cukup ubah variabel `EMAIL_PENERIMA` di file lokal `.dev.vars` (saat pengembangan) atau di menu **Environment variables** dashboard hosting Anda. Kode endpoint server secara otomatis membaca variabel tersebut dan **menjamin** bahwa input formulir dari pengunjung tidak pernah bisa memanipulasi penerima email.
+
+---
+
+### 6. Pengujian Otomatis Runtime Cloudflare (`npm run uji-pendaftaran`)
+Tersedia skrip pengujian terintegrasi di `scripts/uji-pendaftaran.mjs` yang menjalankan emulator resmi Cloudflare (`npx wrangler pages dev dist`) secara otomatis dan menyalakan mock server Resend lokal (di port 4050):
+```bash
+npm run uji-pendaftaran
+```
+Skrip ini menguji 41 kasus secara menyeluruh tanpa membocorkan rahasia:
+1. **Aturan Protokol & Keamanan**: HTTP 405 (GET/PUT/DELETE), 415 (Content-Type selain JSON), 413 (> 8 KB), 403 (Origin asing).
+2. **Validasi Sisi Server**: 15 kasus validasi (nama anak, tanggal lahir, jenjang terdaftar, nama orang tua, normalisasi WhatsApp 62, email, catatan, checkbox persetujuan).
+3. **Anti-Spam & Timing**: Honeypot `situs_web` dan verifikasi rentang waktu pengiriman (< 3 detik atau > 24 jam) mengembalikan `200 { ok: true }` tanpa memanggil server email.
+4. **Mock Provider Failure (502)**: Simulasi Resend 403, 429, 500, dan timeout (~10 detik).
+5. **Waktu WITA & Privasi (Zero PII)**: Format waktu pengiriman WITA (Asia/Makassar) diverifikasi, dan log emulator dipastikan bersih dari PII atau API key.
+6. **Gerbang Nonaktif (404) & Konfigurasi Hilang (500)**: Pengujian saat `PENDAFTARAN_AKTIF=false` dan pengujian saat kunci belum diisi.
+7. **Pengujian Nyata ke Resend**: Jika file `.dev.vars` lokal sudah memuat API key asli, skrip otomatis menguji satu kali pengiriman nyata ke email penerima terdaftar.
+
+---
+
+### 7. Pemecahan Masalah Kode Galat (Troubleshooting)
+
+| Kode Galat | Status HTTP | Penyebab & Cara Menangani |
+| :--- | :--- | :--- |
+| `VALIDASI` | `422 Unprocessable` | Data formulir tidak memenuhi aturan validasi. Periksa teks kesalahan di bawah tiap kolom atau pada kotak ringkasan galat. |
+| `GAGAL_KIRIM` | `502 Bad Gateway` | Server Resend menolak atau gagal mengirim email. Cek log server: jika tertulis `resend_403`, artinya penerima bukan email pemilik akun Resend (pada mode tanpa domain). Jika `resend_429`, kuota harian/menit terlampaui. Jika `resend_timeout`, koneksi ke Resend memakan waktu > 10 detik. |
+| `KONFIGURASI` | `500 Server Error` | Variabel `EMAIL_API_KEY` atau `EMAIL_PENERIMA` belum diisi di server/hosting. |
+| `ORIGIN_DITOLAK` | `403 Forbidden` | Permintaan dikirim dari domain luar / serangan CSRF. Pastikan permintaan berasal dari alamat website yang sama. |
+| `METODE_DITOLAK` | `405 Not Allowed` | Permintaan bukan menggunakan metode `POST`. Header `Allow: POST` dikembalikan. |
+| `TIPE_MEDIA_DITOLAK`| `415 Unsupported` | Header `Content-Type` bukan `application/json` atau form data. |
+| `BADAN_TERLALU_BESAR`| `413 Payload Too Large`| Ukuran badan request melebihi 8 KB (8192 byte). |
+| `TIDAK_DITEMUKAN` | `404 Not Found` | Gerbang `PENDAFTARAN_AKTIF` disetel `false` atau tidak aktif. |
 
 ---
 
