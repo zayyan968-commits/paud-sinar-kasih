@@ -85,13 +85,14 @@ Fitur formulir pendaftaran murid online (`/daftar`), halaman kebijakan privasi (
 
 ### 2. Daftar Variabel Lingkungan & Fungsinya
 
-| Variabel | Sifat | Deskripsi & Nilai Bawaan |
-| :--- | :--- | :--- |
-| `PENDAFTARAN_AKTIF` | Wajib | `"true"` untuk mengaktifkan fitur pendaftaran, `"false"` untuk menonaktifkan. |
-| `EMAIL_PENERIMA` | Wajib | Alamat email tujuan sekolah yang akan menerima data pendaftaran anak. **Penting:** Pada akun gratis Resend tanpa custom domain, nilai ini **wajib** sama dengan email pemilik akun Resend. |
-| `EMAIL_PENGIRIM` | Opsional | Alamat pengirim email. Nilai bawaan jika kosong: `onboarding@resend.dev`. |
-| `EMAIL_API_KEY` | Rahasia | Kunci otentikasi Resend API (`re_...`). Jangan pernah menuliskan kunci ini di kode atau Git! |
-| `EMAIL_API_URL` | Opsional | URL endpoint REST API Resend. Bawaan: `https://api.resend.com/emails`. Hanya disetel saat pengujian lokal dengan mock server. |
+| Variabel | Tahap Pembacaan | Sifat | Deskripsi & Nilai Bawaan |
+| :--- | :--- | :--- | :--- |
+| `PENDAFTARAN_AKTIF` | Build & Runtime | Wajib | `"true"` untuk mengaktifkan halaman `/daftar`, `/privasi`, dan endpoint `/api/daftar`. `"false"` untuk menonaktifkan. |
+| `MODE_DEMO` | Build Only | Opsional | `"true"` untuk menyematkan peringatan versi uji coba/demo pada halaman dan panel sukses `/daftar`. Bawaan: `"false"`. |
+| `EMAIL_PENERIMA` | Runtime Only | Wajib | Alamat email tujuan sekolah yang akan menerima data pendaftaran anak. **Penting:** Pada akun gratis Resend tanpa custom domain, nilai ini **wajib** sama dengan email pemilik akun Resend. |
+| `EMAIL_PENGIRIM` | Runtime Only | Opsional | Alamat pengirim email. Nilai bawaan jika kosong: `onboarding@resend.dev`. |
+| `EMAIL_API_KEY` | Runtime Only | Rahasia | Kunci otentikasi Resend API (`re_...`). Jangan pernah menuliskan kunci ini di kode atau Git! |
+| `EMAIL_API_URL` | Runtime Only | Opsional | URL endpoint REST API Resend. Bawaan: `https://api.resend.com/emails`. Hanya disetel saat pengujian lokal dengan mock server. |
 
 ---
 
@@ -281,6 +282,57 @@ Untuk melihat pratinjau hasil build secara lokal:
 ```bash
 npm run preview
 ```
+
+---
+
+## 🚀 Panduan Deploy Demo (Cloudflare Pages)
+
+Untuk meluncurkan versi demo publik ke Cloudflare Pages secara aman tanpa membocorkan rahasia atau data palsu, gunakan langkah-langkah berikut:
+
+### 1. Karakteristik & Pemisahan Lingkungan (Build vs. Runtime)
+> [!IMPORTANT]
+> **Pahami pembacaan variabel lingkungan:**
+> * **Dibaca saat Build Statis (`npm run build`)**:
+>   - `PENDAFTARAN_AKTIF=true` (menentukan halaman `/daftar` dan `/privasi` digenerate ke HTML).
+>   - `MODE_DEMO=true` (menyematkan peringatan *"Versi demo: formulir ini hanya untuk uji coba..."* di atas formulir dan panel sukses).
+> * **Dibaca saat Runtime Fungsi Server (`Cloudflare Pages Functions`)**:
+>   - `PENDAFTARAN_AKTIF` (menentukan apakah endpoint `POST /api/daftar` melayani request atau membalas 404).
+>   - `EMAIL_PENERIMA`, `EMAIL_PENGIRIM`, `EMAIL_API_KEY` (kredensial otentikasi Resend untuk pengiriman email notifikasi).
+
+### 2. Menjalankan Skrip Otomasi Deploy Demo
+Tersedia skrip PowerShell mandiri tanpa dependensi tambahan di `scripts/deploy-demo.ps1`. Skrip ini:
+1. Memeriksa kebersihan status Git (memperingatkan jika ada file yang belum di-commit).
+2. Menyetel `PENDAFTARAN_AKTIF=true` dan `MODE_DEMO=true` khusus selama proses build Astro, lalu mengembalikan nilai aslinya.
+3. Memindai seluruh folder `dist/` sebelum diunggah: jika ada pola API key Resend (`re_...`), file `.env`/`.dev.vars`, atau kata `simulasi`, proses langsung dibatalkan demi keamanan tanpa menampilkan atau menyimpan kunci rahasia.
+4. Meminta konfirmasi interaktif sebelum mengeksekusi `npx wrangler pages deploy dist`.
+
+**Cara Menjalankan (di PowerShell):**
+```powershell
+# Jalankan dengan nama proyek bawaan (paud-sinar-kasih):
+.\scripts\deploy-demo.ps1
+
+# Atau tentukan nama proyek Cloudflare Pages spesifik:
+.\scripts\deploy-demo.ps1 -ProjectName "paud-sinar-kasih-demo"
+```
+
+### 3. Cara Mengisi Kredensial / Rahasia di Cloudflare Pages
+Kunci API Resend dan alamat email penerima **TIDAK PERNAH** dimasukkan ke kode sumber Git. Masukkan melalui dashboard Cloudflare Pages:
+1. Buka dashboard Cloudflare: [dash.cloudflare.com](https://dash.cloudflare.com).
+2. Masuk ke menu **Compute (Workers) & Pages** -> Pilih nama proyek Anda (misal `paud-sinar-kasih`).
+3. Buka tab **Settings** -> **Environment variables**.
+4. Tambahkan variabel lingkungan berikut untuk environment **Production** dan **Preview**:
+   * `PENDAFTARAN_AKTIF` = `true`
+   * `EMAIL_PENERIMA` = `akunk397@gmail.com` *(wajib email pemilik akun Resend pada paket gratis tanpa domain)*
+   * `EMAIL_PENGIRIM` = `onboarding@resend.dev`
+   * `EMAIL_API_KEY` = `re_xxxxxxxxxxxx` *(pilih tipe **Secret / Encrypt** agar nilainya terenkripsi)*
+5. Simpan pengaturan.
+
+### 4. Cara Mematikan Versi Demo
+Jika masa uji coba demo telah selesai, ada 2 cara untuk mematikannya:
+* **Cara A (Menonaktifkan Pendaftaran)**:
+  Deploy ulang situs dengan `PENDAFTARAN_AKTIF=false` dan hapus variabel di dashboard Cloudflare. Halaman pendaftaran akan hilang dan endpoint membalas status 404.
+* **Cara B (Menghapus Proyek Penuh)**:
+  Buka dashboard Cloudflare Pages -> Proyek Anda -> **Settings** -> Gulir ke paling bawah (**Manage Project**) -> Klik **Delete Project**. Seluruh situs demo dan fungsinya akan langsung dinonaktifkan dari internet.
 
 ---
 

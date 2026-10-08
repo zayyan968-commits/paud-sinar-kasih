@@ -13,6 +13,10 @@
     "judul": "Pendaftaran Murid",
     "pengantar": "Isi data berikut untuk mendaftarkan anak Anda di PAUD Sinar Kasih. Data dikirim ke email sekolah.",
     "catatanWajib": "Semua kolom wajib diisi kecuali yang bertanda (opsional).",
+    "demo": {
+      "catatanFormulir": "Versi demo: formulir ini hanya untuk uji coba. Data yang dikirim tidak diterima sekolah. Jangan mengisi data anak yang sebenarnya.",
+      "catatanSukses": "Ini hanya uji coba. Tidak ada data yang diterima sekolah."
+    },
     "tautanPrivasiPengantar": "Kebijakan Privasi",
     "kelompok": {
       "dataAnak": "Data anak",
