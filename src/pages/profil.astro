@@ -1,18 +1,44 @@
 ---
 /**
  * Halaman: Profil Sekolah
- * Memuat Sejarah Singkat Lembaga, Lembar Identitas Dokumen Sekolah,
- * Alamat Lokasi, serta Daftar Fasilitas Sekolah.
+ * Tata letak editorial: Header, Moto & Sejarah, Fakta Ringkas,
+ * Identitas Lembaga, dan Fasilitas Sekolah.
  */
 import Layout from "../layouts/Layout.astro";
 import dummySekolah from "../data/dummy-sekolah.json";
 import dummyKontak from "../data/dummy-kontak.json";
+
+// Fakta ringkas dinamis (hanya tampilkan data yang tersedia)
+const faktaRingkas = [
+  dummySekolah.tahunBerdiri && {
+    label: "Tahun Berdiri",
+    nilai: dummySekolah.tahunBerdiri,
+  },
+  dummySekolah.akreditasi && {
+    label: "Status Akreditasi",
+    nilai: dummySekolah.tahunAkreditasi
+      ? `${dummySekolah.akreditasi} (${dummySekolah.tahunAkreditasi})`
+      : dummySekolah.akreditasi,
+  },
+  dummySekolah.naungan && {
+    label: "Naungan Lembaga",
+    nilai: dummySekolah.naungan,
+  },
+  dummySekolah.npsn && {
+    label: "NPSN",
+    nilai: dummySekolah.npsn,
+  },
+].filter(Boolean);
 ---
 
 <Layout title="Profil Sekolah | PAUD Sinar Kasih" preloadFontDisplay>
-  <!-- Header Halaman -->
-  <div class="bg-cream pt-8 pb-10 sm:pt-10 sm:pb-14 border-b border-slate-200/80">
+  <!-- 1. Header Halaman (Gradien Amber Lembut Ceria) -->
+  <div class="bg-gradient-to-b from-amber-50/80 via-amber-50/40 to-white py-10 sm:py-12 border-b border-amber-200/70">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[15px] sm:text-small font-bold bg-amber-100 text-amber-950 border border-amber-300/80 mb-3 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+        <span>Profil Lembaga</span>
+      </div>
       <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight">
         Profil PAUD Sinar Kasih
       </h1>
@@ -22,138 +48,271 @@ import dummyKontak from "../data/dummy-kontak.json";
     </div>
   </div>
 
-  <!-- 1. Sejarah & Moto Lembaga -->
-  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 reveal">
-    <div class="space-y-6 sm:space-y-8">
-      
-      <!-- a. Pernyataan Moto Besar -->
-      <div class="space-y-3">
-        <p
-          class="font-display text-statement font-semibold text-navy max-w-4xl"
-          style="letter-spacing: -0.01em; word-spacing: normal; font-optical-sizing: auto; text-wrap: balance;"
-        >
-          {dummySekolah.moto}
-        </p>
-        <p class="font-sans font-normal text-small text-slate-500 italic max-w-3xl leading-relaxed">
-          {dummySekolah.ayatPendamping.rujukan}: "{dummySekolah.ayatPendamping.teks}"
-        </p>
-      </div>
-
-      <!-- b. Paragraf Sejarah dari Sekolah Apa Adanya -->
-      <div class="pt-2 sm:pt-4 max-w-4xl">
-        <p class="font-sans font-normal text-copy text-slate-700 leading-relaxed">
-          {dummySekolah.sejarah}
-        </p>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- 2. Lembar Data Pokok Lembaga -->
-  <section class="bg-white py-14 sm:py-20 border-y border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 reveal">
-      <div>
-        <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
-          Lembar Data Pokok Lembaga
-        </h2>
-        <p class="text-slate-600 text-copy mt-1.5">
-          Identitas dan legalitas operasional pendidikan PAUD Sinar Kasih.
-        </p>
-      </div>
-
-      <!-- Format Lembar Dokumen / Factsheet Resmi -->
-      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <div class="bg-slate-50 px-6 sm:px-8 py-3.5 border-b border-slate-200/80 text-small font-semibold text-slate-500">
-          <span>Informasi Lembaga</span>
-        </div>
+  <!-- 2. Moto & Sejarah (Latar Putih dengan Kartu Aksen Amber) -->
+  <section class="bg-white py-12 sm:py-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
         
-        <div class="divide-y divide-slate-100 text-copy">
-          <div class="px-6 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 items-baseline">
-            <span class="text-slate-500 font-medium text-small">Nama Satuan Pendidikan</span>
-            <span class="sm:col-span-2 font-bold text-slate-900">{dummySekolah.namaSekolah}</span>
-          </div>
+        <!-- Kolom Kiri (~5/12): Moto & Ayat Pendamping dalam Kartu Showcase Amber (Sticky di Desktop) -->
+        <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+          <div class="relative overflow-hidden bg-gradient-to-br from-amber-50 via-amber-50/60 to-white rounded-3xl p-7 sm:p-9 border-2 border-amber-200/90 shadow-2xs space-y-5">
+            <!-- Ornamen Matahari Halus di Sudut Kanan Atas -->
+            <div class="absolute -top-6 -right-6 w-32 h-32 pointer-events-none select-none text-amber-400/25" aria-hidden="true">
+              <svg viewBox="0 0 100 100" fill="currentColor" class="w-full h-full">
+                <circle cx="50" cy="50" r="26" />
+                <path d="M50 8 L50 18 M50 82 L50 92 M8 50 L18 50 M82 50 L92 50 M20 20 L27 27 M73 73 L80 80 M20 80 L27 73 M73 27 L80 20" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+              </svg>
+            </div>
 
-          <div class="px-6 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 items-baseline">
-            <span class="text-slate-500 font-medium text-small">Naungan</span>
-            <span class="sm:col-span-2 font-bold text-slate-900">{dummySekolah.naungan}</span>
-          </div>
+            <!-- Label Tag Moto -->
+            <div class="relative z-10 flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[14px] sm:text-small font-bold bg-amber-500 text-white shadow-2xs">
+                Moto Lembaga
+              </span>
+            </div>
 
-          <div class="px-6 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 items-baseline">
-            <span class="text-slate-500 font-medium text-small">Kepala Sekolah</span>
-            <span class="sm:col-span-2 font-bold text-slate-900">{dummySekolah.kepalaSekolah}</span>
-          </div>
+            <!-- Pernyataan Moto -->
+            <blockquote class="relative z-10 font-display text-statement font-semibold text-slate-900 leading-snug tracking-tight" style="text-wrap: balance;">
+              "{dummySekolah.moto}"
+            </blockquote>
 
-          <div class="px-6 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 items-baseline">
-            <span class="text-slate-500 font-medium text-small">Nomor Pokok Sekolah Nasional (NPSN)</span>
-            <span class="sm:col-span-2 font-bold font-mono tracking-wide text-slate-900">{dummySekolah.npsn}</span>
-          </div>
+            <!-- Garis Pemisah Amber -->
+            <div class="relative z-10 h-1 w-16 bg-amber-400 rounded-full"></div>
 
-          <div class="px-6 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 items-baseline">
-            <span class="text-slate-500 font-medium text-small">Status Akreditasi</span>
-            <span class="sm:col-span-2 font-bold text-slate-900">Terakreditasi {dummySekolah.akreditasi} ({dummySekolah.tahunAkreditasi})</span>
-          </div>
-
-          <div class="px-6 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 items-baseline">
-            <span class="text-slate-500 font-medium text-small">Tahun Berdiri</span>
-            <span class="sm:col-span-2 font-bold text-slate-900">{dummySekolah.tahunBerdiri}</span>
-          </div>
-
-          <div class="px-6 sm:px-8 py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4 items-baseline">
-            <span class="text-slate-500 font-medium text-small">Alamat Lokasi Sekolah</span>
-            <span class="sm:col-span-2 text-slate-800 leading-relaxed">
-              {dummyKontak.alamat.jalan}, Kel. {dummyKontak.alamat.kelurahan}, Kec. {dummyKontak.alamat.kecamatan}, {dummyKontak.alamat.kota}, {dummyKontak.alamat.provinsi} ({dummyKontak.alamat.kodePos})
-            </span>
+            <!-- Ayat Markus 10:45 -->
+            <div class="relative z-10 text-[17px] sm:text-[18px] text-slate-800 leading-relaxed space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="inline-block px-3 py-1 rounded-md bg-amber-200/80 text-amber-950 font-bold text-[15px] sm:text-small border border-amber-300/80">
+                  {dummySekolah.ayatPendamping.rujukan}
+                </span>
+              </div>
+              <p class="font-normal not-italic text-slate-700 leading-relaxed pt-1">
+                "{dummySekolah.ayatPendamping.teks}"
+              </p>
+            </div>
           </div>
         </div>
+
+        <!-- Kolom Kanan (~7/12): Sejarah & Slot Foto Opsional -->
+        <div class="lg:col-span-7 space-y-6 max-w-[68ch]">
+          <!-- Paragraf Pembuka Sejarah dengan Border Aksen Amber -->
+          <div class="border-l-4 border-amber-500 pl-5 sm:pl-6 py-2 bg-amber-50/40 rounded-r-2xl border-y border-r border-amber-200/50">
+            <p class="text-[20px] sm:text-[22px] font-bold text-slate-900 leading-relaxed">
+              {dummySekolah.sejarahPembuka}
+            </p>
+          </div>
+          
+          <p class="text-[17px] sm:text-[18px] text-slate-700 leading-[1.8] pl-1">
+            {dummySekolah.sejarahLanjutan}
+          </p>
+
+          {dummySekolah.fotoSekolah && (
+            <div class="mt-8 rounded-2xl overflow-hidden aspect-[16/10] bg-slate-100 border border-slate-200">
+              <img
+                src={dummySekolah.fotoSekolah}
+                alt={dummySekolah.fotoSekolahAlt || "Gedung dan lingkungan belajar PAUD Sinar Kasih"}
+                width="800"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                class="w-full h-full object-cover"
+              />
+            </div>
+          )}
+        </div>
+
       </div>
     </div>
   </section>
 
-  <!-- Section 3 & 4 (Latar Halaman Biasa) -->
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-16 sm:space-y-20">
-    
-    <!-- 3. Alamat Sekolah -->
-    <section class="reveal">
-      <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
-        Alamat Sekolah
-      </h2>
-      <p class="text-copy text-slate-700 leading-relaxed mt-3 max-w-[65ch]">
-        {dummyKontak.alamat.jalan}, Kel. {dummyKontak.alamat.kelurahan}, Kec. {dummyKontak.alamat.kecamatan}, {dummyKontak.alamat.kota}
-      </p>
-      <a
-        href={dummyKontak.peta.googleMapsUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 mt-3 text-copy font-semibold text-amber-700 hover:text-amber-800 underline underline-offset-4 decoration-amber-300 hover:decoration-amber-600 transition-colors"
-      >
-        <span>Buka di Google Maps</span>
-        <span aria-hidden="true">↗</span>
-      </a>
-    </section>
-
-    <!-- 4. Fasilitas Sekolah (Daftar Sederhana 5 Nama Tanpa Bingkai Foto Placeholder) -->
-    <section class="space-y-6 reveal">
-      <div class="max-w-3xl">
-        <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
-          Fasilitas Sekolah
-        </h2>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {dummySekolah.fasilitas.map((fasil) => (
-          <div class="p-5 sm:p-6 bg-white rounded-2xl border border-slate-200/90 shadow-2xs space-y-1">
-            <h3 class="text-subtitle font-bold text-slate-900 leading-snug">
-              {fasil.nama}
-            </h3>
-            {fasil.keterangan && (
-              <p class="text-small text-amber-700 font-semibold">
-                {fasil.keterangan}
-              </p>
-            )}
+  <!-- 3. Fakta Ringkas (Kartu Metrik Modern & Responsif HP) -->
+  <section class="bg-gradient-to-b from-amber-50/80 via-amber-100/40 to-amber-50/80 border-y border-amber-300/80 py-10 sm:py-14">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+      <div class={`grid grid-cols-2 gap-3.5 sm:gap-5 ${faktaRingkas.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+        {faktaRingkas.map((item) => (
+          <div class="bg-white rounded-2xl p-4 sm:p-6 border-2 border-amber-200/90 shadow-2xs hover:border-amber-400 hover:shadow-xs transition-all duration-200 flex flex-col justify-between min-h-[115px] sm:min-h-[135px] group">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[15px] sm:text-small font-bold text-amber-900 leading-tight">
+                {item.label}
+              </span>
+              <span class="w-2 h-2 rounded-full bg-amber-500 group-hover:scale-125 transition-transform shrink-0"></span>
+            </div>
+            <div class="mt-3">
+              <span class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-slate-900 leading-tight tracking-tight block">
+                {item.nilai}
+              </span>
+            </div>
           </div>
         ))}
       </div>
-    </section>
+    </div>
+  </section>
 
-  </div>
+  <!-- 4. Identitas Lembaga (Latar Putih dengan Aksen Amber) -->
+  <section class="bg-white py-12 sm:py-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal space-y-6 sm:space-y-8">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-8 bg-amber-500 rounded-full"></span>
+        <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
+          Identitas Lembaga
+        </h2>
+      </div>
+
+      <div class="divide-y divide-slate-200/80 border-y border-slate-200/80">
+        <!-- Nama Satuan Pendidikan -->
+        <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6">
+          <span class="text-[15px] sm:text-small font-medium text-slate-600 sm:w-1/3 shrink-0">
+            Nama Satuan Pendidikan
+          </span>
+          <span class="text-[17px] sm:text-[18px] font-semibold text-navy sm:w-2/3">
+            {dummySekolah.namaSekolah}
+          </span>
+        </div>
+
+        <!-- Kepala Sekolah -->
+        <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6">
+          <span class="text-[15px] sm:text-small font-medium text-slate-600 sm:w-1/3 shrink-0">
+            Kepala Sekolah
+          </span>
+          <span class="text-[17px] sm:text-[18px] font-semibold text-navy sm:w-2/3">
+            {dummySekolah.kepalaSekolah}
+          </span>
+        </div>
+
+        <!-- Alamat Lokasi Sekolah -->
+        <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-6">
+          <span class="text-[15px] sm:text-small font-medium text-slate-600 sm:w-1/3 shrink-0">
+            Alamat Lokasi Sekolah
+          </span>
+          <div class="sm:w-2/3 space-y-3">
+            <p class="text-[17px] sm:text-[18px] font-semibold text-navy leading-relaxed">
+              {dummyKontak.alamat.jalan}, Kel. {dummyKontak.alamat.kelurahan}, Kec. {dummyKontak.alamat.kecamatan}, {dummyKontak.alamat.kota}, {dummyKontak.alamat.provinsi} ({dummyKontak.alamat.kodePos})
+            </p>
+            <div>
+              <a
+                href={dummyKontak.peta.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow-2xs hover:shadow-xs transition-all text-small btn-interactive"
+              >
+                <span>Buka di Google Maps</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Fasilitas Sekolah (Pita Krem Selebar Halaman - Bento Box Grid) -->
+  <section class="bg-cream border-t border-slate-200/80 py-12 sm:py-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal space-y-8">
+      <!-- Judul Section -->
+      <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 border-b border-amber-200/80 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="w-2.5 h-8 bg-amber-500 rounded-full"></span>
+          <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
+            Fasilitas Sekolah
+          </h2>
+        </div>
+        <span class="text-[15px] sm:text-small font-bold text-amber-900 bg-amber-100/90 border border-amber-300/80 px-3 py-1 rounded-full shadow-2xs">
+          5 Sarana Belajar & Bermain
+        </span>
+      </div>
+
+      <!-- Bento Grid (Baris 1: 2 Item Asimetris | Baris 2: 3 Item Seimbang) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5 sm:gap-6">
+        
+        <!-- 1. Ruang Kelas (Featured: lg:col-span-7, sm:col-span-2) -->
+        <div class="sm:col-span-2 lg:col-span-7 relative overflow-hidden bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs hover:border-amber-300 hover:shadow-xs transition-all duration-200 flex flex-col justify-between min-h-[160px] group">
+          <span class="absolute -right-2 -bottom-4 text-7xl sm:text-8xl font-black text-slate-100/90 select-none pointer-events-none group-hover:text-amber-100/60 transition-colors duration-200">
+            01
+          </span>
+          <div class="relative z-10 flex items-center justify-between gap-4">
+            <span class="font-mono text-[15px] sm:text-small font-bold text-amber-800 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-md">
+              01
+            </span>
+            <span class="text-[15px] sm:text-small font-bold text-slate-700 bg-slate-100/80 px-3 py-1 rounded-full border border-slate-200/60">
+              2 ruang
+            </span>
+          </div>
+          <div class="relative z-10 mt-6">
+            <h3 class="text-xl sm:text-2xl font-bold text-navy leading-snug">
+              Ruang kelas
+            </h3>
+          </div>
+        </div>
+
+        <!-- 2. Arena Bermain Luar Ruang (lg:col-span-5, sm:col-span-1) -->
+        <div class="sm:col-span-1 lg:col-span-5 relative overflow-hidden bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs hover:border-amber-300 hover:shadow-xs transition-all duration-200 flex flex-col justify-between min-h-[160px] group">
+          <span class="absolute -right-2 -bottom-4 text-7xl sm:text-8xl font-black text-slate-100/90 select-none pointer-events-none group-hover:text-amber-100/60 transition-colors duration-200">
+            02
+          </span>
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="font-mono text-[15px] sm:text-small font-bold text-amber-800 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-md">
+              02
+            </span>
+          </div>
+          <div class="relative z-10 mt-6">
+            <h3 class="text-xl sm:text-2xl font-bold text-navy leading-snug">
+              Arena bermain luar ruang
+            </h3>
+          </div>
+        </div>
+
+        <!-- 3. Alat Permainan Edukatif (APE) (lg:col-span-4, sm:col-span-1) -->
+        <div class="sm:col-span-1 lg:col-span-4 relative overflow-hidden bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs hover:border-amber-300 hover:shadow-xs transition-all duration-200 flex flex-col justify-between min-h-[150px] group">
+          <span class="absolute -right-1 -bottom-4 text-7xl font-black text-slate-100/90 select-none pointer-events-none group-hover:text-amber-100/60 transition-colors duration-200">
+            03
+          </span>
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="font-mono text-[15px] sm:text-small font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-md">
+              03
+            </span>
+          </div>
+          <div class="relative z-10 mt-5">
+            <h3 class="text-lg sm:text-[20px] font-bold text-navy leading-snug">
+              Alat permainan edukatif (APE)
+            </h3>
+          </div>
+        </div>
+
+        <!-- 4. Pojok Baca (lg:col-span-4, sm:col-span-1) -->
+        <div class="sm:col-span-1 lg:col-span-4 relative overflow-hidden bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs hover:border-amber-300 hover:shadow-xs transition-all duration-200 flex flex-col justify-between min-h-[150px] group">
+          <span class="absolute -right-1 -bottom-4 text-7xl font-black text-slate-100/90 select-none pointer-events-none group-hover:text-amber-100/60 transition-colors duration-200">
+            04
+          </span>
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="font-mono text-[15px] sm:text-small font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-md">
+              04
+            </span>
+          </div>
+          <div class="relative z-10 mt-5">
+            <h3 class="text-lg sm:text-[20px] font-bold text-navy leading-snug">
+              Pojok baca
+            </h3>
+          </div>
+        </div>
+
+        <!-- 5. Toilet Anak (lg:col-span-4, sm:col-span-1) -->
+        <div class="sm:col-span-1 lg:col-span-4 relative overflow-hidden bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs hover:border-amber-300 hover:shadow-xs transition-all duration-200 flex flex-col justify-between min-h-[150px] group">
+          <span class="absolute -right-1 -bottom-4 text-7xl font-black text-slate-100/90 select-none pointer-events-none group-hover:text-amber-100/60 transition-colors duration-200">
+            05
+          </span>
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="font-mono text-[15px] sm:text-small font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-md">
+              05
+            </span>
+          </div>
+          <div class="relative z-10 mt-5">
+            <h3 class="text-lg sm:text-[20px] font-bold text-navy leading-snug">
+              Toilet anak
+            </h3>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
 </Layout>
