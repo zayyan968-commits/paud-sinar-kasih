@@ -4,7 +4,9 @@
  * Tombol WhatsApp mengambang di pojok kanan bawah layar
  * dengan animasi pulse halus dan tooltip interaktif.
  */
-import dummyKontak from "../../data/dummy-kontak.json";
+import { getWhatsAppLink } from "../../utils/whatsapp";
+
+const whatsappUrl = getWhatsAppLink();
 ---
 
 <div class="fixed bottom-5 right-5 z-40 flex items-center group">
@@ -15,7 +17,7 @@ import dummyKontak from "../../data/dummy-kontak.json";
 
   <!-- Tombol Utama WhatsApp (Emerald) -->
   <a
-    href={dummyKontak.kontak.whatsappLink}
+    href={whatsappUrl}
     target="_blank"
     rel="noopener noreferrer"
     aria-label="Hubungi PAUD Sinar Kasih melalui WhatsApp"

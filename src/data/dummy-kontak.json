@@ -1,9 +1,9 @@
 {
   "_status": "sebagian",
-  "_catatan": "Alamat sekolah dan Google Maps sudah asli (asli: true). WhatsApp dan email belum dikonfirmasi milik sekolah (asli: false, menunggu konfirmasi). Nomor telepon kantor dan media sosial adalah data contoh yang belum diberikan sekolah (asli: false) sehingga disembunyikan sampai diverifikasi resmi.",
+  "_catatan": "Alamat, Google Maps, WhatsApp kepala sekolah (0813-3854-7525), dan email (kbsinarkasih683@gmail.com) telah dikonfirmasi asli dari sekolah (asli: true). Telepon kantor tidak ada, media sosial tidak diisi, dan jam operasional belum diisi sehingga disembunyikan dari tampilan.",
   "alamat": {
     "asli": true,
-    "jalan": "Jalan Cermelek RT007 / RW002",
+    "jalan": "Jalan Cermelek RT007/RW002",
     "kelurahan": "Bakunase",
     "kecamatan": "Kota Raja",
     "kota": "Kota Kupang",
@@ -17,55 +17,25 @@
   },
   "telepon": {
     "asli": false,
-    "nomor": "(0380) 821-234"
+    "nomor": ""
   },
   "whatsapp": {
-    "asli": false,
-    "nomor": "0813-5301-7575",
-    "link": "https://wa.me/6281353017575?text=Halo%20PAUD%20Sinar%20Kasih,%20saya%20ingin%20bertanya%20informasi%20sekolah."
+    "asli": true,
+    "nomor": "0813-3854-7525",
+    "link": "https://wa.me/6281338547525?text=Halo%20PAUD%20Sinar%20Kasih,%20saya%20ingin%20bertanya%20informasi%20sekolah."
   },
   "email": {
-    "asli": false,
-    "alamat": "akunk397@gmail.com"
+    "asli": true,
+    "alamat": "kbsinarkasih683@gmail.com"
   },
   "sosialMedia": {
     "asli": false,
-    "daftar": [
-      {
-        "platform": "Instagram",
-        "username": "@paudsinarkasih",
-        "url": "https://instagram.com"
-      },
-      {
-        "platform": "YouTube",
-        "username": "PAUD Sinar Kasih Kupang",
-        "url": "https://youtube.com"
-      },
-      {
-        "platform": "Facebook",
-        "username": "PAUD Sinar Kasih",
-        "url": "https://facebook.com"
-      }
-    ]
+    "daftar": []
   },
   "kontak": {
-    "telepon": "(0380) 821-234",
-    "whatsapp": "0813-5301-7575",
-    "email": "akunk397@gmail.com",
-    "whatsappLink": "https://wa.me/6281353017575?text=Halo%20PAUD%20Sinar%20Kasih,%20saya%20ingin%20bertanya%20informasi%20sekolah."
+    "whatsapp": "0813-3854-7525",
+    "email": "kbsinarkasih683@gmail.com",
+    "whatsappLink": "https://wa.me/6281338547525?text=Halo%20PAUD%20Sinar%20Kasih,%20saya%20ingin%20bertanya%20informasi%20sekolah."
   },
-  "jamOperasional": [
-    {
-      "hari": "Senin - Jumat",
-      "jam": "07.30 - 13.00 WITA"
-    },
-    {
-      "hari": "Sabtu",
-      "jam": "08.00 - 11.30 WITA (Layanan Informasi / Janji Temu)"
-    },
-    {
-      "hari": "Minggu & Hari Libur Nasional",
-      "jam": "Tutup"
-    }
-  ]
+  "jamOperasional": []
 }

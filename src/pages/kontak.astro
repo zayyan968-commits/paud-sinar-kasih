@@ -1,37 +1,38 @@
 ---
 /**
  * Halaman: Kontak & Lokasi
- * Memuat Alamat Resmi Kupang (sesuai Google Maps yang diberikan),
- * No Telepon Dummy, WhatsApp, Jam Operasional, Embed Peta Google Maps,
- * serta Formulir Kontak Sederhana Interaktif (Tampilan / Mailto MURNI TANPA DATABASE).
+ * Memuat Alamat Sekolah, WhatsApp Kepala Sekolah, Email Resmi,
+ * Embed Peta Google Maps, Gerbang Pendaftaran, dan Formulir Pesan Mailto.
  */
 import Layout from "../layouts/Layout.astro";
 import SectionHeading from "../components/common/SectionHeading.astro";
 import dummyKontak from "../data/dummy-kontak.json";
 import dummyPendaftaran from "../data/dummy-pendaftaran.json";
 import { isPendaftaranAktif } from "../utils/pendaftaran";
+import { getWhatsAppLink } from "../utils/whatsapp";
+
+const whatsappUrl = getWhatsAppLink();
 ---
 
 <Layout title="Kontak & Lokasi | PAUD Sinar Kasih">
   <!-- Header Halaman -->
-  <div class="bg-gradient-to-b from-amber-50/70 to-white py-12 border-b border-slate-200/80">
+  <div class="bg-gradient-to-b from-amber-50/70 to-white py-8 sm:py-10 border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
-      <SectionHeading
-        as="h1"
-        judul="Kontak & Informasi Lokasi"
-        subjudul="Kunjungi sekolah kami atau hubungi kami untuk informasi seputar pendaftaran tahun ajaran baru."
-        align="left"
-      />
+      <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight">
+        Kontak & Informasi Lokasi
+      </h1>
+      <p class="text-slate-600 text-copy mt-2 max-w-2xl leading-relaxed">
+        Kunjungi sekolah kami atau hubungi kami untuk informasi seputar sekolah.
+      </p>
     </div>
   </div>
 
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-12">
     
-
     <!-- Grid Informasi Kontak & Peta -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       
-      <!-- Kolom Kiri: Detail Alamat, Kontak, & Jam Layanan Terpadu -->
+      <!-- Kolom Kiri: Detail Alamat & Saluran Komunikasi -->
       <div class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/90 shadow-2xs space-y-7 reveal">
         
         <!-- Alamat Sekolah -->
@@ -43,7 +44,7 @@ import { isPendaftaranAktif } from "../utils/pendaftaran";
             {dummyKontak.alamat.jalan}
           </p>
           <p class="text-small text-slate-500 leading-relaxed">
-            Kelurahan {dummyKontak.alamat.kelurahan}, Kecamatan {dummyKontak.alamat.kecamatan}, {dummyKontak.alamat.kota}, {dummyKontak.alamat.provinsi}
+            Kelurahan {dummyKontak.alamat.kelurahan}, Kecamatan {dummyKontak.alamat.kecamatan}, {dummyKontak.alamat.kota}, {dummyKontak.alamat.provinsi} ({dummyKontak.alamat.kodePos})
           </p>
           <div class="pt-1">
             <a
@@ -64,15 +65,9 @@ import { isPendaftaranAktif } from "../utils/pendaftaran";
         <!-- Saluran Komunikasi -->
         <div class="space-y-3.5">
           <h2 class="text-subtitle font-bold text-slate-900">
-            Kontak &amp; Informasi
+            Kontak & Informasi
           </h2>
           <div class="space-y-2.5 text-small text-slate-700">
-            {dummyKontak.telepon?.asli && (
-              <div class="flex items-baseline justify-between gap-2">
-                <span class="text-slate-500">Telepon</span>
-                <span class="font-medium text-slate-900">{dummyKontak.telepon.nomor}</span>
-              </div>
-            )}
             <div class="flex items-baseline justify-between gap-2">
               <span class="text-slate-500">WhatsApp</span>
               <span class="font-medium text-slate-900">{dummyKontak.kontak.whatsapp}</span>
@@ -85,7 +80,7 @@ import { isPendaftaranAktif } from "../utils/pendaftaran";
 
           <div class="pt-2">
             <a
-              href={dummyKontak.kontak.whatsappLink}
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               class="group inline-flex items-center justify-center gap-2.5 w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-4 rounded-xl shadow-xs hover:shadow-md hover:shadow-emerald-600/25 btn-interactive text-small"
@@ -95,24 +90,6 @@ import { isPendaftaranAktif } from "../utils/pendaftaran";
               </svg>
               <span>Chat WhatsApp Kami</span>
             </a>
-          </div>
-        </div>
-
-        <!-- Garis Pemisah Halus -->
-        <div class="border-t border-slate-100"></div>
-
-        <!-- Jam Layanan Operasional -->
-        <div class="space-y-3">
-          <h2 class="text-subtitle font-bold text-slate-900">
-            Jam Layanan Operasional
-          </h2>
-          <div class="space-y-2 text-small">
-            {dummyKontak.jamOperasional.map((jam) => (
-              <div class="flex justify-between border-b border-slate-100 pb-2 last:border-none last:pb-0">
-                <span class="text-slate-600">{jam.hari}</span>
-                <span class="font-medium text-slate-800 text-right">{jam.jam}</span>
-              </div>
-            ))}
           </div>
         </div>
 
@@ -161,6 +138,7 @@ import { isPendaftaranAktif } from "../utils/pendaftaran";
 
     </div>
 
+    <!-- Gerbang Pendaftaran (Tampil jika pendaftaran aktif) -->
     {isPendaftaranAktif() && (
       <div class="bg-cream border border-amber-200/90 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 reveal">
         <div class="space-y-2 max-w-xl">
@@ -181,7 +159,7 @@ import { isPendaftaranAktif } from "../utils/pendaftaran";
       </div>
     )}
 
-    <!-- Formulir Pesan -->
+    <!-- Formulir Kirim Pesan Email (Mailto) -->
     <div class="bg-white p-7 sm:p-10 rounded-3xl border border-slate-200/90 shadow-2xs max-w-3xl mx-auto reveal">
       <div class="text-center max-w-xl mx-auto mb-8 space-y-2">
         <h3 class="text-section-title font-bold text-slate-900">Kirim Pesan atau Pertanyaan</h3>
@@ -213,7 +191,7 @@ import { isPendaftaranAktif } from "../utils/pendaftaran";
             type="text"
             id="nama"
             name="subject"
-            placeholder="Contoh: Bapak Anton / Ibu Maria"
+            placeholder="Bapak Anton / Ibu Maria"
             required
             class="w-full px-4 py-3 rounded-xl border border-slate-200 text-copy focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
           />
@@ -226,7 +204,7 @@ import { isPendaftaranAktif } from "../utils/pendaftaran";
           <input
             type="text"
             id="kontak"
-            placeholder="Contoh: 0812-xxxx-xxxx"
+            placeholder="0812-xxxx-xxxx"
             class="w-full px-4 py-3 rounded-xl border border-slate-200 text-copy focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
           />
         </div>
@@ -239,7 +217,7 @@ import { isPendaftaranAktif } from "../utils/pendaftaran";
             id="pesan"
             name="body"
             rows="4"
-            placeholder="Tuliskan pertanyaan seputar kelompok belajar, usia pendaftaran, atau kunjungan sekolah..."
+            placeholder="Tuliskan pertanyaan seputar kelompok belajar atau kunjungan sekolah..."
             required
             class="w-full px-4 py-3 rounded-xl border border-slate-200 text-copy focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
           ></textarea>

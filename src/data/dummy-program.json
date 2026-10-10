@@ -1,52 +1,24 @@
 {
-  "_status": "dummy",
-  "_catatan": "Jenjang kelompok belajar, jam operasional kelas, dan kegiatan unggulan masih berupa data contoh menunggu naskah kurikulum operasional resmi.",
+  "_status": "sebagian",
+  "_catatan": "Satu kelompok belajar 'KB Sinar Kasih' (usia 3-6 tahun, jadwal Senin - Jumat pukul 08.00 - 11.00 WITA), 6 kegiatan rutin, dan 2 kegiatan tahunan berasal dari jawaban sekolah. Baris fokus belajar tidak diisi sekolah. Konfirmasi lanjutan masih diperlukan untuk rincian hari lagu daerah, frekuensi upacara bendera, dan penjelasan istilah 'kunci usbu'.",
   "kelompokBelajar": [
     {
-      "id": "toddler",
-      "nama": "Kelas Toddler (Pra-KB)",
-      "rentangUsia": "2 - 3 Tahun",
-      "jadwal": "Selasa & Kamis, 08.30 - 10.00 WITA",
-      "fokus": "Stimulasi sensorik dasar, latihan motorik kasar, pengenalan bahasa awal, dan adaptasi bermain bersama teman sebaya."
-    },
-    {
-      "id": "kb",
-      "nama": "Kelompok Bermain (KB)",
-      "rentangUsia": "3 - 4 Tahun",
-      "jadwal": "Senin - Kamis, 08.00 - 10.30 WITA",
-      "fokus": "Pembiasaan kemandirian, sosialisasi aktif, pengenalan warna dan bentuk melalui lagu edukatif dan gerak lagu."
-    },
-    {
-      "id": "tka",
-      "nama": "Taman Kanak-Kanak A (TK-A)",
-      "rentangUsia": "4 - 5 Tahun",
-      "jadwal": "Senin - Jumat, 07.30 - 11.00 WITA",
-      "fokus": "Pengenalan pra-membaca, pra-menulis, pengenalan angka lewat alat permainan edukatif (APE), serta pembentukan budi pekerti."
-    },
-    {
-      "id": "tkb",
-      "nama": "Taman Kanak-Kanak B (TK-B)",
-      "rentangUsia": "5 - 6 Tahun",
-      "jadwal": "Senin - Jumat, 07.30 - 11.30 WITA",
-      "fokus": "Pemantapan kesiapan masuk Sekolah Dasar (literasi sederhana, logika berhitung dasar, kemandirian penuh, dan tanggung jawab)."
+      "id": "kb-sinar-kasih",
+      "nama": "KB Sinar Kasih",
+      "rentangUsia": "3 - 6 Tahun",
+      "jadwal": "Senin - Jumat, 08.00 - 11.00 WITA"
     }
   ],
-  "kegiatanUnggulan": [
-    {
-      "nama": "Pentas Seni Anak & Hari Kreativitas",
-      "deskripsi": "Melatih keberanian dan rasa percaya diri anak dengan tampil bernyanyi dan menari di hadapan orang tua."
-    },
-    {
-      "nama": "Kunjungan Edukatif (Field Trip)",
-      "deskripsi": "Mengenal lingkungan alam sekitar, profesi masyarakat, dan interaksi luar sekolah secara menyenangkan."
-    },
-    {
-      "nama": "Hari Makan Bersama Bergizi",
-      "deskripsi": "Edukasi pola makan gizi seimbang, kebiasaan mencuci tangan, serta adab makan mandiri."
-    },
-    {
-      "nama": "Senam Ceria & Olahraga Motorik Kasar",
-      "deskripsi": "Aktivitas fisik pagi hari untuk melatih koordinasi tubuh, kelincahan, dan kesehatan jasmani anak."
-    }
+  "kegiatanRutin": [
+    "Belajar sambil bermain",
+    "Senam ceria",
+    "Kegiatan ekstrakurikuler",
+    "Pemeriksaan kuku",
+    "Pengenalan lagu daerah dan lagu kebangsaan",
+    "Upacara bendera"
+  ],
+  "kegiatanTahunan": [
+    "Outing",
+    "Pentas seni"
   ]
 }

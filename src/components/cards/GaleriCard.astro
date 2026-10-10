@@ -1,17 +1,12 @@
 ---
 /**
  * Komponen Reusable: GaleriCard
- * Menampilkan item foto galeri dengan efek hover zoom, cursor overlay interaktif,
- * atribut filter kategori real-time, serta pemicu pop-up Lightbox.
+ * Menampilkan item foto galeri.
  */
 interface Props {
-  // [DUMMY] Judul foto dokumentasi
   judul: string;
-  // [DUMMY] Kategori (Kegiatan Belajar, Fasilitas, dll)
   kategori: string;
-  // [DUMMY] Deskripsi singkat foto
   deskripsi: string;
-  // [DUMMY] URL foto placeholder
   gambar: string;
 }
 
@@ -28,7 +23,7 @@ const { judul, kategori, deskripsi, gambar } = Astro.props;
   aria-label={`Perbesar foto ${judul}`}
   class="group text-left bg-white rounded-2xl overflow-hidden border border-slate-200/90 hover:border-amber-400/80 flex flex-col cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-500 transition-colors duration-200 reveal"
 >
-  <!-- Foto Dokumentasi (Bingkai Bersih Tanpa Stiker & Tanpa Zoom) -->
+  <!-- Foto Dokumentasi -->
   <div class="aspect-[4/3] w-full overflow-hidden bg-slate-100 relative">
     <img
       src={gambar}

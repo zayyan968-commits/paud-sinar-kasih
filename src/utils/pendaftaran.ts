@@ -46,29 +46,3 @@ export function isPendaftaranAktif(): boolean {
   const val = (metaVal || procVal || fileVal || "").trim();
   return val === "true";
 }
-
-/**
- * Helper untuk memeriksa apakah formulir pendaftaran berjalan dalam MODE_DEMO.
- * Variabel MODE_DEMO bernilai "true" atau "false".
- * Jika "true", tampilkan peringatan demo uji coba pada formulir dan panel sukses.
- */
-export function isModeDemo(): boolean {
-  const getVal = (source: Record<string, unknown> | undefined): string | undefined => {
-    if (!source) return undefined;
-    if (typeof source.MODE_DEMO === "string") return source.MODE_DEMO;
-    if (typeof source["\uFEFFMODE_DEMO"] === "string") return source["\uFEFFMODE_DEMO"] as string;
-    for (const key of Object.keys(source)) {
-      if (key.replace(/^\uFEFF/, "").trim() === "MODE_DEMO") {
-        return typeof source[key] === "string" ? (source[key] as string) : String(source[key]);
-      }
-    }
-    return undefined;
-  };
-
-  const metaVal = typeof import.meta !== "undefined" ? getVal(import.meta.env as Record<string, unknown>) : undefined;
-  const procVal = typeof process !== "undefined" ? getVal(process.env as Record<string, unknown>) : undefined;
-  const fileVal = readEnvFromFile(".env", "MODE_DEMO") || readEnvFromFile(".dev.vars", "MODE_DEMO");
-
-  const val = (metaVal || procVal || fileVal || "").trim();
-  return val === "true";
-}

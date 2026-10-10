@@ -1,32 +1,29 @@
 ---
 /**
  * Halaman: Galeri Sekolah
- * Memuat 9 Foto Dokumentasi Kegiatan & Fasilitas [DUMMY]
- * dengan Filter Kategori Real-Time dan Pop-up Lightbox Interaktif.
+ * Menampilkan dokumentasi kegiatan belajar & fasilitas di PAUD Sinar Kasih
+ * dengan filter kategori real-time dan lightbox modal.
  */
 import Layout from "../layouts/Layout.astro";
 import GaleriGrid from "../components/common/GaleriGrid.astro";
-import SectionHeading from "../components/common/SectionHeading.astro";
 import dummyGaleri from "../data/dummy-galeri.json";
 ---
 
 <Layout title="Galeri Dokumentasi | PAUD Sinar Kasih">
   <!-- Header Halaman -->
-  <div class="bg-gradient-to-b from-amber-50/70 to-white py-12 border-b border-slate-200/80">
+  <div class="bg-gradient-to-b from-amber-50/70 to-white py-8 sm:py-10 border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
-      <SectionHeading
-        as="h1"
-        judul="Galeri Aktivitas & Fasilitas"
-        subjudul="Dokumentasi kegiatan belajar, bermain, dan fasilitas pendukung tumbuh kembang anak di PAUD Sinar Kasih."
-        align="left"
-      />
+      <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight">
+        Galeri Aktivitas & Fasilitas
+      </h1>
+      <p class="text-slate-600 text-copy mt-2 max-w-2xl leading-relaxed">
+        Dokumentasi kegiatan belajar, bermain, dan fasilitas pendukung tumbuh kembang anak di PAUD Sinar Kasih.
+      </p>
     </div>
   </div>
 
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-10">
-    
-
-    <!-- 9 Foto Placeholder Kegiatan + Filter Real-Time + Lightbox Modal -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <!-- Grid Foto dengan Filter Kategori & Lightbox Modal -->
     <GaleriGrid
       items={dummyGaleri.foto}
       categories={dummyGaleri.kategori}
@@ -37,6 +34,5 @@ import dummyGaleri from "../data/dummy-galeri.json";
     <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200/80 text-center text-small text-slate-500 reveal">
       * Catatan: Publikasi dokumentasi foto murid nantinya akan selalu mematuhi persetujuan (*informed consent*) dari orang tua/wali murid demi privasi dan keamanan anak.
     </div>
-
   </div>
 </Layout>

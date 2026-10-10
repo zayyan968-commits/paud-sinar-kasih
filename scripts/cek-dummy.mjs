@@ -4,12 +4,19 @@ import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const dataDir = path.resolve(__dirname, "../src/data");
+const rootDir = path.resolve(__dirname, "..");
+const dataDir = path.resolve(rootDir, "src/data");
 
-console.log("\n=== STATUS PELACAKAN DATA PAUD SINAR KASIH ===\n");
+console.log("\n============================================================");
+console.log("   STATUS PELACAKAN DATA & PEMERIKSAAN RILIS");
+console.log("              PAUD SINAR KASIH");
+console.log("============================================================\n");
 
+// 1. Status Pelacakan File Data JSON
+console.log("--- [1/4] STATUS FILE DATA LOKAL ---");
 const files = fs.readdirSync(dataDir).filter((file) => file.endsWith(".json"));
 let belumAsliCount = 0;
+const daftarBelumAsli = [];
 
 for (const file of files) {
   const filePath = path.join(dataDir, file);
@@ -22,17 +29,117 @@ for (const file of files) {
       belumAsliCount++;
       const statusLabel =
         status === "sebagian" ? "[SEBAGIAN ASLI]" : "[MASIH DUMMY]";
+      daftarBelumAsli.push({ file, status, catatan });
       console.log(`${statusLabel} ${file}`);
       console.log(`   Catatan: ${catatan}\n`);
+    } else {
+      console.log(`[LENGKAP ASLI] ${file}\n`);
     }
   } catch (err) {
     console.error(`Error membaca ${file}:`, err.message);
   }
 }
 
-if (belumAsliCount === 0) {
-  console.log("SELURUH DATA TELAH ASLI! Banner PREVIEW di navbar kini dapat dihapus.");
-} else {
-  console.log(`Total file belum sepenuhnya asli: ${belumAsliCount} dari ${files.length} file.`);
-  console.log("Catatan: Banner PREVIEW di navbar harus tetap dipertahankan sampai semua file berstatus 'asli'.\n");
+console.log(
+  `Total file belum sepenuhnya asli: ${belumAsliCount} dari ${files.length} file.\n`
+);
+
+// 2. Pemeriksaan Variabel WhatsApp Sementara
+console.log("--- [2/4] PEMERIKSAAN WHATSAPP TUJUAN SEMENTARA ---");
+
+function readEnvVar(key) {
+  if (process.env[key]) return process.env[key].trim();
+  const envFiles = [".env", ".dev.vars"];
+  for (const f of envFiles) {
+    const p = path.join(rootDir, f);
+    if (fs.existsSync(p)) {
+      const lines = fs.readFileSync(p, "utf-8").split(/\r?\n/);
+      for (const rawLine of lines) {
+        const line = rawLine.replace(/^\uFEFF/, "").trim();
+        if (!line || line.startsWith("#")) continue;
+        const eq = line.indexOf("=");
+        if (eq > 0 && line.slice(0, eq).trim() === key) {
+          return line.slice(eq + 1).trim();
+        }
+      }
+    }
+  }
+  return undefined;
 }
+
+const waSementara = readEnvVar("WHATSAPP_TUJUAN_SEMENTARA");
+const noTampilan = "0813-3854-7525";
+const noTujuanResmi = "6281338547525";
+
+console.log(`Nomor Tampilan di UI    : ${noTampilan} (Kepala Sekolah)`);
+
+if (waSementara && /^62\d+$/.test(waSementara)) {
+  console.log(`Nomor Tujuan wa.me saat ini: ${waSementara} (TUJUAN SEMENTARA AKTIF)`);
+  console.log(
+    "Status Kesiapan Rilis      : [BELUM SIAP RILIS] (WHATSAPP_TUJUAN_SEMENTARA sedang aktif)"
+  );
+  console.log(
+    "Peringatan: Sebelum rilis resmi ke publik, hapus/kosongkan variabel WHATSAPP_TUJUAN_SEMENTARA di .env agar pesan calon wali murid terkirim langsung ke nomor kepala sekolah.\n"
+  );
+} else {
+  console.log(`Nomor Tujuan wa.me saat ini: ${noTujuanResmi} (Nomor Resmi Kepala Sekolah)`);
+  console.log("Status Kesiapan Rilis      : [SIAP] Tujuan WhatsApp menggunakan nomor resmi.\n");
+}
+
+// 3. Status Perlindungan Mesin Pencari (noindex)
+console.log("--- [3/4] STATUS PERLINDUNGAN MESIN PENCARI (NOINDEX) ---");
+
+let noindexMeta = false;
+let noindexHeader = false;
+
+const layoutPath = path.join(rootDir, "src/layouts/Layout.astro");
+if (fs.existsSync(layoutPath)) {
+  const layoutContent = fs.readFileSync(layoutPath, "utf-8");
+  if (layoutContent.includes('name="robots" content="noindex, nofollow"')) {
+    noindexMeta = true;
+  }
+}
+
+const headerPath = path.join(rootDir, "public/_headers");
+if (fs.existsSync(headerPath)) {
+  const headerContent = fs.readFileSync(headerPath, "utf-8");
+  if (headerContent.includes("X-Robots-Tag: noindex, nofollow")) {
+    noindexHeader = true;
+  }
+}
+
+console.log(
+  `Meta robots noindex (Layout.astro) : ${noindexMeta ? "AKTIF (Terlindungi)" : "NONAKTIF (Dapat Terindeks)"}`
+);
+console.log(
+  `Header X-Robots-Tag (public/_headers) : ${noindexHeader ? "AKTIF (Terlindungi)" : "NONAKTIF (Dapat Terindeks)"}`
+);
+
+if (noindexMeta && noindexHeader) {
+  console.log(
+    "[OK] Situs terlindungi dari perayapan mesin pencari selama proses pengisian data.\n"
+  );
+} else {
+  console.log(
+    "[PERINGATAN] Salah satu atau seluruh perlindungan noindex tidak aktif!\n"
+  );
+}
+
+// 4. Pengingat Manual & Checklist Rilis
+console.log("--- [4/4] PENGINGAT MANUAL & CHECKLIST RILIS ---");
+console.log("Harap periksa butir berikut sebelum melakukan peluncuran resmi ke publik:");
+console.log("  [ ] 1. EMAIL_PENERIMA di Cloudflare Pages Dashboard:");
+console.log("         Harus diganti ke email resmi sekolah (kbsinarkasih683@gmail.com).");
+console.log("  [ ] 2. WhatsApp Tujuan Sementara:");
+console.log("         Kosongkan WHATSAPP_TUJUAN_SEMENTARA agar tautan langsung ke nomor kepala sekolah.");
+console.log("  [ ] 3. Persetujuan Sambutan Kepala Sekolah:");
+console.log("         Pastikan teks sambutan telah disetujui resmi oleh Ibu Renier More Lenda, S.Pd.");
+console.log("  [ ] 4. Peninjauan Kebijakan Privasi:");
+console.log("         Teks draf kebijakan privasi wajib ditinjau dan disetujui oleh pihak sekolah.");
+console.log("  [ ] 5. Data Guru & Staf (Menyusul):");
+console.log("         Isi array daftarGuru di dummy-guru.json saat data resmi diterima.");
+console.log("  [ ] 6. Logo Resmi & Dokumentasi Foto (Menyusul):");
+console.log("         Ganti logo dan tambahkan foto asli di dummy-galeri.json setelah mendapat izin orang tua.");
+console.log("  [ ] 7. Pencabutan Noindex:");
+console.log("         Cabut meta noindex dan header X-Robots-Tag hanya ketika situs siap dipublikasikan.\n");
+console.log("============================================================\n");

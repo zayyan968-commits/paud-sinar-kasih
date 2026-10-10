@@ -1,23 +1,25 @@
 ---
 /**
  * Komponen Reusable: Footer
- * Menampilkan ringkasan profil, menu navigasi, kontak singkat dummy,
- * akun media sosial dummy, dan tombol WhatsApp (Emerald).
+ * Menampilkan nama sekolah, kota, moto, menu navigasi,
+ * kontak resmi (WhatsApp dan email), dan tombol WhatsApp.
  */
 import dummySekolah from "../../data/dummy-sekolah.json";
 import dummyKontak from "../../data/dummy-kontak.json";
 import dummyPendaftaran from "../../data/dummy-pendaftaran.json";
 import { isPendaftaranAktif } from "../../utils/pendaftaran";
+import { getWhatsAppLink } from "../../utils/whatsapp";
 
 const currentYear = new Date().getFullYear();
+const whatsappUrl = getWhatsAppLink();
 ---
 
 <footer class="bg-slate-900 text-slate-300 mt-20 border-t-4 border-amber-500">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
       
-      <!-- Kolom 1: Profil & Legalitas (Data Dummy) -->
-      <div class="md:col-span-1 space-y-4">
+      <!-- Kolom 1: Profil, Kota & Moto -->
+      <div class="space-y-4">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-xs">
             <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -26,24 +28,14 @@ const currentYear = new Date().getFullYear();
             </svg>
           </div>
           <div>
-            <!-- Nama Sekolah -->
             <h3 class="text-white font-bold text-subtitle">{dummySekolah.namaSekolah}</h3>
-            {dummySekolah._status === "asli" ? (
-              <p class="text-small text-amber-400 font-mono tracking-wide">{dummySekolah.npsn}</p>
-            ) : (
-              <p class="text-small text-slate-400">Kota Kupang, Nusa Tenggara Timur</p>
-            )}
+            <p class="text-small text-slate-400">Kota Kupang, Nusa Tenggara Timur</p>
           </div>
         </div>
-        <!-- Deskripsi Singkat -->
-        <p class="text-small text-slate-400 leading-relaxed">
-          {dummySekolah.deskripsiSingkat}
+        <!-- Moto Lembaga -->
+        <p class="text-small text-amber-300/90 font-medium italic leading-relaxed">
+          "{dummySekolah.moto}"
         </p>
-        {dummySekolah._status === "asli" && (
-          <div class="inline-block bg-slate-800 border border-slate-700 rounded-lg px-3 py-1 text-small text-amber-300">
-            Akreditasi: {dummySekolah.akreditasi}
-          </div>
-        )}
       </div>
 
       <!-- Kolom 2: Navigasi Cepat Halaman -->
@@ -51,12 +43,12 @@ const currentYear = new Date().getFullYear();
         <h4 class="text-white font-bold mb-4 text-small">Menu Halaman</h4>
         <ul class="space-y-2.5 text-small text-slate-400">
           <li><a href="/" class="hover:text-amber-400 transition">Beranda</a></li>
-          <li><a href="/profil" class="hover:text-amber-400 transition">Profil Sekolah</a></li>
-          <li><a href="/visi-misi" class="hover:text-amber-400 transition">Visi & Misi</a></li>
-          <li><a href="/program" class="hover:text-amber-400 transition">Program Belajar</a></li>
-          <li><a href="/guru" class="hover:text-amber-400 transition">Guru & Staf</a></li>
-          <li><a href="/galeri" class="hover:text-amber-400 transition">Galeri Kegiatan</a></li>
-          <li><a href="/kontak" class="hover:text-amber-400 transition">Kontak & Lokasi</a></li>
+          <li><a href="/profil" class="hover:text-amber-400 transition">Profil</a></li>
+          <li><a href="/visi-misi" class="hover:text-amber-400 transition">Visi &amp; Misi</a></li>
+          <li><a href="/program" class="hover:text-amber-400 transition">Program</a></li>
+          <li><a href="/guru" class="hover:text-amber-400 transition">Guru &amp; Staf</a></li>
+          <li><a href="/galeri" class="hover:text-amber-400 transition">Galeri</a></li>
+          <li><a href="/kontak" class="hover:text-amber-400 transition">Kontak</a></li>
           {isPendaftaranAktif() && (
             <li><a href="/daftar" class="hover:text-amber-400 transition">{dummyPendaftaran.navigasi.labelFooter}</a></li>
           )}
@@ -68,21 +60,15 @@ const currentYear = new Date().getFullYear();
         <h4 class="text-white font-bold mb-4 text-small">Kontak Sekolah</h4>
         <div class="space-y-3 text-small text-slate-300">
           <div>
-            <span class="text-slate-500 block text-xs">Alamat</span>
+            <span class="text-slate-400 block text-small font-medium">Alamat</span>
             <span>{dummyKontak.alamat.jalan}, {dummyKontak.alamat.kota}</span>
           </div>
-          {dummyKontak.telepon?.asli && (
-            <div>
-              <span class="text-slate-500 block text-xs">Telepon</span>
-              <span>{dummyKontak.telepon.nomor}</span>
-            </div>
-          )}
           <div>
-            <span class="text-slate-500 block text-xs">WhatsApp</span>
+            <span class="text-slate-400 block text-small font-medium">WhatsApp</span>
             <span>{dummyKontak.kontak.whatsapp}</span>
           </div>
           <div>
-            <span class="text-slate-500 block text-xs">Email</span>
+            <span class="text-slate-400 block text-small font-medium">Email</span>
             <span>{dummyKontak.kontak.email}</span>
           </div>
         </div>
@@ -90,7 +76,7 @@ const currentYear = new Date().getFullYear();
         <!-- Tombol WhatsApp Resmi (Khusus Emerald) -->
         <div class="pt-4">
           <a
-            href={dummyKontak.kontak.whatsappLink}
+            href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-small font-bold px-4 py-2.5 rounded-xl shadow-xs transition active:scale-95"
@@ -102,31 +88,6 @@ const currentYear = new Date().getFullYear();
           </a>
         </div>
       </div>
-
-      <!-- Kolom 4: Media Sosial (Hanya tampil jika data asli terverifikasi) -->
-      {dummyKontak.sosialMedia?.asli && (
-        <div>
-          <h4 class="text-white font-bold mb-4 text-small">Media Sosial</h4>
-          <p class="text-small text-slate-400 mb-3 leading-relaxed">
-            Kanal media sosial sekolah:
-          </p>
-          <ul class="space-y-2 text-small text-slate-400">
-            {dummyKontak.sosialMedia.daftar.map((sosmed) => (
-              <li class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <a
-                  href={sosmed.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="hover:text-amber-400 transition truncate"
-                >
-                  {sosmed.username}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
 
     </div>
 

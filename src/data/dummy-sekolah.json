@@ -1,71 +1,65 @@
 {
-  "_status": "dummy",
-  "_catatan": "Nama kepala sekolah, NPSN, akreditasi, dan tahun berdiri belum diketahui dan menunggu hasil wawancara resmi. Slogan, sambutan kepala sekolah, keunggulan, dan fasilitas masih berstatus data contoh.",
+  "_status": "sebagian",
+  "_catatan": "Identitas resmi (NPSN 69888219, akreditasi B tahun 2025, berdiri 2006, naungan GMIT, Kepala Sekolah Renier More Lenda, S.Pd., moto, ayat pendamping Markus 10:45, sejarah, keunggulan, dan fasilitas) berasal dari jawaban resmi sekolah. Teks sejarah memakai 'KB Sinar Kasih' sedangkan nama resmi lembaga 'PAUD Sinar Kasih'. Teks sambutan kepala sekolah belum dikonfirmasi persetujuannya oleh kepala sekolah. Logo resmi dan foto fasilitas belum diterima sehingga belum berstatus asli penuh.",
   "namaSekolah": "PAUD Sinar Kasih",
-  "npsn": "12345678",
+  "namaResmi": "PAUD SINAR KASIH",
+  "naungan": "GMIT",
+  "kepalaSekolah": "Renier More Lenda, S.Pd.",
+  "npsn": "69888219",
   "akreditasi": "B",
-  "tahunBerdiri": "2015",
-  "slogan": "Menumbuhkan Karakter Cerdas, Ceria, dan Berakhlak Mulia",
-  "deskripsiSingkat": "PAUD Sinar Kasih adalah lembaga pendidikan anak usia dini yang berfokus pada pembentukan karakter, kreativitas, dan kemandirian anak melalui metode belajar sambil bermain yang menyenangkan di Kota Kupang.",
+  "tahunAkreditasi": "2025",
+  "tahunBerdiri": "2006",
+  "moto": "Melayani dengan Kasih, Meneladani Kristus",
+  "ayatPendamping": {
+    "rujukan": "Markus 10:45",
+    "teks": "Karena Anak Manusia juga datang bukan untuk dilayani, melainkan untuk melayani dan untuk memberikan nyawa-Nya menjadi tebusan bagi banyak orang."
+  },
+  "sejarah": "KB Sinar Kasih merupakan lembaga pendidikan anak usia dini berstatus swasta yang berlokasi di Kecamatan Kota Raja, Kota Kupang, Nusa Tenggara Timur, dan didirikan pada 1 Agustus 2006 berdasarkan SK Pendirian Nomor 06. Pada tahun ajaran 2025/2026, KB Sinar Kasih bergabung di bawah naungan GMIT, khususnya Gereja Yarden Labat. Saat ini, KB Sinar Kasih dipimpin oleh Ibu Renier More Lenda, S.Pd., dengan harapan dapat berkontribusi dalam mendukung pendidikan dan perkembangan anak usia dini di wilayah Kota Kupang.",
+  "deskripsiSingkat": "Pembelajaran sambil bermain di Kecamatan Kota Raja, Kota Kupang untuk membantu anak mengembangkan kemampuan berpikir, bersosialisasi, dan mandiri sejak dini.",
   "sambutanKepalaSekolah": {
     "status": "Sambutan Kepala Sekolah",
-    "nama": "Kepala PAUD Sinar Kasih",
+    "nama": "Renier More Lenda, S.Pd.",
     "foto": "/placeholders/placeholder-kepala-sekolah.svg",
-    "isi": "Selamat datang di website profil PAUD Sinar Kasih. Kami berkomitmen menyediakan lingkungan belajar yang aman, hangat, dan penuh kasih bagi putra-putri tercinta untuk bertumbuh dan bereksplorasi secara optimal."
+    "isi": "Selamat datang. Di PAUD Sinar Kasih, setiap anak kami sambut dengan hangat dan kami dampingi bertumbuh dengan langkahnya sendiri."
   },
   "keunggulan": [
     {
       "id": 1,
-      "judul": "Lingkungan Ramah Anak",
-      "deskripsi": "Ruang belajar aman, bersih, dan dilengkapi arena bermain motorik yang terawat."
+      "judul": "English Fun Learning",
+      "deskripsi": "Mengenalkan Bahasa Inggris sejak dini melalui lagu, permainan, dan aktivitas menyenangkan agar anak lebih percaya diri."
     },
     {
       "id": 2,
-      "judul": "Guru Sabar & Berpengalaman",
-      "deskripsi": "Tenaga pendidik yang penuh kasih dan terlatih membimbing anak usia dini."
+      "judul": "Creative Extracurricular Activities",
+      "deskripsi": "Menyediakan kegiatan ekstrakurikuler yang menarik untuk mengembangkan bakat, kreativitas, dan keterampilan anak."
     },
     {
       "id": 3,
-      "judul": "Pembelajaran Karakter & Kreativitas",
-      "deskripsi": "Mengutamakan pembiasaan budi pekerti, kemandirian, dan interaksi sosial yang sehat."
+      "judul": "Learning Through Play",
+      "deskripsi": "Pembelajaran sambil bermain untuk membantu anak mengembangkan kemampuan berpikir, bersosialisasi, dan mandiri sejak dini."
     }
   ],
   "fasilitas": [
     {
       "id": 1,
-      "nama": "Ruang Kelas Tematik & Ceria",
-      "deskripsi": "Ruang belajar berventilasi baik dengan meja dan kursi ergonomis khusus anak usia dini.",
-      "foto": "/placeholders/placeholder-fasilitas.svg"
+      "nama": "Ruang kelas",
+      "keterangan": "2 ruang"
     },
     {
       "id": 2,
-      "nama": "Arena Bermain Motorik Luar Ruang",
-      "deskripsi": "Taman bermain berpagar aman dengan ayunan, perosotan, dan titian keseimbangan.",
-      "foto": "/placeholders/placeholder-fasilitas.svg"
+      "nama": "Arena bermain luar ruang"
     },
     {
       "id": 3,
-      "nama": "Alat Permainan Edukatif (APE)",
-      "deskripsi": "Koleksi puzzle balok kayu, lego tematik, dan alat bantu peraga sensori motorik.",
-      "foto": "/placeholders/placeholder-fasilitas.svg"
+      "nama": "Alat permainan edukatif (APE)"
     },
     {
       "id": 4,
-      "nama": "Pojok Baca & Cerita Anak",
-      "deskripsi": "Area karpet lembut berisi buku cerita bergambar untuk menstimulasi literasi sejak dini.",
-      "foto": "/placeholders/placeholder-fasilitas.svg"
+      "nama": "Pojok baca"
     },
     {
       "id": 5,
-      "nama": "Ruang Istirahat & Kesehatan (UKS)",
-      "deskripsi": "Tempat istirahat sementara yang bersih dengan perlengkapan P3K dasar untuk kenyamanan anak.",
-      "foto": "/placeholders/placeholder-fasilitas.svg"
-    },
-    {
-      "id": 6,
-      "nama": "Toilet Ramah Anak & Wastafel Cuci Tangan",
-      "deskripsi": "Sanitasi higienis dengan ukuran kloset dan wastafel yang disesuaikan untuk postur anak.",
-      "foto": "/placeholders/placeholder-fasilitas.svg"
+      "nama": "Toilet anak"
     }
   ]
 }

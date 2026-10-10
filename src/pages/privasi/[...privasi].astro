@@ -16,7 +16,7 @@ const { halamanPrivasi } = dummyPendaftaran;
   title={`${halamanPrivasi.judul} | PAUD Sinar Kasih`}
   description={halamanPrivasi.subjudul}
 >
-  <!-- Header Halaman (Padding Bawah Menyesuaikan /profil: pb-10 sm:pb-14) -->
+  <!-- Header Halaman -->
   <div class="bg-amber-50/60 pt-8 pb-10 sm:pt-10 sm:pb-14 border-b border-amber-200/60">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
       <div class="mb-4">
@@ -37,16 +37,10 @@ const { halamanPrivasi } = dummyPendaftaran;
     </div>
   </div>
 
-  <!-- Konten Utama Kebijakan Privasi (Gaya Editorial Terbuka dengan Garis Pemisah Halus) -->
+  <!-- Konten Utama Kebijakan Privasi -->
   <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
     <div class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-10 space-y-10">
       
-      <!-- Pemberitahuan Status Draf -->
-      <div class="p-4 bg-slate-50 border-l-4 border-slate-400 text-small text-slate-600 leading-relaxed rounded-r-xl">
-        <p class="font-medium text-slate-800 mb-0.5">Catatan Status Dokumen:</p>
-        <p>{halamanPrivasi.catatanStatus}</p>
-      </div>
-
       <!-- Daftar Bagian Kebijakan -->
       <div class="divide-y divide-slate-100 space-y-8">
         {halamanPrivasi.bagian.map((item, idx) => (

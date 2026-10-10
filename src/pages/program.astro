@@ -1,165 +1,132 @@
 ---
 /**
  * Halaman: Program & Kegiatan
- * Memuat Timeline Perjalanan Usia (Tahapan Belajar Terbuka Berurutan) serta
- * Aktivitas Pembiasaan & Eksplorasi Tematik [DUMMY].
+ * Memuat Informasi Kelompok Belajar KB Sinar Kasih,
+ * Daftar Kegiatan Rutin, dan Kegiatan Tahunan.
  */
 import Layout from "../layouts/Layout.astro";
 import dummyProgram from "../data/dummy-program.json";
-import dummyKontak from "../data/dummy-kontak.json";
+import { getWhatsAppLink } from "../utils/whatsapp";
 
+const whatsappUrl = getWhatsAppLink();
+const kelompokUtama = dummyProgram.kelompokBelajar[0];
 ---
 
 <Layout title="Program & Kegiatan | PAUD Sinar Kasih">
-  <!-- Header Halaman (Langsung & Hangat, Tanpa Eyebrow Huruf Kapital) -->
+  <!-- Header Halaman -->
   <div class="bg-gradient-to-b from-amber-50/70 to-white py-8 sm:py-12 border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
       <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight">
-        Program Belajar &amp; Tumbuh Kembang
+        Program Belajar & Kegiatan
       </h1>
       <p class="text-slate-600 text-copy mt-2 max-w-2xl leading-relaxed">
-        Tahapan pembelajaran bertingkat yang disesuaikan secara berkesinambungan dengan tahapan usia dan kesiapan sosial-motorik anak.
+        Informasi kelompok belajar, kegiatan rutin, dan kegiatan tahunan di PAUD Sinar Kasih.
       </p>
     </div>
   </div>
 
-  <div class="max-w-6xl mx-auto px-4 sm:px-6">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-14">
 
-    <!-- 1. Timeline Perjalanan Usia (Teks Terbuka Menggantung dari Titik Timeline) -->
-    <section class="pt-8 pb-10 sm:pt-12 sm:pb-14 border-b border-slate-200/80 space-y-8 sm:space-y-10">
-      <div class="max-w-3xl reveal">
+    <!-- 1. Kelompok Belajar (Satu Blok Resmi dari Sekolah) -->
+    <section class="space-y-6 reveal">
+      <div class="max-w-3xl">
         <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
-          Alur Tumbuh Kembang &amp; Jenjang Belajar
+          Kelompok Belajar
         </h2>
-        <p class="text-slate-600 text-copy mt-2 leading-relaxed">
-          Setiap jenjang merupakan tahapan bertingkat yang membimbing anak dari stimulasi sensorik awal hingga kematangan kesiapan masuk Sekolah Dasar.
+      </div>
+
+      <div class="bg-white rounded-3xl p-7 sm:p-10 border border-slate-200/90 shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="px-3.5 py-1.5 bg-amber-100 text-amber-800 text-small font-bold rounded-xl">
+            Usia {kelompokUtama.rentangUsia}
+          </span>
+          <h3 class="text-subtitle font-bold text-slate-900">
+            {kelompokUtama.nama}
+          </h3>
+        </div>
+
+        <div class="pt-2 text-copy text-slate-700 flex items-center gap-2">
+          <svg viewBox="0 0 24 24" fill="none" class="w-5 h-5 stroke-current text-amber-600 shrink-0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          <span><strong>Jadwal Belajar:</strong> {kelompokUtama.jadwal}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Kegiatan Rutin & Tahunan -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start reveal">
+      
+      <!-- Kolom Kiri: Kegiatan Rutin (6 Butir) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-7 sm:p-9 border border-slate-200/90 shadow-2xs space-y-6">
+        <div>
+          <h2 class="text-section-title font-bold text-slate-900">
+            Kegiatan Rutin
+          </h2>
+          <p class="text-copy text-slate-600 mt-1">
+            Kegiatan yang dilaksanakan secara berkala dalam proses belajar anak:
+          </p>
+        </div>
+
+        <ul class="divide-y divide-slate-100">
+          {dummyProgram.kegiatanRutin.map((kegiatan) => (
+            <li class="py-3.5 first:pt-0 last:pb-0 flex items-center gap-3 text-copy text-slate-800 font-medium">
+              <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+              <span>{kegiatan}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Kolom Kanan: Kegiatan Tahunan (2 Butir) -->
+      <div class="lg:col-span-5 bg-amber-50/70 rounded-3xl p-7 sm:p-9 border border-amber-200/80 shadow-2xs space-y-6">
+        <div>
+          <h2 class="text-section-title font-bold text-slate-900">
+            Kegiatan Tahunan
+          </h2>
+          <p class="text-copy text-slate-600 mt-1">
+            Agenda kegiatan khusus anak dalam kalender tahun ajaran:
+          </p>
+        </div>
+
+        <ul class="divide-y divide-amber-200/60">
+          {dummyProgram.kegiatanTahunan.map((kegiatan) => (
+            <li class="py-3.5 first:pt-0 last:pb-0 flex items-center gap-3 text-copy text-slate-800 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-600 shrink-0"></span>
+              <span>{kegiatan}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+    </section>
+
+    <!-- 3. CTA Konsultasi Program -->
+    <section class="bg-slate-900 text-white rounded-3xl p-8 sm:p-12 text-center space-y-6 reveal">
+      <div class="max-w-2xl mx-auto space-y-3">
+        <h2 class="text-section-title font-bold text-white">
+          Konsultasi Informasi Program
+        </h2>
+        <p class="text-copy text-slate-300 leading-relaxed">
+          Hubungi kami melalui WhatsApp untuk informasi seputar kegiatan belajar dan penerimaan murid baru di PAUD Sinar Kasih.
         </p>
       </div>
 
-      <!-- Container Timeline: Garis Vertikal di Layar HP (375px), Garis Horizontal di Layar Lebar (lg) -->
-      <div class="relative space-y-10 lg:space-y-0">
-        
-        <!-- Garis Penghubung Vertikal (Khusus Layar HP & Tablet < lg) -->
-        <div class="lg:hidden absolute left-[7px] top-2 bottom-2 w-0.5 bg-amber-200 pointer-events-none" aria-hidden="true"></div>
-
-        <!-- Garis Penghubung Horizontal (Khusus Layar Lebar lg) -->
-        <div class="hidden lg:block absolute top-[9px] left-4 right-4 h-0.5 bg-amber-200 pointer-events-none z-0" aria-hidden="true"></div>
-
-        <!-- Grid 4 Tahapan (Teks Terbuka Tanpa Kotak Kartu Putih / Tanpa Shadow) -->
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-10 lg:gap-8 relative z-10">
-          {dummyProgram.kelompokBelajar.map((item) => (
-            <div class="relative pl-7 lg:pl-0 reveal">
-              
-              <!-- Titik Node Mobile (Presisi di Garis Vertikal Kiri) -->
-              <div 
-                class="lg:hidden absolute left-0 top-1.5 w-4 h-4 rounded-full bg-white border-4 border-amber-500 shadow-2xs z-10"
-                aria-hidden="true"
-              ></div>
-              
-              <!-- Titik Node Desktop (Di Atas Garis Horizontal) -->
-              <div 
-                class="hidden lg:block w-5 h-5 rounded-full bg-white border-4 border-amber-500 shadow-2xs mb-5 relative z-10"
-                aria-hidden="true"
-              ></div>
-
-              <!-- Usia: Label Besar di Titik Timeline (angka aksen, di luar skala teks) -->
-              <div class="text-xl sm:text-2xl font-black text-amber-600 tracking-tight mb-2">
-                {item.rentangUsia}
-              </div>
-
-              <!-- Nama Kelas: Judul di Bawah Usia -->
-              <h3 class="text-subtitle font-bold text-slate-900 tracking-tight leading-snug mb-2">
-                {item.nama}
-              </h3>
-
-              <!-- Teks Fokus Pembelajaran -->
-              <p class="text-copy text-slate-600 leading-relaxed mb-3">
-                {item.fokus}
-              </p>
-
-              <!-- Jadwal Kelas -->
-              <div class="text-small text-slate-600 flex items-center gap-1.5">
-                <svg viewBox="0 0 24 24" fill="none" class="w-4 h-4 stroke-current text-amber-600 shrink-0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                </svg>
-                <span class="font-medium text-slate-700">{item.jadwal}</span>
-              </div>
-
-            </div>
-          ))}
-        </div>
-
+      <div class="pt-2">
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2.5 px-7 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-xs hover:shadow-md hover:shadow-emerald-600/25 btn-interactive text-small transition"
+        >
+          <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
+          </svg>
+          <span>Hubungi Sekolah via WhatsApp</span>
+        </a>
       </div>
     </section>
-  </div>
 
-  <!-- 2. Aktivitas Pembiasaan & Eksplorasi (Pita Selebar Halaman, Latar Krem/Amber Sangat Muda Datar) -->
-  <section class="bg-cream py-12 sm:py-16 border-y border-amber-200/60">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-        
-        <!-- Kolom Kiri (~4/12): Judul & Kalimat Pengantar (Sticky di Desktop) -->
-        <div class="lg:col-span-4 lg:sticky lg:top-28 reveal">
-          <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight leading-tight">
-            Aktivitas Pembiasaan &amp; Eksplorasi
-          </h2>
-          <p class="text-slate-600 text-copy mt-3 leading-relaxed">
-            Rangkaian program rutin dan kegiatan tematik yang melengkapi pembelajaran kelas untuk mengasah kemandirian, keberanian berekspresi, dan kesehatan jasmani anak.
-          </p>
-        </div>
-
-        <!-- Kolom Kanan (~8/12): Empat Kegiatan Sebagai Baris Teks Terbuka Dipisahkan Garis Tipis -->
-        <div class="lg:col-span-8 divide-y divide-amber-200/70 reveal">
-          {dummyProgram.kegiatanUnggulan.map((item) => (
-            <div class="py-6 first:pt-0 last:pb-0 space-y-2">
-              <h3 class="text-subtitle font-bold text-slate-900 tracking-tight leading-snug">
-                {item.nama}
-              </h3>
-              <p class="text-copy text-slate-700 leading-relaxed">
-                {item.deskripsi}
-              </p>
-            </div>
-          ))}
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. CTA Konsultasi Jenjang Usia -->
-  <div class="max-w-6xl mx-auto px-4 sm:px-6">
-    <section class="py-12 sm:py-16">
-      <div class="bg-amber-50/70 rounded-2xl p-7 sm:p-10 border border-amber-200/90 flex flex-col sm:flex-row items-center justify-between gap-6 reveal">
-        <div class="space-y-1.5 text-center sm:text-left">
-          <h3 class="text-subtitle font-bold text-slate-900">
-            Bingung menentukan jenjang yang tepat untuk anak Anda?
-          </h3>
-          <p class="text-copy text-slate-600 max-w-xl">
-            Silakan berkonsultasi dengan pendidik kami untuk evaluasi kesiapan dan tahapan usia buah hati Anda.
-          </p>
-        </div>
-        <div class="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full sm:w-auto">
-          <a
-            href={dummyKontak.kontak.whatsappLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="w-full sm:w-auto px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-small rounded-xl shadow-xs hover:shadow-md hover:shadow-emerald-600/25 btn-interactive inline-flex items-center justify-center gap-2.5"
-          >
-            <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
-            </svg>
-            <span>Konsultasi via WA</span>
-          </a>
-          <a
-            href="/kontak"
-            class="w-full sm:w-auto px-5 py-3 bg-white hover:bg-amber-500 text-slate-800 hover:text-white font-bold text-small rounded-xl border border-slate-200 hover:border-amber-500 shadow-xs btn-interactive inline-flex items-center justify-center gap-2 transition-colors"
-          >
-            <span>Kunjungi Sekolah</span>
-            <span>→</span>
-          </a>
-        </div>
-      </div>
-    </section>
   </div>
 </Layout>

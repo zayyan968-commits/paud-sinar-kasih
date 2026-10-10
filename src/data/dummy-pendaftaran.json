@@ -1,6 +1,6 @@
 {
-  "_status": "dummy",
-  "_catatan": "Draf formulir pendaftaran murid dan kebijakan privasi. Prosedur, syarat, biaya, dan kebijakan penyimpanan resmi menunggu penetapan dari pihak sekolah. Wajib ditinjau sekolah sebelum dipublikasikan. Bukan nasihat hukum.",
+  "_status": "sebagian",
+  "_catatan": "Draf formulir pendaftaran murid dan kebijakan privasi. Prosedur, syarat, durasi penyimpanan, dan mekanisme koreksi/penghapusan data resmi menunggu penetapan dari pihak sekolah. Wajib ditinjau sekolah sebelum dipublikasikan. Dokumen ini bukan nasihat hukum.",
   "navigasi": {
     "labelFooter": "Pendaftaran Murid",
     "blokKontak": {
@@ -13,10 +13,6 @@
     "judul": "Pendaftaran Murid",
     "pengantar": "Isi data berikut untuk mendaftarkan anak Anda di PAUD Sinar Kasih. Data dikirim ke email sekolah.",
     "catatanWajib": "Semua kolom wajib diisi kecuali yang bertanda (opsional).",
-    "demo": {
-      "catatanFormulir": "Versi demo: formulir ini hanya untuk uji coba. Data yang dikirim tidak diterima sekolah. Jangan mengisi data anak yang sebenarnya.",
-      "catatanSukses": "Ini hanya uji coba. Tidak ada data yang diterima sekolah."
-    },
     "tautanPrivasiPengantar": "Kebijakan Privasi",
     "kelompok": {
       "dataAnak": "Data anak",
@@ -40,7 +36,7 @@
       },
       "whatsapp": {
         "label": "Nomor WhatsApp orang tua/wali",
-        "bantuan": "Nomor aktif yang bisa dihubungi, contoh 081234567890."
+        "bantuan": "Nomor aktif yang bisa dihubungi (format: 081234567890)."
       },
       "email": {
         "label": "Email orang tua/wali (opsional)"
@@ -66,8 +62,8 @@
       "jenjangKosong": "Pilih salah satu jenjang.",
       "namaOrtuKosong": "Isi nama orang tua atau wali.",
       "whatsappKosong": "Isi nomor WhatsApp yang bisa dihubungi.",
-      "whatsappInvalid": "Nomor tidak valid. Contoh yang benar: 081234567890 atau +6281234567890.",
-      "emailInvalid": "Alamat email tidak valid. Contoh: nama@example.com.",
+      "whatsappInvalid": "Nomor tidak valid. Gunakan format: 081234567890 atau +6281234567890.",
+      "emailInvalid": "Alamat email tidak valid (format: nama@example.com).",
       "catatanTerlaluPanjang": "Catatan maksimal 500 karakter.",
       "persetujuanBelumDicentang": "Centang persetujuan untuk melanjutkan."
     },
@@ -98,7 +94,6 @@
   "halamanPrivasi": {
     "judul": "Kebijakan Privasi",
     "subjudul": "Informasi mengenai data yang dikumpulkan melalui formulir pendaftaran daring PAUD Sinar Kasih.",
-    "catatanStatus": "Draf. Wajib ditinjau sekolah sebelum dipublikasikan. Bukan nasihat hukum.",
     "bagian": [
       {
         "id": "data-diminta",

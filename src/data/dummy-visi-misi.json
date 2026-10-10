@@ -1,16 +1,12 @@
 {
-  "_status": "dummy",
-  "_catatan": "Seluruh teks visi, misi, dan tujuan pembelajaran masih karangan dan menunggu dokumen KTSP/kurikulum resmi dari pihak PAUD Sinar Kasih.",
-  "visi": "Terwujudnya generasi anak usia dini yang cerdas, mandiri, ceria, dan berakhlak mulia dengan landasan kasih sayang.",
+  "_status": "sebagian",
+  "_catatan": "Teks visi dan lima butir misi adalah asli sesuai dokumen jawaban sekolah. Tujuan pembelajaran tidak diisi oleh pihak sekolah sehingga bagian tujuan ditiadakan dari data dan tampilan.",
+  "visi": "Mewujudkan generasi yang beriman, berkarakter, cerdas dan harmonis, kreatif berbasis digital abad 21 serta Cinta Budaya Nusantara",
   "misi": [
-    "Menyelenggarakan proses pembelajaran yang menyenangkan berbasis bermain sambil belajar.",
-    "Menanamkan nilai-nilai moral, budi pekerti, dan cinta kasih sejak usia dini.",
-    "Mengembangkan potensi motorik, bahasa, kognitif, dan sosio-emosional anak secara optimal.",
-    "Membangun kemitraan yang erat dan harmonis antara sekolah, orang tua, dan masyarakat sekitar."
-  ],
-  "tujuan": [
-    "Mempersiapkan anak dengan kemampuan dasar dan kemandirian untuk memasuki jenjang pendidikan dasar.",
-    "Membentuk kebiasaan hidup bersih, sehat, dan disiplin dalam keseharian anak.",
-    "Menumbuhkan rasa percaya diri anak dalam berkomunikasi dan berinteraksi sosial secara santun."
+    "Mengembangkan nilai-nilai keagamaan melalui pembiasaan dalam kehidupan sehari-hari.",
+    "Membangun sikap sosial dan budaya yang berkarakter berlandaskan Pancasila.",
+    "Mewujudkan sikap cinta lingkungan dan menjaga kebersihan serta hidup bersih dan sehat.",
+    "Mengembangkan pendekatan pembelajaran yang cerdas, kreatif dan harmonis berlandaskan kekeluargaan.",
+    "Meningkatkan kreatifitas dan sikap mandiri melalui literasi dan numerasi sesuai minat dan bakat berlandaskan digitalisasi."
   ]
 }

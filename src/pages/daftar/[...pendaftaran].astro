@@ -3,8 +3,8 @@ import Layout from "../../layouts/Layout.astro";
 import SectionHeading from "../../components/common/SectionHeading.astro";
 import dummyPendaftaran from "../../data/dummy-pendaftaran.json";
 import dummyProgram from "../../data/dummy-program.json";
-import dummyKontak from "../../data/dummy-kontak.json";
-import { isPendaftaranAktif, isModeDemo } from "../../utils/pendaftaran";
+import { isPendaftaranAktif } from "../../utils/pendaftaran";
+import { getWhatsAppLink } from "../../utils/whatsapp";
 
 export async function getStaticPaths() {
   if (!isPendaftaranAktif()) return [];
@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 
 const { halamanDaftar } = dummyPendaftaran;
 const jenjangList = dummyProgram.kelompokBelajar.map((item) => item.nama);
-const modeDemo = isModeDemo();
+const whatsappUrl = getWhatsAppLink();
 ---
 
 <Layout
@@ -103,7 +103,7 @@ const modeDemo = isModeDemo();
               {halamanDaftar.gagal.tombolCobaLagi}
             </button>
             <a
-              href={dummyKontak.kontak.whatsappLink}
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               class="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-red-300 text-red-950 hover:bg-red-100 font-bold text-small rounded-xl transition focus-visible:outline-2 focus-visible:outline-slate-900"
@@ -115,24 +115,6 @@ const modeDemo = isModeDemo();
             </a>
           </div>
         </div>
-
-        <!-- Catatan Mode Demo (Hanya Tampil saat MODE_DEMO=true) -->
-        {modeDemo && (
-          <div
-            id="catatan-mode-demo"
-            role="note"
-            class="p-4 sm:p-5 bg-amber-50 border-[1.5px] border-amber-600 text-amber-950 rounded-2xl mb-8 text-small leading-relaxed flex items-start gap-3.5 shadow-xs"
-          >
-            <div class="p-1.5 rounded-lg bg-amber-100 text-amber-800 shrink-0 mt-0.5">
-              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-            <p class="font-medium text-amber-950 leading-relaxed">
-              {halamanDaftar.demo.catatanFormulir}
-            </p>
-          </div>
-        )}
 
         <!-- Formulir Pendaftaran -->
         <form id="form-pendaftaran" novalidate class="space-y-10">
@@ -392,7 +374,7 @@ const modeDemo = isModeDemo();
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
               </div>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-small font-semibold bg-emerald-100 text-emerald-800">
                 {halamanDaftar.sukses.badge}
               </span>
             </div>
@@ -426,23 +408,6 @@ const modeDemo = isModeDemo();
             </div>
           </div>
 
-          <!-- Catatan Demo Sukses (Hanya Tampil saat MODE_DEMO=true) -->
-          {modeDemo && (
-            <div
-              id="catatan-demo-sukses"
-              class="p-4 sm:p-5 bg-amber-50 border-[1.5px] border-amber-500 rounded-2xl text-small text-amber-950 leading-relaxed flex items-start gap-3 shadow-2xs"
-            >
-              <div class="p-1.5 rounded-lg bg-amber-100 text-amber-800 shrink-0 mt-0.5">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <p class="font-semibold text-amber-950">
-                {halamanDaftar.demo.catatanSukses}
-              </p>
-            </div>
-          )}
-
           <!-- Aksi Selanjutnya: Tombol WA & Tombol Daftar Lain -->
           <div class="pt-2 space-y-3.5">
             <p class="text-small text-slate-700 font-medium">
@@ -450,7 +415,7 @@ const modeDemo = isModeDemo();
             </p>
             <div class="flex flex-wrap items-center gap-3">
               <a
-                href={dummyKontak.kontak.whatsappLink}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center gap-2.5 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-small rounded-xl shadow-xs hover:shadow-md hover:shadow-emerald-600/25 btn-interactive transition focus-visible:outline-2 focus-visible:outline-slate-900"
@@ -791,8 +756,6 @@ const modeDemo = isModeDemo();
         if (catatanCounter) catatanCounter.textContent = "0 / 500 karakter";
         panelSukses?.classList.add("hidden");
         form.classList.remove("hidden");
-        const catatanDemo = document.getElementById("catatan-mode-demo");
-        catatanDemo?.classList.remove("hidden");
         Object.keys(hasErrorState).forEach((k) => (hasErrorState[k] = false));
         if (fieldDibuka) fieldDibuka.value = String(Date.now());
         namaAnakInput?.focus();
@@ -924,8 +887,6 @@ const modeDemo = isModeDemo();
 
         // Keadaan Sukses: ganti formulir dengan panel hasil, pindahkan fokus ke judulnya
         form.classList.add("hidden");
-        const catatanDemo = document.getElementById("catatan-mode-demo");
-        catatanDemo?.classList.add("hidden");
         panelGagal?.classList.add("hidden");
         if (panelSukses) {
           panelSukses.classList.remove("hidden");

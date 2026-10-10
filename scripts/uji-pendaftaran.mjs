@@ -156,7 +156,7 @@ function recordTest(name, condition, details = "") {
 const validPayload = {
   namaAnak: "Budi Santoso",
   tanggalLahir: "2021-05-15",
-  jenjang: "Kelas Toddler (Pra-KB)",
+  jenjang: "KB Sinar Kasih",
   namaOrtu: "Siti Rahma",
   whatsapp: "081234567890",
   email: "ortu@example.com",

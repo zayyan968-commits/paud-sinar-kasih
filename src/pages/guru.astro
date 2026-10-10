@@ -1,31 +1,28 @@
 ---
 /**
  * Halaman: Guru & Tenaga Pendidik
- * Memuat profil 6 Pendidik & Staf Sekolah [DUMMY] dengan efek hover interaktif.
+ * Memuat profil Pendidik & Staf Pengajar di PAUD Sinar Kasih.
  */
 import Layout from "../layouts/Layout.astro";
 import GuruCard from "../components/cards/GuruCard.astro";
-import SectionHeading from "../components/common/SectionHeading.astro";
 import dummyGuru from "../data/dummy-guru.json";
 ---
 
 <Layout title="Guru & Tenaga Pendidik | PAUD Sinar Kasih">
   <!-- Header Halaman -->
-  <div class="bg-gradient-to-b from-amber-50/70 to-white py-12 border-b border-slate-200/80">
+  <div class="bg-gradient-to-b from-amber-50/70 to-white py-8 sm:py-10 border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
-      <SectionHeading
-        as="h1"
-        judul="Pendidik & Staf Pengajar"
-        subjudul="Para guru berhati hangat yang membimbing, merawat, dan mendampingi keceriaan belajar anak setiap hari."
-        align="left"
-      />
+      <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight">
+        Pendidik & Tenaga Kependidikan
+      </h1>
+      <p class="text-slate-600 text-copy mt-2 max-w-2xl leading-relaxed">
+        Para guru berhati hangat yang membimbing, merawat, dan mendampingi keceriaan belajar anak setiap hari di PAUD Sinar Kasih.
+      </p>
     </div>
   </div>
 
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-12">
-    
-
-    <!-- Grid Kartu Profil Guru (6 Orang Fiktif) -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+    <!-- Grid Kartu Profil Guru -->
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6 sm:gap-8">
       {dummyGuru.daftarGuru.map((guru) => (
         <GuruCard
@@ -38,13 +35,14 @@ import dummyGuru from "../data/dummy-guru.json";
       ))}
     </div>
 
-    <!-- Informasi Perekrutan / Komitmen Guru -->
+    <!-- Informasi Komitmen Guru -->
     <div class="bg-white p-7 sm:p-9 rounded-3xl border border-slate-200/80 shadow-xs text-center max-w-3xl mx-auto space-y-3 reveal">
-      <h3 class="font-bold text-subtitle text-slate-900">Komitmen Pengajar Kami</h3>
+      <h2 class="font-bold text-subtitle text-slate-900">
+        Komitmen Pengajar Kami
+      </h2>
       <p class="text-copy text-slate-600 leading-relaxed">
         Setiap pendidik di PAUD Sinar Kasih dibekali pemahaman psikologi perkembangan anak usia dini, kesabaran dalam menghadapi keunikan karakter anak, serta pelatihan berkala metode pembelajaran ramah anak.
       </p>
     </div>
-
   </div>
 </Layout>

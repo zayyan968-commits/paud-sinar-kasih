@@ -1,19 +1,13 @@
 ---
 /**
  * Komponen Reusable: GuruCard
- * Menampilkan profil seorang pendidik atau staf sekolah dengan efek hover lift & image zoom.
- * Semua field ditandai sebagai data dummy untuk kemudahan verifikasi.
+ * Menampilkan profil seorang pendidik atau staf sekolah.
  */
 interface Props {
-  // [DUMMY] Nama guru
   nama: string;
-  // [DUMMY] Jabatan / peran guru
   jabatan: string;
-  // [DUMMY] Riwayat pendidikan guru
   pendidikan: string;
-  // [DUMMY] Pengalaman mengajar
   pengalaman: string;
-  // [DUMMY] URL foto placeholder guru
   foto: string;
 }
 
@@ -21,7 +15,7 @@ const { nama, jabatan, pendidikan, pengalaman, foto } = Astro.props;
 ---
 
 <div class="bg-white rounded-2xl border border-slate-200/90 hover:border-amber-300 overflow-hidden flex flex-col transition-colors duration-200 reveal">
-  <!-- Foto Guru (Bingkai Rapi Tanpa Efek Zoom Berlebihan) -->
+  <!-- Foto Guru -->
   <div class="aspect-square bg-slate-100 overflow-hidden relative">
     <img
       src={foto}
@@ -45,7 +39,7 @@ const { nama, jabatan, pendidikan, pengalaman, foto } = Astro.props;
       </p>
     </div>
 
-    <!-- Kualifikasi Guru (Label Rapi Tanpa Emotikon) -->
+    <!-- Kualifikasi Guru -->
     <div class="mt-5 pt-3.5 border-t border-slate-100 text-small text-slate-600 space-y-1.5">
       <div class="flex items-baseline justify-between gap-2">
         <span class="text-slate-400">Pendidikan</span>
