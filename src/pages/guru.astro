@@ -22,14 +22,12 @@ import dummyGuru from "../data/dummy-guru.json";
   </div>
 
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
-    <!-- Grid Kartu Profil Guru -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6 sm:gap-8">
+    <!-- Grid Kartu Profil Guru (4 Kolom di Layar Lebar, 2x2 di Tablet, 1 Kolom di HP) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
       {dummyGuru.daftarGuru.map((guru) => (
         <GuruCard
           nama={guru.nama}
           jabatan={guru.jabatan}
-          pendidikan={guru.pendidikan}
-          pengalaman={guru.pengalaman}
           foto={guru.foto}
         />
       ))}
@@ -41,7 +39,7 @@ import dummyGuru from "../data/dummy-guru.json";
         Komitmen Pengajar Kami
       </h2>
       <p class="text-copy text-slate-600 leading-relaxed">
-        Setiap pendidik di PAUD Sinar Kasih dibekali pemahaman psikologi perkembangan anak usia dini, kesabaran dalam menghadapi keunikan karakter anak, serta pelatihan berkala metode pembelajaran ramah anak.
+        Pendidik di PAUD Sinar Kasih membimbing dan mendampingi anak bertumbuh dengan penuh kasih, perhatian, dan keteladanan melalui suasana belajar yang aman dan bersahabat.
       </p>
     </div>
   </div>

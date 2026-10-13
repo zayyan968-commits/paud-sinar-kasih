@@ -1,53 +1,29 @@
 {
-  "_status": "dummy",
-  "_catatan": "Profil pendidik dan staf sekolah menggunakan data representatif sementara menunggu pengumpulan biodata staf pendidik resmi dari pihak sekolah.",
+  "_status": "sebagian",
+  "_catatan": "Nama pendidik dan kepala sekolah berasal dari jawaban resmi sekolah. Jabatan selain Kepala Sekolah ('Pengajar') belum dikonfirmasi spesifik. Foto resmi belum diterima sehingga menggunakan ilustrasi siluet representatif. Persetujuan tiap pendidik untuk penampilan nama dan foto di website belum dikonfirmasi.",
   "daftarGuru": [
     {
       "id": 1,
-      "nama": "Ibu Renier More Lenda, S.Pd.",
+      "nama": "Renier More Lenda, S.Pd.",
       "jabatan": "Kepala Sekolah",
-      "pendidikan": "S1 Kependidikan",
-      "pengalaman": "Kepala PAUD Sinar Kasih",
       "foto": "/placeholders/placeholder-kepala-sekolah.svg"
     },
     {
       "id": 2,
-      "nama": "Ibu Sarah K., S.Pd",
-      "jabatan": "Wali Kelas KB",
-      "pendidikan": "S1 PG-PAUD",
-      "pengalaman": "7 Tahun Pengalaman Mengajar",
+      "nama": "Meilida Wulan Sari Naat, S.Pd.",
+      "jabatan": "Pengajar",
       "foto": "/placeholders/placeholder-foto-guru.svg"
     },
     {
       "id": 3,
-      "nama": "Ibu Debora T., S.Pd",
-      "jabatan": "Pendidik",
-      "pendidikan": "S1 Psikologi Pendidikan",
-      "pengalaman": "5 Tahun Pengalaman Mengajar",
+      "nama": "Neli Salom Udju Wadu",
+      "jabatan": "Pengajar",
       "foto": "/placeholders/placeholder-foto-guru.svg"
     },
     {
       "id": 4,
-      "nama": "Ibu Ruth N., S.Pd",
-      "jabatan": "Pendidik",
-      "pendidikan": "S1 PG-PAUD",
-      "pengalaman": "4 Tahun Pengalaman Mengajar",
-      "foto": "/placeholders/placeholder-foto-guru.svg"
-    },
-    {
-      "id": 5,
-      "nama": "Ibu Hanna L., S.Pd",
-      "jabatan": "Guru Pendamping & Kesenian",
-      "pendidikan": "S1 Pendidikan Seni",
-      "pengalaman": "3 Tahun Pengalaman Mengajar",
-      "foto": "/placeholders/placeholder-foto-guru.svg"
-    },
-    {
-      "id": 6,
-      "nama": "Bapak Yohanes M.",
-      "jabatan": "Tenaga Administrasi & Fasilitas",
-      "pendidikan": "D3 Administrasi Perkantoran",
-      "pengalaman": "4 Tahun Manajemen Sekolah",
+      "nama": "Ester Melani Taneo, S.Pd.",
+      "jabatan": "Pengajar",
       "foto": "/placeholders/placeholder-foto-guru.svg"
     }
   ]

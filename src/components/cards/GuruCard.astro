@@ -6,12 +6,13 @@
 interface Props {
   nama: string;
   jabatan: string;
-  pendidikan: string;
-  pengalaman: string;
+  pendidikan?: string;
+  pengalaman?: string;
   foto: string;
 }
 
 const { nama, jabatan, pendidikan, pengalaman, foto } = Astro.props;
+const hasKualifikasi = Boolean(pendidikan || pengalaman);
 ---
 
 <div class="bg-white rounded-2xl border border-slate-200/90 hover:border-amber-300 overflow-hidden flex flex-col transition-colors duration-200 reveal">
@@ -39,16 +40,22 @@ const { nama, jabatan, pendidikan, pengalaman, foto } = Astro.props;
       </p>
     </div>
 
-    <!-- Kualifikasi Guru -->
-    <div class="mt-5 pt-3.5 border-t border-slate-100 text-small text-slate-600 space-y-1.5">
-      <div class="flex items-baseline justify-between gap-2">
-        <span class="text-slate-400">Pendidikan</span>
-        <span class="font-medium text-slate-800 text-right">{pendidikan}</span>
+    <!-- Kualifikasi Guru (Hanya tampil jika ada data pendidikan atau pengalaman) -->
+    {hasKualifikasi && (
+      <div class="mt-5 pt-3.5 border-t border-slate-100 text-small text-slate-600 space-y-1.5">
+        {pendidikan && (
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-slate-400">Pendidikan</span>
+            <span class="font-medium text-slate-800 text-right">{pendidikan}</span>
+          </div>
+        )}
+        {pengalaman && (
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-slate-400">Pengalaman</span>
+            <span class="font-medium text-slate-800 text-right">{pengalaman}</span>
+          </div>
+        )}
       </div>
-      <div class="flex items-baseline justify-between gap-2">
-        <span class="text-slate-400">Pengalaman</span>
-        <span class="font-medium text-slate-800 text-right">{pengalaman}</span>
-      </div>
-    </div>
+    )}
   </div>
 </div>
