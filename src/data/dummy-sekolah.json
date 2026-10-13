@@ -1,8 +1,10 @@
 {
   "_status": "sebagian",
-  "_catatan": "Identitas resmi (NPSN 69888219, akreditasi B tahun 2025, berdiri 2006, naungan GMIT, Kepala Sekolah Renier More Lenda, S.Pd., moto, ayat pendamping Markus 10:45, sejarah, keunggulan, dan fasilitas) berasal dari jawaban resmi sekolah. Teks sejarah memakai 'KB Sinar Kasih' sedangkan nama resmi lembaga 'PAUD Sinar Kasih'. Teks sambutan kepala sekolah belum dikonfirmasi persetujuannya oleh kepala sekolah. Logo resmi dan foto fasilitas belum diterima sehingga belum berstatus asli penuh.",
+  "_catatan": "Identitas resmi (NPSN 69888219, akreditasi B tahun 2025, berdiri 2006, naungan GMIT, Kepala Sekolah Renier More Lenda, S.Pd., moto, ayat pendamping Markus 10:45, sejarah, keunggulan, fasilitas, dan logo resmi) berasal dari jawaban resmi sekolah. Teks sejarah memakai 'KB Sinar Kasih' sedangkan nama resmi lembaga 'PAUD Sinar Kasih'. Teks sambutan kepala sekolah belum dikonfirmasi persetujuannya oleh kepala sekolah. Foto fasilitas belum diterima sehingga belum berstatus asli penuh.",
   "namaSekolah": "PAUD Sinar Kasih",
   "namaResmi": "PAUD SINAR KASIH",
+  "logo": "/images/logo-paud.png",
+  "logoAlt": "Logo Resmi PAUD Sinar Kasih",
   "naungan": "GMIT",
   "kepalaSekolah": "Renier More Lenda, S.Pd.",
   "npsn": "69888219",

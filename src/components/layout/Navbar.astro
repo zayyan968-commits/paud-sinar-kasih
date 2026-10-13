@@ -29,11 +29,14 @@ const currentPath = normalizePath(Astro.url.pathname);
       
       <!-- Brand / Logo PAUD -->
       <a href="/" class="flex items-center gap-3 group focus-visible:outline-2 focus-visible:outline-amber-500 rounded-xl">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shadow-xs group-hover:bg-amber-500 group-hover:text-white transition duration-300">
-          <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.25" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-          </svg>
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-50 p-1 flex items-center justify-center shadow-xs border border-amber-200/70 group-hover:border-amber-400 group-hover:scale-105 transition duration-300 shrink-0">
+          <img
+            src="/images/logo-paud.png"
+            alt="Logo PAUD Sinar Kasih"
+            width="44"
+            height="44"
+            class="w-full h-full object-contain"
+          />
         </div>
         <div class="flex flex-col">
           <span class="text-subtitle font-bold text-slate-900 tracking-tight group-hover:text-amber-600 transition">
