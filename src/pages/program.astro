@@ -123,7 +123,9 @@ const kelompokUtama = dummyProgram.kelompokBelajar[0];
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {dummyProgram.kegiatanRutin.map((kegiatan, index) => (
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-xs transition-all duration-200 flex items-center gap-4 group">
+            <div class={`bg-white rounded-2xl p-5 border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-xs transition-all duration-200 flex items-center gap-4 group ${
+              index === dummyProgram.kegiatanRutin.length - 1 && dummyProgram.kegiatanRutin.length % 2 !== 0 ? 'sm:col-span-2' : ''
+            }`}>
               <span class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/90 text-amber-900 font-bold flex items-center justify-center shrink-0 font-mono text-[15px] group-hover:bg-amber-500 group-hover:text-white transition-colors duration-200 shadow-2xs">
                 {String(index + 1).padStart(2, '0')}
               </span>

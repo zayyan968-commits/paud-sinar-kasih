@@ -1,6 +1,6 @@
 {
   "_status": "sebagian",
-  "_catatan": "Satu kelompok belajar 'KB Sinar Kasih' (usia 3-6 tahun, jadwal Senin - Jumat pukul 08.00 - 11.00 WITA), 6 kegiatan rutin, dan 2 kegiatan tahunan berasal dari jawaban sekolah. Baris fokus belajar tidak diisi sekolah. Konfirmasi lanjutan masih diperlukan untuk rincian hari lagu daerah, frekuensi upacara bendera, dan penjelasan istilah 'kunci usbu'.",
+  "_catatan": "Satu kelompok belajar 'KB Sinar Kasih' (usia 3-6 tahun, jadwal Senin - Jumat pukul 08.00 - 11.00 WITA), 7 kegiatan rutin (termasuk kegiatan CFD sekali per bulan bersama orang tua), dan 2 kegiatan tahunan berasal dari jawaban sekolah. Baris fokus belajar tidak diisi sekolah. Konfirmasi lanjutan masih diperlukan untuk rincian hari lagu daerah, frekuensi upacara bendera, dan penjelasan istilah 'kunci usbu'.",
   "kelompokBelajar": [
     {
       "id": "kb-sinar-kasih",
@@ -15,7 +15,8 @@
     "Kegiatan ekstrakurikuler",
     "Pemeriksaan kuku",
     "Pengenalan lagu daerah dan lagu kebangsaan",
-    "Upacara bendera"
+    "Upacara bendera",
+    "Kegiatan CFD sekali per bulan bersama orang tua"
   ],
   "kegiatanTahunan": [
     "Outing",
