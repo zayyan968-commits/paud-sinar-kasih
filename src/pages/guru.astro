@@ -1,47 +1,232 @@
 ---
 /**
  * Halaman: Guru & Tenaga Pendidik
- * Memuat profil Pendidik & Staf Pengajar di PAUD Sinar Kasih.
+ * Memuat profil Pendidik & Staf Pengajar di PAUD Sinar Kasih dengan tata letak kreatif, hangat, dan ramah anak.
  */
 import Layout from "../layouts/Layout.astro";
 import GuruCard from "../components/cards/GuruCard.astro";
 import dummyGuru from "../data/dummy-guru.json";
+import { getWhatsAppLink } from "../utils/whatsapp.ts";
+
+const waGuruUrl = getWhatsAppLink("Halo PAUD Sinar Kasih, saya ingin bertanya seputar pendidik dan suasana belajar di sekolah.");
 ---
 
-<Layout title="Guru & Tenaga Pendidik | PAUD Sinar Kasih">
-  <!-- Header Halaman -->
-  <div class="bg-gradient-to-b from-amber-50/70 to-white py-8 sm:py-10 border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
-      <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight">
-        Pendidik & Tenaga Kependidikan
-      </h1>
-      <p class="text-slate-600 text-copy mt-2 max-w-2xl leading-relaxed">
-        Para guru berhati hangat yang membimbing, merawat, dan mendampingi keceriaan belajar anak setiap hari di PAUD Sinar Kasih.
-      </p>
-    </div>
-  </div>
-
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
-    <!-- Grid Kartu Profil Guru (4 Kolom di Layar Lebar, 2x2 di Tablet, 1 Kolom di HP) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-      {dummyGuru.daftarGuru.map((guru) => (
-        <GuruCard
-          nama={guru.nama}
-          jabatan={guru.jabatan}
-          pendidikan={guru.pendidikan}
-          foto={guru.foto}
-        />
-      ))}
+<Layout title="Guru & Tenaga Pendidik | PAUD Sinar Kasih" preloadFontDisplay>
+  <!-- 1. Header Hero (Gradien Hangat & Ornamen Ceria) -->
+  <section class="relative overflow-hidden bg-gradient-to-b from-amber-50/90 via-amber-50/50 to-white py-10 sm:py-16 border-b border-amber-200/70">
+    <!-- Ornamen Matahari Halus di Sudut Kanan Atas -->
+    <div class="absolute -top-10 -right-10 w-48 h-48 pointer-events-none select-none text-amber-400/20" aria-hidden="true">
+      <svg viewBox="0 0 100 100" fill="currentColor" class="w-full h-full">
+        <circle cx="50" cy="50" r="26"></circle>
+        <path d="M50 6 L50 18 M50 82 L50 94 M6 50 L18 50 M82 50 L94 50 M19 19 L28 28 M72 72 L81 81 M19 81 L28 72 M72 28 L81 19" stroke="currentColor" stroke-width="5" stroke-linecap="round"></path>
+      </svg>
     </div>
 
-    <!-- Informasi Komitmen Guru -->
-    <div class="bg-white p-7 sm:p-9 rounded-3xl border border-slate-200/80 shadow-xs text-center max-w-3xl mx-auto space-y-3 reveal">
-      <h2 class="font-bold text-subtitle text-slate-900">
-        Komitmen Pengajar Kami
-      </h2>
-      <p class="text-copy text-slate-600 leading-relaxed">
-        Pendidik di PAUD Sinar Kasih membimbing dan mendampingi anak bertumbuh dengan penuh kasih, perhatian, dan keteladanan melalui suasana belajar yang aman dan bersahabat.
-      </p>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10 space-y-5 reveal">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-small font-bold bg-amber-100 text-amber-950 border border-amber-300/80 mb-3.5 shadow-2xs">
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span>Pendidik &amp; Staf PAUD Sinar Kasih</span>
+        </div>
+        <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight leading-tight">
+          Pendidik &amp; Tenaga Kependidikan
+        </h1>
+        <p class="text-slate-600 text-copy mt-2.5 max-w-2xl leading-relaxed">
+          Para guru berhati hangat yang membimbing, merawat, dan mendampingi keceriaan belajar anak setiap hari dengan penuh kesabaran dan kasih di Kota Kupang.
+        </p>
+      </div>
+
+      <!-- Ringkasan Fakta & Nilai Pendidik (Chips Ceria) -->
+      <div class="flex flex-wrap items-center gap-2.5 pt-1.5">
+        <div class="inline-flex items-center gap-2 bg-white/95 px-3.5 py-2 rounded-2xl border border-amber-200/80 shadow-2xs text-small font-bold text-slate-800">
+          <span class="w-7 h-7 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800 text-small">👩‍🏫</span>
+          <span>4 Pendidik Berdedikasi</span>
+        </div>
+        <div class="inline-flex items-center gap-2 bg-white/95 px-3.5 py-2 rounded-2xl border border-amber-200/80 shadow-2xs text-small font-bold text-slate-800">
+          <span class="w-7 h-7 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800 text-small">💛</span>
+          <span>Pendekatan Kasih &amp; Keteladanan</span>
+        </div>
+        <div class="inline-flex items-center gap-2 bg-white/95 px-3.5 py-2 rounded-2xl border border-amber-200/80 shadow-2xs text-small font-bold text-slate-800">
+          <span class="w-7 h-7 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800 text-small">🧸</span>
+          <span>Learning Through Play</span>
+        </div>
+        <div class="inline-flex items-center gap-2 bg-white/95 px-3.5 py-2 rounded-2xl border border-amber-200/80 shadow-2xs text-small font-bold text-slate-800">
+          <span class="w-7 h-7 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800 text-small">⛪</span>
+          <span>Naungan GMIT</span>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <!-- 2. Grid Kartu Profil Guru -->
+  <section class="py-10 sm:py-16 bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+      <!-- Judul Seksi -->
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-slate-200/80 pb-6 reveal">
+        <div>
+          <span class="text-amber-800 font-bold text-small uppercase tracking-wider block mb-1">
+            Daftar Tim Pengajar
+          </span>
+          <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
+            Sosok Pendidik Kami
+          </h2>
+        </div>
+        <p class="text-slate-600 text-small sm:max-w-md leading-relaxed">
+          Mendampingi masa usia emas anak usia 3–6 tahun dengan suasana bermain dan belajar yang akrab, nyaman, serta bersahabat.
+        </p>
+      </div>
+
+      <!-- Grid 4 Kolom di Layar Lebar, 2x2 di Tablet, 1 Kolom di HP -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7">
+        {dummyGuru.daftarGuru.map((guru) => (
+          <GuruCard
+            nama={guru.nama}
+            jabatan={guru.jabatan}
+            pendidikan={guru.pendidikan}
+            foto={guru.foto}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Pilar Keteladanan & Komitmen Pendidik (4 Kartu Bento Interaktif) -->
+  <section class="py-12 sm:py-16 bg-gradient-to-b from-amber-50/50 via-white to-amber-50/40 border-y border-amber-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10 reveal">
+      <!-- Header Seksi Komitmen -->
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-small font-bold bg-amber-100 text-amber-950 border border-amber-300/80 shadow-2xs">
+          <span>Komitmen &amp; Nilai Pendidik</span>
+        </div>
+        <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
+          Cara Kami Mendampingi Buah Hati
+        </h2>
+        <p class="text-slate-600 text-copy leading-relaxed">
+          Pendidik di PAUD Sinar Kasih membimbing dan mendampingi anak bertumbuh dengan penuh kasih, perhatian, dan keteladanan melalui suasana belajar yang aman dan bersahabat.
+        </p>
+      </div>
+
+      <!-- 4 Kartu Pilar -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Pilar 1 -->
+        <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-3 hover:border-amber-300 hover:shadow-md transition-all duration-300">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl font-bold shadow-2xs">
+            💛
+          </div>
+          <h3 class="font-bold text-subtitle text-slate-900">
+            Kasih &amp; Kesabaran
+          </h3>
+          <p class="text-small text-slate-600 leading-relaxed">
+            Menghargai tempo dan keunikan tiap anak dengan sabar, lembut, serta tanpa membeda-bedakan latar belakang.
+          </p>
+        </div>
+
+        <!-- Pilar 2 -->
+        <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-3 hover:border-amber-300 hover:shadow-md transition-all duration-300">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl font-bold shadow-2xs">
+            🧸
+          </div>
+          <h3 class="font-bold text-subtitle text-slate-900">
+            Bermain Sambil Belajar
+          </h3>
+          <p class="text-small text-slate-600 leading-relaxed">
+            Mengarahkan kegiatan bermain yang merangsang imajinasi, bahasa, dan motorik anak dalam suasana menyenangkan.
+          </p>
+        </div>
+
+        <!-- Pilar 3 -->
+        <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-3 hover:border-amber-300 hover:shadow-md transition-all duration-300">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl font-bold shadow-2xs">
+            🌱
+          </div>
+          <h3 class="font-bold text-subtitle text-slate-900">
+            Pembiasaan Karakter
+          </h3>
+          <p class="text-small text-slate-600 leading-relaxed">
+            Membiasakan rasa syukur, berdoa bersama, saling berbagi, dan mandiri merapikan mainan sejak langkah awal.
+          </p>
+        </div>
+
+        <!-- Pilar 4 -->
+        <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-3 hover:border-amber-300 hover:shadow-md transition-all duration-300">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl font-bold shadow-2xs">
+            🤝
+          </div>
+          <h3 class="font-bold text-subtitle text-slate-900">
+            Kemitraan Orang Tua
+          </h3>
+          <p class="text-small text-slate-600 leading-relaxed">
+            Menjalin komunikasi hangat secara berkala agar pendampingan di sekolah dan pembiasaan di rumah berjalan selaras.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Kutipan Refleksi / Renungan Pendidik -->
+  <section class="py-12 sm:py-16 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 reveal">
+      <div class="relative overflow-hidden bg-gradient-to-br from-amber-50 via-amber-100/40 to-orange-50/40 rounded-3xl p-8 sm:p-12 border-2 border-amber-200/90 shadow-xs text-center space-y-5">
+        <!-- Ikon Tanda Kutip -->
+        <div class="w-12 h-12 mx-auto rounded-full bg-amber-500 text-white flex items-center justify-center shadow-2xs" aria-hidden="true">
+          <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+            <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"></path>
+          </svg>
+        </div>
+        <blockquote class="font-display font-medium text-subtitle sm:text-[22px] text-slate-900 leading-relaxed max-w-2xl mx-auto">
+          &ldquo;Setiap anak adalah anugerah Tuhan yang unik dan berharga. Tugas kami adalah merawat benih kebaikan, menumbuhkan rasa ingin tahu, dan mendampingi mereka melangkah dengan gembira.&rdquo;
+        </blockquote>
+        <div class="pt-2">
+          <p class="font-bold text-slate-900 text-small">
+            Renier More Lenda, S.Pd.
+          </p>
+          <p class="text-amber-800 text-small font-medium">
+            Kepala Sekolah PAUD Sinar Kasih
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Banner Silaturahmi & Kunjungan Sekolah (CTA Card) -->
+  <section class="py-10 sm:py-16 bg-gradient-to-b from-white to-amber-50/70 border-t border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 reveal">
+      <div class="bg-slate-900 text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
+        <!-- Ornamen Aksen Amber Glow -->
+        <div class="absolute -top-16 -right-16 w-52 h-52 rounded-full bg-amber-500/15 blur-2xl pointer-events-none" aria-hidden="true"></div>
+
+        <div class="space-y-3 text-center md:text-left relative z-10">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-small font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            <span>Kunjungan &amp; Konsultasi</span>
+          </span>
+          <h3 class="text-section-title font-extrabold text-white tracking-tight">
+            Ingin Berkenalan dengan Guru Kami?
+          </h3>
+          <p class="text-slate-300 text-copy max-w-xl leading-relaxed">
+            Ayah dan Bunda dipersilakan berkunjung langsung ke sekolah atau menyapa kami lewat WhatsApp untuk bertanya tentang suasana belajar dan pendaftaran.
+          </p>
+        </div>
+
+        <div class="shrink-0 relative z-10 flex flex-col sm:flex-row md:flex-col gap-3 w-full sm:w-auto">
+          <a
+            href={waGuruUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-copy shadow-lg shadow-emerald-600/30 transition-all btn-interactive"
+          >
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z"></path>
+            </svg>
+            <span>Chat via WhatsApp</span>
+          </a>
+          <a
+            href="/kontak"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-copy border border-slate-700 transition-all btn-interactive"
+          >
+            <span>Informasi Kontak &amp; Lokasi &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
 </Layout>
