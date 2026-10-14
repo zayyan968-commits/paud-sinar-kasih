@@ -1,6 +1,6 @@
 {
-  "_status": "sebagian",
-  "_catatan": "Koleksi foto dokumentasi galeri kegiatan mencakup 6 aktivitas nyata (15 foto) dengan 14 foto asli dari sekolah dan 1 foto cooking class menyusul.",
+  "_status": "asli",
+  "_catatan": "Seluruh dokumentasi galeri kegiatan (6 aktivitas nyata, total 15 foto) telah lengkap 100% menggunakan foto asli resmi dari sekolah.",
   "kategori": [
     "Semua Kegiatan",
     "Edukasi & Kunjungan Luar Kelas",
@@ -117,7 +117,7 @@
           "file": "kegiatan-cooking-class-anak.jpg",
           "caption": "Keseruan anak-anak mengenakan sarung tangan plastik dan menunjukkan hasil kreasi makanan mereka.",
           "alt": "Peserta didik PAUD Sinar Kasih mengikuti kegiatan cooking class",
-          "isAsli": false
+          "isAsli": true
         }
       ]
     },
