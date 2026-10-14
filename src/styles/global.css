@@ -133,3 +133,12 @@
 .animate-float-slow {
   animation: floatSlow 5s ease-in-out infinite;
 }
+
+/* Utilitas sembunyikan scrollbar bawaan untuk swipe chip mobile yang mulus */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
