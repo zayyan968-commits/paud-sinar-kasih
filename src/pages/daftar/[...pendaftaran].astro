@@ -21,43 +21,192 @@ const whatsappUrl = getWhatsAppLink();
   description={halamanDaftar.pengantar}
   hideFloatingWhatsApp
 >
-  <!-- Header Halaman (Padding Bawah Menyesuaikan /profil: pb-10 sm:pb-14) -->
-  <div class="bg-amber-50/60 pt-8 pb-10 sm:pt-10 sm:pb-14 border-b border-amber-200/60">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <SectionHeading
-        as="h1"
-        judul={halamanDaftar.judul}
-        align="left"
-      />
+  <!-- Header Halaman: Hangat, Bersahabat, & Bernuansa Edukasi PAUD -->
+  <div class="relative bg-gradient-to-b from-amber-100/80 via-amber-50/60 to-white pt-10 pb-12 sm:pt-14 sm:pb-16 border-b border-amber-200/70 overflow-hidden">
+    <!-- Ornamen visual halus di latar belakang -->
+    <div class="absolute -top-16 -right-16 w-72 h-72 bg-amber-200/40 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute -bottom-12 -left-12 w-56 h-56 bg-orange-200/30 rounded-full blur-2xl pointer-events-none" aria-hidden="true"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
+      <div class="max-w-2xl space-y-4">
+        <!-- Badge Kategori -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-950 text-small font-bold">
+          <svg class="w-4 h-4 text-amber-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          <span>Penerimaan Murid Baru • Daring Resmi</span>
+        </div>
+
+        <h1 class="font-display font-bold text-page-title text-slate-900 tracking-tight leading-tight">
+          {halamanDaftar.judul}
+        </h1>
+
+        <p class="text-copy text-slate-700 leading-relaxed font-normal">
+          {halamanDaftar.pengantar}
+        </p>
+
+        <!-- Informasi Cepat: Kelompok & Jam Belajar -->
+        <div class="pt-2 flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/90 border border-amber-200 text-slate-800 text-small font-medium shadow-2xs">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+            <span>KB Sinar Kasih (Usia 3–6 Tahun)</span>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/90 border border-amber-200 text-slate-800 text-small font-medium shadow-2xs">
+            <svg class="w-4 h-4 text-amber-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>Senin – Jumat (08.00 – 11.00 WITA)</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
       
-      <!-- Kolom Kiri (~5/12): Pengantar & Catatan Privasi (Sticky di Desktop) -->
+      <!-- Kolom Kiri (~5/12): Panduan Orang Tua & Kontak Bantuan (Sticky di Desktop) -->
       <div class="lg:col-span-5 lg:sticky lg:top-28 space-y-6 self-start">
-        <div class="space-y-4">
-          <p class="text-copy text-slate-700 leading-relaxed font-normal">
-            {halamanDaftar.pengantar}
-          </p>
-          <p class="text-small text-slate-600 leading-relaxed font-medium">
-            {halamanDaftar.catatanWajib}
-          </p>
+        
+        <!-- Kartu 1: Alur 3 Langkah Pendaftaran -->
+        <div class="bg-white rounded-3xl p-6 sm:p-7 border border-amber-200/80 shadow-xs space-y-5">
+          <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+            <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-900 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-subtitle font-bold text-slate-900 leading-tight">
+                Alur Pendaftaran
+              </h2>
+              <p class="text-small text-slate-500 font-normal">
+                3 tahap mudah menjadi bagian dari kami
+              </p>
+            </div>
+          </div>
+
+          <!-- Timeline 3 Langkah -->
+          <div class="space-y-4">
+            <!-- Langkah 1 -->
+            <div class="flex items-start gap-3.5">
+              <div class="w-7 h-7 rounded-full bg-amber-500 text-white font-bold text-small flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                1
+              </div>
+              <div class="space-y-0.5">
+                <h3 class="text-small font-bold text-slate-900">
+                  Isi Formulir Online
+                </h3>
+                <p class="text-small text-slate-600 leading-relaxed font-normal">
+                  Lengkapi identitas calon murid dan kontak aktif orang tua di formulir halaman ini.
+                </p>
+              </div>
+            </div>
+
+            <!-- Langkah 2 -->
+            <div class="flex items-start gap-3.5">
+              <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-900 font-bold text-small flex items-center justify-center shrink-0 mt-0.5 border border-amber-200">
+                2
+              </div>
+              <div class="space-y-0.5">
+                <h3 class="text-small font-bold text-slate-900">
+                  Verifikasi Pihak Sekolah
+                </h3>
+                <p class="text-small text-slate-600 leading-relaxed font-normal">
+                  Pengajar/Kepala Sekolah akan menghubungi Anda via WhatsApp atau email resmi.
+                </p>
+              </div>
+            </div>
+
+            <!-- Langkah 3 -->
+            <div class="flex items-start gap-3.5">
+              <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-900 font-bold text-small flex items-center justify-center shrink-0 mt-0.5 border border-amber-200">
+                3
+              </div>
+              <div class="space-y-0.5">
+                <h3 class="text-small font-bold text-slate-900">
+                  Kunjungan & Silaturahmi
+                </h3>
+                <p class="text-small text-slate-600 leading-relaxed font-normal">
+                  Jadwalkan kunjungan ramah untuk melihat ruang kelas dan suasana bermain anak.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Catatan Pengisian -->
+          <div class="pt-2 border-t border-slate-100 text-small text-slate-600">
+            <p class="leading-relaxed">
+              <span class="font-semibold text-slate-900">Catatan:</span> {halamanDaftar.catatanWajib}
+            </p>
+          </div>
         </div>
 
-        <div class="pt-2">
-          <a
-            href="/privasi"
-            class="inline-flex items-center gap-1.5 text-small font-semibold text-amber-800 hover:text-amber-900 underline focus-visible:outline-2 focus-visible:outline-slate-900 rounded"
-          >
-            <span>{halamanDaftar.tautanPrivasiPengantar}</span>
-            <span aria-hidden="true">→</span>
-          </a>
+        <!-- Kartu 2: Bantuan WhatsApp Langsung -->
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-3xl p-6 shadow-md shadow-emerald-700/20 space-y-4 relative overflow-hidden">
+          <div class="absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none" aria-hidden="true"></div>
+          
+          <div class="flex items-start gap-3.5 relative z-10">
+            <div class="p-2.5 rounded-2xl bg-white/20 text-white shrink-0">
+              <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <h3 class="text-subtitle font-bold text-white leading-snug">
+                Butuh Bantuan Mengisi?
+              </h3>
+              <p class="text-small text-emerald-100 leading-relaxed font-normal">
+                Konsultasikan kendala atau pertanyaan Anda langsung dengan Kepala Sekolah PAUD Sinar Kasih.
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-1 relative z-10">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-emerald-900 hover:bg-emerald-50 font-bold text-small shadow-xs transition btn-interactive focus-visible:outline-2 focus-visible:outline-white"
+            >
+              <span>Hubungi via WhatsApp</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
+
+        <!-- Kartu 3: Keamanan & Privasi Data -->
+        <div class="bg-amber-50/50 rounded-2xl p-5 border border-amber-200/80 shadow-2xs space-y-3">
+          <div class="flex items-start gap-3">
+            <div class="p-2 rounded-xl bg-amber-500/15 text-amber-900 shrink-0">
+              <svg class="w-4 h-4 text-amber-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <h3 class="text-small font-bold text-slate-900">
+                Data Anda Aman
+              </h3>
+              <p class="text-small text-slate-600 leading-relaxed font-normal">
+                Informasi yang dikirim hanya digunakan untuk keperluan administrasi penerimaan murid baru di sekolah.
+              </p>
+            </div>
+          </div>
+          <div class="pt-1">
+            <a
+              href="/privasi"
+              class="inline-flex items-center gap-1.5 text-small font-semibold text-amber-800 hover:text-amber-900 underline focus-visible:outline-2 focus-visible:outline-slate-900 rounded"
+            >
+              <span>{halamanDaftar.tautanPrivasiPengantar}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+
       </div>
 
-      <!-- Kolom Kanan (~7/12): Formulir di Latar Putih Rata (Tanpa Card Box / Border / Shadow) -->
+      <!-- Kolom Kanan (~7/12): Formulir Multi-Langkah Berbasis Kartu Interaktif -->
       <div class="lg:col-span-7">
         
         <!-- Noscript Fallback -->
@@ -72,12 +221,19 @@ const whatsappUrl = getWhatsAppLink();
           id="error-summary"
           tabindex="-1"
           role="alert"
-          class="hidden p-5 bg-red-50 border border-red-300 rounded-2xl mb-8 scroll-mt-28 focus:outline-none focus:ring-2 focus:ring-red-700"
+          class="hidden p-5 bg-red-50 border border-red-300 rounded-3xl mb-8 scroll-mt-28 focus:outline-none focus:ring-2 focus:ring-red-700 shadow-2xs"
           aria-labelledby="error-summary-heading"
         >
-          <h2 id="error-summary-heading" class="text-subtitle font-bold text-red-950 mb-3">
-            {halamanDaftar.pesanError.ringkasanJudul}
-          </h2>
+          <div class="flex items-center gap-2.5 mb-3">
+            <svg class="w-5 h-5 text-red-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <h2 id="error-summary-heading" class="text-subtitle font-bold text-red-950">
+              {halamanDaftar.pesanError.ringkasanJudul}
+            </h2>
+          </div>
           <ul id="error-summary-list" class="space-y-2 text-small text-red-900 list-disc list-inside"></ul>
         </div>
 
@@ -86,11 +242,19 @@ const whatsappUrl = getWhatsAppLink();
           id="panel-gagal"
           tabindex="-1"
           role="alert"
-          class="hidden p-6 bg-red-50 border border-red-300 rounded-2xl mb-8 scroll-mt-28 focus:outline-none focus:ring-2 focus:ring-red-700 space-y-4"
+          class="hidden p-6 sm:p-7 bg-red-50 border border-red-300 rounded-3xl mb-8 scroll-mt-28 focus:outline-none focus:ring-2 focus:ring-red-700 space-y-4 shadow-2xs"
         >
-          <h2 id="judul-gagal" class="text-subtitle font-bold text-red-950">
-            {halamanDaftar.gagal.judul}
-          </h2>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-red-600 text-white flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </div>
+            <h2 id="judul-gagal" class="text-subtitle font-bold text-red-950">
+              {halamanDaftar.gagal.judul}
+            </h2>
+          </div>
           <p id="pesan-gagal" class="text-small text-red-900 leading-relaxed">
             {halamanDaftar.gagal.deskripsi}
           </p>
@@ -98,7 +262,7 @@ const whatsappUrl = getWhatsAppLink();
             <button
               type="button"
               id="btn-coba-lagi"
-              class="min-h-[44px] px-5 py-2.5 bg-red-800 hover:bg-red-900 text-white font-bold text-small rounded-xl transition cursor-pointer focus-visible:outline-2 focus-visible:outline-slate-900"
+              class="min-h-[48px] px-6 py-2.5 bg-red-800 hover:bg-red-900 text-white font-bold text-small rounded-xl transition cursor-pointer focus-visible:outline-2 focus-visible:outline-slate-900 shadow-2xs"
             >
               {halamanDaftar.gagal.tombolCobaLagi}
             </button>
@@ -106,7 +270,7 @@ const whatsappUrl = getWhatsAppLink();
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-red-300 text-red-950 hover:bg-red-100 font-bold text-small rounded-xl transition focus-visible:outline-2 focus-visible:outline-slate-900"
+              class="min-h-[48px] inline-flex items-center gap-2 px-6 py-2.5 bg-white border border-red-300 text-red-950 hover:bg-red-100 font-bold text-small rounded-xl transition focus-visible:outline-2 focus-visible:outline-slate-900"
             >
               <svg class="w-4 h-4 fill-emerald-600 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
@@ -116,8 +280,8 @@ const whatsappUrl = getWhatsAppLink();
           </div>
         </div>
 
-        <!-- Formulir Pendaftaran -->
-        <form id="form-pendaftaran" novalidate class="space-y-10">
+        <!-- Formulir Pendaftaran Multi-Langkah -->
+        <form id="form-pendaftaran" novalidate class="space-y-8">
           
           <!-- Honeypot & Timestamp Anti-Spam -->
           <div style="position: absolute; left: -9999px; opacity: 0; pointer-events: none;" aria-hidden="true">
@@ -126,27 +290,47 @@ const whatsappUrl = getWhatsAppLink();
             <input type="hidden" name="dibuka" id="dibuka" value="" />
           </div>
 
-          <!-- Kelompok 1: Data Anak -->
-          <fieldset class="space-y-6 pt-6 border-t border-slate-200">
-            <legend class="text-subtitle font-bold text-slate-900 pb-2">
-              {halamanDaftar.kelompok.dataAnak}
-            </legend>
+          <!-- KELOMPOK 1: DATA ANAK (KARTU 1) -->
+          <fieldset class="bg-white rounded-3xl p-6 sm:p-8 border border-amber-200/80 shadow-xs space-y-6 relative overflow-hidden transition-all duration-200">
+            <!-- Header Kartu 1 -->
+            <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-5">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-950 uppercase tracking-wide">
+                    Langkah 1 dari 3
+                  </span>
+                </div>
+                <legend class="text-subtitle font-bold text-slate-900">
+                  {halamanDaftar.kelompok.dataAnak}
+                </legend>
+                <p class="text-small text-slate-500 font-normal">
+                  Identitas dan usia anak untuk penempatan kelompok belajar
+                </p>
+              </div>
+              <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white font-bold flex items-center justify-center text-small shadow-2xs shrink-0">
+                01
+              </div>
+            </div>
 
             <!-- 1. namaAnak -->
             <div class="space-y-1.5 scroll-mt-28" id="field-namaAnak">
-              <label for="namaAnak" class="block font-semibold text-slate-900 text-small">
-                {halamanDaftar.kolom.namaAnak.label}
-              </label>
+              <div class="flex items-center justify-between">
+                <label for="namaAnak" class="block font-semibold text-slate-900 text-small">
+                  {halamanDaftar.kolom.namaAnak.label}
+                </label>
+                <span class="text-xs font-bold text-amber-950 bg-amber-100 px-2 py-0.5 rounded-md">Wajib</span>
+              </div>
               <input
                 type="text"
                 id="namaAnak"
                 name="namaAnak"
                 autocomplete="off"
                 maxlength="80"
+                placeholder="Contoh: Maria Gloria"
                 required
                 aria-describedby="namaAnak-error"
                 aria-invalid="false"
-                class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-[1.5px] border-slate-500 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition"
+                class="w-full min-h-[48px] px-4 py-3 rounded-2xl border border-slate-300 text-base text-slate-900 bg-slate-50/40 hover:bg-white focus:bg-white placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-amber-500/15 focus:border-amber-500 transition-all duration-200"
               />
               <p id="namaAnak-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
                 <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
@@ -155,9 +339,12 @@ const whatsappUrl = getWhatsAppLink();
 
             <!-- 2. tanggalLahir -->
             <div class="space-y-1.5 scroll-mt-28" id="field-tanggalLahir">
-              <label for="tanggalLahir" class="block font-semibold text-slate-900 text-small">
-                {halamanDaftar.kolom.tanggalLahir.label}
-              </label>
+              <div class="flex items-center justify-between">
+                <label for="tanggalLahir" class="block font-semibold text-slate-900 text-small">
+                  {halamanDaftar.kolom.tanggalLahir.label}
+                </label>
+                <span class="text-xs font-bold text-amber-950 bg-amber-100 px-2 py-0.5 rounded-md">Wajib</span>
+              </div>
               <p id="tanggalLahir-bantuan" class="text-small text-slate-600">
                 {halamanDaftar.kolom.tanggalLahir.bantuan}
               </p>
@@ -168,7 +355,7 @@ const whatsappUrl = getWhatsAppLink();
                 required
                 aria-describedby="tanggalLahir-bantuan tanggalLahir-error"
                 aria-invalid="false"
-                class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-[1.5px] border-slate-500 text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition"
+                class="w-full min-h-[48px] px-4 py-3 rounded-2xl border border-slate-300 text-base text-slate-900 bg-slate-50/40 hover:bg-white focus:bg-white focus:outline-none focus:ring-4 focus:ring-amber-500/15 focus:border-amber-500 transition-all duration-200"
               />
               <p id="tanggalLahir-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
                 <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
@@ -176,30 +363,39 @@ const whatsappUrl = getWhatsAppLink();
             </div>
 
             <!-- 3. jenjang -->
-            <div class="space-y-2 scroll-mt-28" id="field-jenjang">
-              <span class="block font-semibold text-slate-900 text-small" id="jenjang-label">
-                {halamanDaftar.kolom.jenjang.label}
-              </span>
-              <div class="space-y-2" role="radiogroup" aria-labelledby="jenjang-label" aria-describedby="jenjang-error">
+            <div class="space-y-2.5 scroll-mt-28" id="field-jenjang">
+              <div class="flex items-center justify-between">
+                <span class="block font-semibold text-slate-900 text-small" id="jenjang-label">
+                  {halamanDaftar.kolom.jenjang.label}
+                </span>
+                <span class="text-xs font-bold text-amber-950 bg-amber-100 px-2 py-0.5 rounded-md">Wajib</span>
+              </div>
+              <div class="space-y-3" role="radiogroup" aria-labelledby="jenjang-label" aria-describedby="jenjang-error">
                 {jenjangList.map((jenjang) => (
-                  <label class="flex items-center gap-3 p-3.5 min-h-[48px] rounded-xl border-[1.5px] border-slate-500 hover:border-slate-800 cursor-pointer text-small font-medium text-slate-900 transition has-[:checked]:border-2 has-[:checked]:border-amber-700 has-[:checked]:bg-amber-50 has-[:checked]:font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-slate-900">
+                  <label class="flex items-start gap-3.5 p-4 min-h-[56px] rounded-2xl border-2 border-slate-200 hover:border-amber-400 bg-slate-50/30 hover:bg-amber-50/20 cursor-pointer text-slate-900 transition-all duration-200 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/80 has-[:checked]:shadow-2xs has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-slate-900 group">
                     <input
                       type="radio"
                       name="jenjang"
                       value={jenjang}
-                      class="w-5 h-5 text-amber-600 border-[1.5px] border-slate-500 focus:ring-slate-900 cursor-pointer shrink-0 accent-amber-600"
+                      class="w-5 h-5 text-amber-600 border-2 border-slate-300 focus:ring-amber-500 cursor-pointer shrink-0 accent-amber-600 mt-0.5"
                     />
-                    <span>{jenjang}</span>
+                    <div class="space-y-0.5">
+                      <span class="text-small font-bold text-slate-900 group-hover:text-amber-950 block">{jenjang}</span>
+                      <span class="text-small text-slate-600 block font-normal">Program bermain & belajar (Usia 3–6 tahun, Senin–Jumat 08.00–11.00 WITA)</span>
+                    </div>
                   </label>
                 ))}
-                <label class="flex items-center gap-3 p-3.5 min-h-[48px] rounded-xl border-[1.5px] border-slate-500 hover:border-slate-800 cursor-pointer text-small font-medium text-slate-900 transition has-[:checked]:border-2 has-[:checked]:border-amber-700 has-[:checked]:bg-amber-50 has-[:checked]:font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-slate-900">
+                <label class="flex items-start gap-3.5 p-4 min-h-[56px] rounded-2xl border-2 border-slate-200 hover:border-amber-400 bg-slate-50/30 hover:bg-amber-50/20 cursor-pointer text-slate-900 transition-all duration-200 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/80 has-[:checked]:shadow-2xs has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-slate-900 group">
                   <input
                     type="radio"
                     name="jenjang"
                     value={halamanDaftar.kolom.jenjang.opsiTanya}
-                    class="w-5 h-5 text-amber-600 border-[1.5px] border-slate-500 focus:ring-slate-900 cursor-pointer shrink-0 accent-amber-600"
+                    class="w-5 h-5 text-amber-600 border-2 border-slate-300 focus:ring-amber-500 cursor-pointer shrink-0 accent-amber-600 mt-0.5"
                   />
-                  <span>{halamanDaftar.kolom.jenjang.opsiTanya}</span>
+                  <div class="space-y-0.5">
+                    <span class="text-small font-bold text-slate-900 group-hover:text-amber-950 block">{halamanDaftar.kolom.jenjang.opsiTanya}</span>
+                    <span class="text-small text-slate-600 block font-normal">Konsultasikan kesiapan dan kelompok belajar yang tepat bersama pendidik sekolah.</span>
+                  </div>
                 </label>
               </div>
               <p id="jenjang-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
@@ -209,26 +405,46 @@ const whatsappUrl = getWhatsAppLink();
 
           </fieldset>
 
-          <!-- Kelompok 2: Data Orang Tua/Wali -->
-          <fieldset class="space-y-6 pt-6 border-t border-slate-200">
-            <legend class="text-subtitle font-bold text-slate-900 pb-2">
-              {halamanDaftar.kelompok.dataOrtu}
-            </legend>
+          <!-- KELOMPOK 2: DATA ORANG TUA / WALI (KARTU 2) -->
+          <fieldset class="bg-white rounded-3xl p-6 sm:p-8 border border-amber-200/80 shadow-xs space-y-6 relative overflow-hidden transition-all duration-200">
+            <!-- Header Kartu 2 -->
+            <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-5">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-950 uppercase tracking-wide">
+                    Langkah 2 dari 3
+                  </span>
+                </div>
+                <legend class="text-subtitle font-bold text-slate-900">
+                  {halamanDaftar.kelompok.dataOrtu}
+                </legend>
+                <p class="text-small text-slate-500 font-normal">
+                  Kontak aktif untuk konfirmasi penerimaan dan informasi jadwal
+                </p>
+              </div>
+              <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white font-bold flex items-center justify-center text-small shadow-2xs shrink-0">
+                02
+              </div>
+            </div>
 
             <!-- 4. namaOrtu -->
             <div class="space-y-1.5 scroll-mt-28" id="field-namaOrtu">
-              <label for="namaOrtu" class="block font-semibold text-slate-900 text-small">
-                {halamanDaftar.kolom.namaOrtu.label}
-              </label>
+              <div class="flex items-center justify-between">
+                <label for="namaOrtu" class="block font-semibold text-slate-900 text-small">
+                  {halamanDaftar.kolom.namaOrtu.label}
+                </label>
+                <span class="text-xs font-bold text-amber-950 bg-amber-100 px-2 py-0.5 rounded-md">Wajib</span>
+              </div>
               <input
                 type="text"
                 id="namaOrtu"
                 name="namaOrtu"
                 autocomplete="name"
+                placeholder="Contoh: Bapak Andreas / Ibu Maria"
                 required
                 aria-describedby="namaOrtu-error"
                 aria-invalid="false"
-                class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-[1.5px] border-slate-500 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition"
+                class="w-full min-h-[48px] px-4 py-3 rounded-2xl border border-slate-300 text-base text-slate-900 bg-slate-50/40 hover:bg-white focus:bg-white placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-amber-500/15 focus:border-amber-500 transition-all duration-200"
               />
               <p id="namaOrtu-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
                 <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
@@ -237,9 +453,12 @@ const whatsappUrl = getWhatsAppLink();
 
             <!-- 5. whatsapp -->
             <div class="space-y-1.5 scroll-mt-28" id="field-whatsapp">
-              <label for="whatsapp" class="block font-semibold text-slate-900 text-small">
-                {halamanDaftar.kolom.whatsapp.label}
-              </label>
+              <div class="flex items-center justify-between">
+                <label for="whatsapp" class="block font-semibold text-slate-900 text-small">
+                  {halamanDaftar.kolom.whatsapp.label}
+                </label>
+                <span class="text-xs font-bold text-amber-950 bg-amber-100 px-2 py-0.5 rounded-md">Wajib</span>
+              </div>
               <p id="whatsapp-bantuan" class="text-small text-slate-600">
                 {halamanDaftar.kolom.whatsapp.bantuan}
               </p>
@@ -249,10 +468,11 @@ const whatsappUrl = getWhatsAppLink();
                 name="whatsapp"
                 inputmode="tel"
                 autocomplete="tel"
+                placeholder="Contoh: 081234567890"
                 required
                 aria-describedby="whatsapp-bantuan whatsapp-error"
                 aria-invalid="false"
-                class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-[1.5px] border-slate-500 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition"
+                class="w-full min-h-[48px] px-4 py-3 rounded-2xl border border-slate-300 text-base text-slate-900 bg-slate-50/40 hover:bg-white focus:bg-white placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-amber-500/15 focus:border-amber-500 transition-all duration-200"
               />
               <p id="whatsapp-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
                 <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
@@ -261,17 +481,21 @@ const whatsappUrl = getWhatsAppLink();
 
             <!-- 6. email -->
             <div class="space-y-1.5 scroll-mt-28" id="field-email">
-              <label for="email" class="block font-semibold text-slate-900 text-small">
-                {halamanDaftar.kolom.email.label}
-              </label>
+              <div class="flex items-center justify-between">
+                <label for="email" class="block font-semibold text-slate-900 text-small">
+                  {halamanDaftar.kolom.email.label}
+                </label>
+                <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Opsional</span>
+              </div>
               <input
                 type="email"
                 id="email"
                 name="email"
                 autocomplete="email"
+                placeholder="nama@email.com"
                 aria-describedby="email-error"
                 aria-invalid="false"
-                class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border-[1.5px] border-slate-500 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition"
+                class="w-full min-h-[48px] px-4 py-3 rounded-2xl border border-slate-300 text-base text-slate-900 bg-slate-50/40 hover:bg-white focus:bg-white placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-amber-500/15 focus:border-amber-500 transition-all duration-200"
               />
               <p id="email-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
                 <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
@@ -280,9 +504,12 @@ const whatsappUrl = getWhatsAppLink();
 
             <!-- 7. catatan -->
             <div class="space-y-1.5 scroll-mt-28" id="field-catatan">
-              <label for="catatan" class="block font-semibold text-slate-900 text-small">
-                {halamanDaftar.kolom.catatan.label}
-              </label>
+              <div class="flex items-center justify-between">
+                <label for="catatan" class="block font-semibold text-slate-900 text-small">
+                  {halamanDaftar.kolom.catatan.label}
+                </label>
+                <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Opsional</span>
+              </div>
               <p id="catatan-bantuan" class="text-small text-slate-600">
                 {halamanDaftar.kolom.catatan.bantuan}
               </p>
@@ -291,13 +518,14 @@ const whatsappUrl = getWhatsAppLink();
                 name="catatan"
                 rows="4"
                 maxlength="500"
+                placeholder="Tuliskan pesan atau catatan tambahan di sini jika ada..."
                 aria-describedby="catatan-bantuan catatan-counter catatan-error"
                 aria-invalid="false"
-                class="w-full px-4 py-3 rounded-xl border-[1.5px] border-slate-500 text-base text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition"
+                class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-base text-slate-900 bg-slate-50/40 hover:bg-white focus:bg-white placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-amber-500/15 focus:border-amber-500 transition-all duration-200"
               ></textarea>
-              <div class="flex justify-between items-center text-small text-slate-600">
-                <span></span>
-                <span id="catatan-counter">0 / 500 karakter</span>
+              <div class="flex justify-between items-center text-small text-slate-500">
+                <span class="text-xs text-slate-400">Maks. 500 karakter</span>
+                <span id="catatan-counter" class="font-medium text-slate-600">0 / 500 karakter</span>
               </div>
               <p id="catatan-error" class="hidden text-small text-red-800 font-medium mt-1.5" role="alert">
                 <span class="font-bold">{halamanDaftar.pesanError.awalan}</span> <span class="error-text"></span>
@@ -306,15 +534,31 @@ const whatsappUrl = getWhatsAppLink();
 
           </fieldset>
 
-          <!-- Kelompok 3: Persetujuan -->
-          <fieldset class="!mt-6 pt-4 border-t border-slate-200 space-y-3">
-            <legend class="text-subtitle font-bold text-slate-900 pb-1">
-              {halamanDaftar.kelompok.persetujuan}
-            </legend>
+          <!-- KELOMPOK 3: PERSETUJUAN & PENGIRIMAN (KARTU 3) -->
+          <fieldset class="bg-gradient-to-br from-amber-50/90 via-amber-100/40 to-white rounded-3xl p-6 sm:p-8 border border-amber-200/90 shadow-2xs space-y-6 relative">
+            <!-- Header Kartu 3 -->
+            <div class="flex items-start justify-between gap-4 border-b border-amber-200/60 pb-5">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-200/80 text-amber-950 uppercase tracking-wide">
+                    Langkah 3 dari 3
+                  </span>
+                </div>
+                <legend class="text-subtitle font-bold text-slate-900">
+                  {halamanDaftar.kelompok.persetujuan}
+                </legend>
+                <p class="text-small text-slate-600 font-normal">
+                  Periksa kembali isian dan setujui ketentuan privasi untuk mengirimkan formulir
+                </p>
+              </div>
+              <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white font-bold flex items-center justify-center text-small shadow-2xs shrink-0">
+                03
+              </div>
+            </div>
 
             <!-- 8. persetujuan -->
             <div class="scroll-mt-28" id="field-persetujuan">
-              <div class="flex items-start gap-3">
+              <div class="bg-white/95 rounded-2xl p-4 sm:p-5 border border-amber-200/90 shadow-2xs flex items-start gap-3.5 hover:border-amber-400 transition-colors">
                 <input
                   type="checkbox"
                   id="persetujuan"
@@ -322,7 +566,7 @@ const whatsappUrl = getWhatsAppLink();
                   required
                   aria-describedby="persetujuan-error"
                   aria-invalid="false"
-                  class="mt-1 w-5 h-5 rounded border-[1.5px] border-slate-500 text-amber-600 focus:ring-slate-900 cursor-pointer shrink-0 accent-amber-600"
+                  class="mt-1 w-5 h-5 rounded-md border-2 border-slate-300 text-amber-600 focus:ring-amber-500 cursor-pointer shrink-0 accent-amber-600"
                 />
                 <label for="persetujuan" class="text-small text-slate-800 leading-relaxed cursor-pointer select-none">
                   {halamanDaftar.kolom.persetujuan.labelAwal}{" "}
@@ -330,7 +574,7 @@ const whatsappUrl = getWhatsAppLink();
                     href="/privasi"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-amber-800 hover:text-amber-900 underline font-semibold focus-visible:outline-2 focus-visible:outline-slate-900 rounded"
+                    class="text-amber-800 hover:text-amber-950 underline font-semibold focus-visible:outline-2 focus-visible:outline-slate-900 rounded"
                   >
                     <span>{halamanDaftar.kolom.persetujuan.labelTautan}</span>
                     <span class="sr-only"> {halamanDaftar.kolom.persetujuan.teksTabBaru}</span>
@@ -343,18 +587,25 @@ const whatsappUrl = getWhatsAppLink();
               </p>
             </div>
 
-          </fieldset>
+            <!-- Tombol Kirim Pendaftaran -->
+            <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+              <button
+                type="submit"
+                id="btn-submit"
+                class="w-full sm:w-auto min-h-[52px] px-9 py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 hover:text-black font-bold text-base rounded-2xl shadow-md shadow-amber-500/25 hover:shadow-lg hover:shadow-amber-500/35 transition-all duration-200 btn-interactive cursor-pointer flex items-center justify-center gap-3 focus-visible:outline-2 focus-visible:outline-slate-900"
+              >
+                <svg class="w-5 h-5 shrink-0 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                </svg>
+                <span id="btn-text">{halamanDaftar.tombol.kirim}</span>
+              </button>
 
-          <!-- Tombol Kirim Pendaftaran -->
-          <div class="!mt-5 pt-0">
-            <button
-              type="submit"
-              id="btn-submit"
-              class="w-full sm:w-auto min-h-[48px] px-8 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-small rounded-xl shadow-xs transition btn-interactive cursor-pointer flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-slate-900"
-            >
-              <span id="btn-text">{halamanDaftar.tombol.kirim}</span>
-            </button>
-          </div>
+              <span class="text-small text-slate-500 font-normal text-center sm:text-left">
+                Gratis • Data langsung diteruskan ke sekolah
+              </span>
+            </div>
+
+          </fieldset>
 
         </form>
 
@@ -364,7 +615,7 @@ const whatsappUrl = getWhatsAppLink();
           tabindex="-1"
           role="region"
           aria-labelledby="judul-sukses"
-          class="hidden p-8 sm:p-10 bg-emerald-50/40 rounded-3xl border border-emerald-200/80 text-left scroll-mt-28 space-y-6 focus:outline-none focus:ring-2 focus:ring-emerald-600 shadow-xs"
+          class="hidden p-8 sm:p-10 bg-emerald-50/50 rounded-3xl border border-emerald-200 text-left scroll-mt-28 space-y-6 focus:outline-none focus:ring-2 focus:ring-emerald-600 shadow-xs"
         >
           <!-- Badge & Header -->
           <div class="space-y-3.5">
@@ -401,7 +652,7 @@ const whatsappUrl = getWhatsAppLink();
                 <h3 class="font-bold text-slate-900 text-small">
                   {halamanDaftar.sukses.infoJudul}
                 </h3>
-                <p class="text-small text-slate-600 leading-relaxed">
+                <p class="text-small text-slate-600 leading-relaxed font-normal">
                   {halamanDaftar.sukses.infoDeskripsi}
                 </p>
               </div>
@@ -641,8 +892,8 @@ const whatsappUrl = getWhatsAppLink();
         errEl.classList.remove("hidden");
         if (inputEl) {
           inputEl.setAttribute("aria-invalid", "true");
-          inputEl.classList.add("border-red-600");
-          inputEl.classList.remove("border-slate-500");
+          inputEl.classList.add("border-red-500", "focus:border-red-500", "focus:ring-red-500/20");
+          inputEl.classList.remove("border-slate-300");
         }
       } else {
         hasErrorState[fieldId] = false;
@@ -650,8 +901,8 @@ const whatsappUrl = getWhatsAppLink();
         if (textSpan) textSpan.textContent = "";
         if (inputEl) {
           inputEl.setAttribute("aria-invalid", "false");
-          inputEl.classList.remove("border-red-600");
-          inputEl.classList.add("border-slate-500");
+          inputEl.classList.remove("border-red-500", "focus:border-red-500", "focus:ring-red-500/20");
+          inputEl.classList.add("border-slate-300");
         }
       }
     }
