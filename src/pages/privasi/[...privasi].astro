@@ -1,8 +1,8 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import SectionHeading from "../../components/common/SectionHeading.astro";
 import dummyPendaftaran from "../../data/dummy-pendaftaran.json";
 import { isPendaftaranAktif } from "../../utils/pendaftaran";
+import { getWhatsAppLink } from "../../utils/whatsapp";
 
 export async function getStaticPaths() {
   if (!isPendaftaranAktif()) return [];
@@ -10,73 +10,284 @@ export async function getStaticPaths() {
 }
 
 const { halamanPrivasi } = dummyPendaftaran;
+const whatsappUrl = getWhatsAppLink();
+
+// Metadata per bagian untuk badge dan gaya visual
+const sectionMeta: Record<string, { badge: string; iconType: string }> = {
+  "data-diminta": {
+    badge: "Transparansi Data",
+    iconType: "clipboard",
+  },
+  "tujuan-data": {
+    badge: "Tujuan Penggunaan",
+    iconType: "target",
+  },
+  "tujuan-pengiriman": {
+    badge: "Alur Transmisi",
+    iconType: "mail",
+  },
+  "lama-penyimpanan": {
+    badge: "Retensi Arsip",
+    iconType: "clock",
+  },
+  "koreksi-penghapusan": {
+    badge: "Hak Orang Tua",
+    iconType: "edit",
+  },
+  "catatan-keamanan": {
+    badge: "Perlindungan Penting",
+    iconType: "shield",
+  },
+};
 ---
 
 <Layout
   title={`${halamanPrivasi.judul} | PAUD Sinar Kasih`}
   description={halamanPrivasi.subjudul}
 >
-  <!-- Header Halaman -->
-  <div class="bg-amber-50/60 pt-8 pb-10 sm:pt-10 sm:pb-14 border-b border-amber-200/60">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+  <!-- Header Halaman: Hangat, Transparan, & Menenangkan -->
+  <div class="relative bg-gradient-to-b from-amber-100/80 via-amber-50/60 to-white pt-8 pb-10 sm:pt-12 sm:pb-14 border-b border-amber-200/70 overflow-hidden">
+    <!-- Ornamen visual halus di latar belakang -->
+    <div class="absolute -top-16 -right-16 w-72 h-72 bg-amber-200/40 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute -bottom-10 -left-10 w-52 h-52 bg-orange-200/30 rounded-full blur-2xl pointer-events-none" aria-hidden="true"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
+      <!-- Tombol Kembali ke Formulir -->
       <div class="mb-4">
         <a
           href="/daftar"
-          class="inline-flex items-center gap-1.5 text-small font-semibold text-amber-800 hover:text-amber-900 underline focus-visible:outline-2 focus-visible:outline-slate-900 rounded"
+          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-small font-semibold text-amber-900 hover:text-amber-950 border border-amber-200/80 shadow-2xs transition btn-interactive focus-visible:outline-2 focus-visible:outline-slate-900"
         >
           <span aria-hidden="true">←</span>
           <span>Kembali ke Formulir Pendaftaran</span>
         </a>
       </div>
-      <SectionHeading
-        as="h1"
-        judul={halamanPrivasi.judul}
-        subjudul={halamanPrivasi.subjudul}
-        align="left"
-      />
+
+      <div class="max-w-2xl space-y-3">
+        <!-- Badge Perlindungan Data -->
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-950 text-small font-bold">
+          <svg class="w-4 h-4 text-amber-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          <span>Transparansi & Perlindungan Data Murid</span>
+        </div>
+
+        <h1 class="font-display font-bold text-page-title text-slate-900 tracking-tight leading-tight">
+          {halamanPrivasi.judul}
+        </h1>
+
+        <p class="text-copy text-slate-700 leading-relaxed font-normal">
+          {halamanPrivasi.subjudul}
+        </p>
+
+        <!-- 3 Pilar Kepercayaan Cepat -->
+        <div class="pt-2 flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/90 border border-amber-200 text-slate-800 text-small font-medium shadow-2xs">
+            <span class="text-emerald-600 font-bold">✓</span>
+            <span>Khusus Pendaftaran Sekolah</span>
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/90 border border-amber-200 text-slate-800 text-small font-medium shadow-2xs">
+            <span class="text-amber-600 font-bold">🔒</span>
+            <span>Tidak Ada Database Publik</span>
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/90 border border-amber-200 text-slate-800 text-small font-medium shadow-2xs">
+            <span class="text-amber-600 font-bold">✉️</span>
+            <span>Langsung ke Email Sekolah</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Konten Utama Kebijakan Privasi -->
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
-    <div class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-10 space-y-10">
+  <!-- Konten Utama Kebijakan Privasi (Tata Letak 2 Kolom) -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
       
-      <!-- Daftar Bagian Kebijakan -->
-      <div class="divide-y divide-slate-100 space-y-8">
-        {halamanPrivasi.bagian.map((item, idx) => (
-          <section class={idx > 0 ? "pt-8 space-y-3" : "space-y-3"} id={item.id}>
-            <h2 class="text-subtitle font-bold text-slate-900 tracking-tight">
-              {item.judul}
+      <!-- Kolom Kiri (~4/12): Navigasi Cepat & Kontak Bantuan (Sticky di Desktop) -->
+      <div class="lg:col-span-4 lg:sticky lg:top-28 space-y-6 self-start">
+        
+        <!-- Kartu 1: Daftar Isi Cepat -->
+        <div class="bg-white rounded-3xl p-6 border border-amber-200/80 shadow-xs space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+            <svg class="w-5 h-5 text-amber-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7" />
+            </svg>
+            <h2 class="text-subtitle font-bold text-slate-900">
+              Daftar Isi Kebijakan
             </h2>
-            <p class="text-copy text-slate-700 leading-relaxed">
-              {item.isi}
+          </div>
+          <nav class="space-y-1.5" aria-label="Daftar Isi Kebijakan Privasi">
+            {halamanPrivasi.bagian.map((item, idx) => (
+              <a
+                href={`#${item.id}`}
+                class="flex items-center justify-between p-2.5 rounded-xl hover:bg-amber-50/70 text-small font-medium text-slate-700 hover:text-amber-950 transition-colors group"
+              >
+                <div class="flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-950 font-bold text-xs flex items-center justify-center shrink-0 group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                    {idx + 1}
+                  </span>
+                  <span>{item.judul}</span>
+                </div>
+                <span class="text-slate-400 group-hover:text-amber-700 text-small font-bold">↓</span>
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        <!-- Kartu 2: Kontak Bantuan Sekolah -->
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-3xl p-6 shadow-md shadow-emerald-700/20 space-y-4 relative overflow-hidden">
+          <div class="absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none" aria-hidden="true"></div>
+          
+          <div class="space-y-1 relative z-10">
+            <h3 class="text-subtitle font-bold text-white">
+              Ada Pertanyaan Privasi?
+            </h3>
+            <p class="text-small text-emerald-100 leading-relaxed font-normal">
+              Jika Anda memerlukan informasi lebih lanjut mengenai tata kelola data anak Anda di sekolah, tim kami siap membantu.
             </p>
-            {item.poin && (
-              <ul class="list-disc list-inside space-y-2 text-copy text-slate-700 pt-1 pl-2">
-                {item.poin.map((p) => (
-                  <li class="leading-relaxed">{p}</li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ))}
+          </div>
+
+          <div class="pt-1 relative z-10 space-y-2">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-emerald-900 hover:bg-emerald-50 font-bold text-small shadow-xs transition btn-interactive focus-visible:outline-2 focus-visible:outline-white"
+            >
+              <span>Hubungi via WhatsApp</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a
+              href="/kontak"
+              class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-700/60 hover:bg-emerald-700 text-white font-semibold text-small transition focus-visible:outline-2 focus-visible:outline-white"
+            >
+              <span>Halaman Kontak Sekolah</span>
+            </a>
+          </div>
+        </div>
+
       </div>
 
-      <!-- Tautan Navigasi Bawah -->
-      <div class="pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <a
-          href="/daftar"
-          class="inline-flex items-center gap-2 px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-small rounded-xl shadow-xs transition btn-interactive focus-visible:outline-2 focus-visible:outline-slate-800"
-        >
-          <span>Menuju Formulir Pendaftaran</span>
-          <span aria-hidden="true">→</span>
-        </a>
-        <a
-          href="/kontak"
-          class="text-small font-semibold text-slate-600 hover:text-amber-700 underline focus-visible:outline-2 focus-visible:outline-slate-800 rounded"
-        >
-          Hubungi kami melalui halaman Kontak
-        </a>
+      <!-- Kolom Kanan (~8/12): Kartu-Kartu Topik Kebijakan yang Terstruktur -->
+      <div class="lg:col-span-8 space-y-6">
+        
+        {halamanPrivasi.bagian.map((item, idx) => {
+          const meta = sectionMeta[item.id] || { badge: `Bagian ${idx + 1}`, iconType: "clipboard" };
+          const isCatatan = item.id === "catatan-keamanan";
+
+          return (
+            <section
+              id={item.id}
+              class={`rounded-3xl p-6 sm:p-8 border scroll-mt-28 transition-all duration-200 relative overflow-hidden ${
+                isCatatan
+                  ? "bg-amber-100/60 border-amber-300 shadow-xs"
+                  : "bg-white border-amber-200/80 shadow-xs hover:border-amber-300"
+              }`}
+            >
+              <!-- Header Bagian -->
+              <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
+                <div class="space-y-1">
+                  <span class={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide ${
+                    isCatatan ? "bg-amber-200 text-amber-950" : "bg-amber-100 text-amber-950"
+                  }`}>
+                    {meta.badge}
+                  </span>
+                  <h2 class="text-subtitle font-bold text-slate-900 tracking-tight">
+                    {item.judul}
+                  </h2>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-amber-500 text-white font-bold flex items-center justify-center text-small shadow-2xs shrink-0">
+                  {String(idx + 1).padStart(2, "0")}
+                </div>
+              </div>
+
+              <!-- Isi Konten -->
+              <div class="space-y-4">
+                <p class="text-copy text-slate-700 leading-relaxed font-normal">
+                  {item.isi}
+                </p>
+
+                <!-- Khusus Bagian 1: Data yang diminta (Grid Chip Visual) -->
+                {item.id === "data-diminta" && item.poin && (
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                    {item.poin.map((p) => {
+                      const isOpsional = p.toLowerCase().includes("opsional");
+                      return (
+                        <div class="flex items-center gap-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-800 text-small shadow-2xs">
+                          <div class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-800 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                          </div>
+                          <span class="font-medium text-slate-800">{p}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <!-- Khusus Bagian 3: Alur Transmisi Data Visual -->
+                {item.id === "tujuan-pengiriman" && (
+                  <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-2.5 mt-3">
+                    <span class="text-xs font-bold text-amber-950 uppercase tracking-wider block">
+                      Visualisasi Alur Data:
+                    </span>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 text-small text-slate-800">
+                      <div class="px-3.5 py-2 rounded-xl bg-white border border-amber-200 shadow-2xs font-medium text-center">
+                        Formulir Daring
+                      </div>
+                      <div class="hidden sm:block text-amber-700 font-bold text-center">➔</div>
+                      <div class="sm:hidden text-amber-700 font-bold text-center">↓</div>
+                      <div class="px-3.5 py-2 rounded-xl bg-white border border-amber-200 shadow-2xs font-medium text-center">
+                        Enkripsi HTTPS
+                      </div>
+                      <div class="hidden sm:block text-amber-700 font-bold text-center">➔</div>
+                      <div class="sm:hidden text-amber-700 font-bold text-center">↓</div>
+                      <div class="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-900 font-bold shadow-2xs text-center flex items-center justify-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <span>Email Resmi Sekolah</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <!-- Khusus Catatan Keamanan Peringatan -->
+                {isCatatan && (
+                  <div class="flex items-start gap-3 p-4 rounded-2xl bg-white/80 border border-amber-300 text-amber-950 mt-2">
+                    <div class="p-1.5 rounded-lg bg-amber-500 text-white shrink-0 mt-0.5">
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                      </svg>
+                    </div>
+                    <p class="text-small text-amber-950 font-medium leading-relaxed">
+                      Kebijakan ini dibuat untuk menjaga keamanan data sensitif keluarga Anda sejak tahap awal komunikasi.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </section>
+          );
+        })}
+
+        <!-- Banner Aksi Bawah: Menuju Formulir Pendaftaran -->
+        <div class="bg-gradient-to-r from-amber-500 to-amber-600 rounded-3xl p-6 sm:p-8 text-white shadow-md shadow-amber-500/25 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div class="space-y-1 text-center sm:text-left">
+            <h2 class="text-subtitle font-bold text-slate-950">
+              Siap Mendaftarkan Putra-Putri Anda?
+            </h2>
+            <p class="text-small text-amber-950 font-normal">
+              Lengkapi formulir pendaftaran daring sekarang dengan rasa aman dan nyaman.
+            </p>
+          </div>
+          <a
+            href="/daftar"
+            class="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-950 hover:bg-slate-900 text-white font-bold text-small rounded-2xl shadow-sm transition btn-interactive shrink-0 focus-visible:outline-2 focus-visible:outline-white"
+          >
+            <span>Menuju Formulir Pendaftaran</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
       </div>
 
     </div>
