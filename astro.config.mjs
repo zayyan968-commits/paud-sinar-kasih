@@ -8,10 +8,11 @@ function devApiPlugin() {
     /** @param {import('vite').ViteDevServer} server */
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        if (req.url && (req.url === '/api/daftar' || req.url.startsWith('/api/daftar?'))) {
-          try {
-            const { handleDaftarRequest } = await import('./src/utils/handler-daftar.ts');
+        const isDaftar = req.url && (req.url === '/api/daftar' || req.url.startsWith('/api/daftar?'));
+        const isKontak = req.url && (req.url === '/api/kontak' || req.url.startsWith('/api/kontak?'));
 
+        if (isDaftar || isKontak) {
+          try {
             // Kumpulkan body buffer
             /** @type {Buffer[]} */
             const chunks = [];
@@ -58,7 +59,15 @@ function devApiPlugin() {
               }
             } catch (_) {}
 
-            const webRes = await handleDaftarRequest(webReq, devEnv);
+            let webRes;
+            if (isDaftar) {
+              const { handleDaftarRequest } = await import('./src/utils/handler-daftar.ts');
+              webRes = await handleDaftarRequest(webReq, devEnv);
+            } else {
+              const { handleKontakRequest } = await import('./src/utils/handler-kontak.ts');
+              webRes = await handleKontakRequest(webReq, devEnv);
+            }
+
             res.statusCode = webRes.status;
             webRes.headers.forEach((val, key) => {
               res.setHeader(key, val);
