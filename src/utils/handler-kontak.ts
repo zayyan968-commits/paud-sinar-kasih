@@ -143,8 +143,8 @@ export function validasiKontak(data: KontakInput): {
   const pesanStr = typeof data.pesan === "string" ? data.pesan.trim() : "";
   if (!pesanStr) {
     errors.pesan = "Pesan atau pertanyaan wajib diisi.";
-  } else if (pesanStr.length < 5) {
-    errors.pesan = "Pesan minimal 5 karakter.";
+  } else if (pesanStr.length < 2) {
+    errors.pesan = "Pesan minimal 2 karakter.";
   } else if (pesanStr.length > 2000) {
     errors.pesan = "Pesan maksimal 2000 karakter.";
   }
@@ -254,7 +254,12 @@ export async function handleKontakRequest(request: Request, env?: HandlerEnv): P
       const originUrl = new URL(origin);
       const reqUrl = new URL(request.url);
       const isSameHost = originUrl.host === reqUrl.host;
-      const isLocal = originUrl.hostname === "localhost" || originUrl.hostname === "127.0.0.1";
+      const isLocal =
+        originUrl.hostname === "localhost" ||
+        originUrl.hostname === "127.0.0.1" ||
+        originUrl.hostname.startsWith("192.168.") ||
+        originUrl.hostname.startsWith("10.") ||
+        originUrl.hostname.startsWith("172.");
 
       if (!isSameHost && !isLocal) {
         return new Response(JSON.stringify({ ok: false, kode: "ORIGIN_DITOLAK" }), {
@@ -422,7 +427,11 @@ export async function handleKontakRequest(request: Request, env?: HandlerEnv): P
       });
     }
 
-    console.error(`[api/kontak] Error Resend: status ${resendRes.status}`);
+    let errBody = "";
+    try {
+      errBody = await resendRes.text();
+    } catch (_) {}
+    console.error(`[api/kontak] Error Resend (status ${resendRes.status}): ${errBody}`);
     return new Response(
       JSON.stringify({
         ok: false,

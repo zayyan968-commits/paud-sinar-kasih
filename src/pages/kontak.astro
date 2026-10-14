@@ -351,6 +351,10 @@ const whatsappUrl = getWhatsAppLink();
     const form = document.getElementById("contact-form") as HTMLFormElement | null;
     if (!form) return;
 
+    // Cegah duplikasi event listener saat inisialisasi ulang
+    if (form.dataset.initialized === "true") return;
+    form.dataset.initialized = "true";
+
     const namaInput = document.getElementById("nama") as HTMLInputElement | null;
     const kontakInput = document.getElementById("kontak") as HTMLInputElement | null;
     const pesanInput = document.getElementById("pesan") as HTMLTextAreaElement | null;
@@ -372,6 +376,8 @@ const whatsappUrl = getWhatsAppLink();
     const errorBanner = document.getElementById("contact-error-banner");
     const errorMessage = document.getElementById("contact-error-message");
     const btnKirimLagi = document.getElementById("btn-kirim-lagi");
+
+    let isSubmitting = false;
 
     // Catat waktu form pertama kali dibuka
     if (dibukaInput) {
@@ -466,8 +472,8 @@ const whatsappUrl = getWhatsAppLink();
         setInputError(pesanInput, pesanError, "Pesan atau pertanyaan wajib diisi.");
         valid = false;
         if (!firstInvalid) firstInvalid = pesanInput;
-      } else if (pesanVal.length < 5) {
-        setInputError(pesanInput, pesanError, "Pesan terlalu singkat (minimal 5 karakter).");
+      } else if (pesanVal.length < 2) {
+        setInputError(pesanInput, pesanError, "Pesan terlalu singkat (minimal 2 karakter).");
         valid = false;
         if (!firstInvalid) firstInvalid = pesanInput;
       } else {
@@ -484,6 +490,8 @@ const whatsappUrl = getWhatsAppLink();
     // Submit Handler
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isSubmitting) return;
+
       errorBanner?.classList.add("hidden");
 
       if (!validate()) {
@@ -507,6 +515,7 @@ const whatsappUrl = getWhatsAppLink();
       };
 
       // Set Loading State
+      isSubmitting = true;
       if (submitBtn && submitText && submitSpinner && submitArrow) {
         submitBtn.setAttribute("aria-busy", "true");
         submitBtn.disabled = true;
@@ -559,6 +568,7 @@ const whatsappUrl = getWhatsAppLink();
         errorBanner?.classList.remove("hidden");
         errorBanner?.focus();
       } finally {
+        isSubmitting = false;
         // Kembalikan tombol ke keadaan normal
         if (submitBtn && submitText && submitSpinner && submitArrow) {
           submitBtn.setAttribute("aria-busy", "false");
