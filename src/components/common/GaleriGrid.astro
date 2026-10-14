@@ -223,7 +223,7 @@ const totalFoto = aktivitas.reduce((acc, curr) => acc + curr.images.length, 0);
     // 1. Filter Kategori Real-Time
     filterButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
-        const selectedCategory = btn.getAttribute("data-filter-btn") || "Semua";
+        const selectedCategory = btn.getAttribute("data-filter-btn") || "Semua Kegiatan";
 
         // Perbarui gaya tombol filter aktif
         filterButtons.forEach((b) => {
@@ -242,7 +242,8 @@ const totalFoto = aktivitas.reduce((acc, curr) => acc + curr.images.length, 0);
 
         activityCards.forEach((card) => {
           const cardCat = card.getAttribute("data-kategori");
-          const shouldShow = selectedCategory === "Semua" || cardCat === selectedCategory;
+          const isAll = selectedCategory === "Semua" || selectedCategory === "Semua Kegiatan";
+          const shouldShow = isAll || cardCat === selectedCategory;
 
           if (shouldShow) {
             card.classList.remove("hidden");
