@@ -1,6 +1,6 @@
 {
-  "_status": "sebagian",
-  "_catatan": "Koleksi foto kegiatan telah dikelompokkan per aktivitas/album. Dokumentasi Kunjungan Edukatif Lintas Agama dan CFD Sasando telah menggunakan foto asli sekolah (batch 1), sedangkan foto pelengkap batch 2 menyusul.",
+  "_status": "asli",
+  "_catatan": "Seluruh dokumentasi galeri kegiatan (Kunjungan Edukatif Lintas Agama, Olahraga CFD Sasando, dan Perayaan Hari Besar/Natal/Kemerdekaan RI) telah lengkap 100% menggunakan foto asli resmi dari sekolah.",
   "kategori": [
     "Semua",
     "Kunjungan Edukatif & Toleransi",
@@ -50,7 +50,7 @@
           "file": "senam-pagi-cfd.jpg",
           "caption": "Antusiasme anak-anak mengikuti gerakan senam pagi ceria di arena CFD.",
           "alt": "Anak-anak senam pagi bersama di jalan raya saat Car Free Day",
-          "isAsli": false
+          "isAsli": true
         },
         {
           "file": "kebersamaan-cfd-gedung-sasando.jpg",
@@ -70,19 +70,19 @@
           "file": "ibadah-perayaan-natal-keluarga.jpg",
           "caption": "Ibadah dan perayaan Natal bersama keluarga besar sekolah.",
           "alt": "Kebersamaan perayaan Natal PAUD Sinar Kasih",
-          "isAsli": false
+          "isAsli": true
         },
         {
           "file": "pentas-seni-syukur-natal.jpg",
           "caption": "Penampilan vokal grup dan ekspresi seni anak di atas panggung.",
           "alt": "Pentas seni anak-anak mengenakan kostum Natal di panggung",
-          "isAsli": false
+          "isAsli": true
         },
         {
           "file": "semarak-kemerdekaan-17-agustus.jpg",
           "caption": "Semarak memperingati HUT Kemerdekaan Republik Indonesia.",
           "alt": "Perayaan 17 Agustus bersama guru dan orang tua murid",
-          "isAsli": false
+          "isAsli": true
         }
       ]
     }
