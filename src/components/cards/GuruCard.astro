@@ -15,7 +15,7 @@ const isKepalaSekolah = jabatan.toLowerCase().includes("kepala sekolah");
 ---
 
 <div
-  class={`group relative rounded-3xl border transition-all duration-300 hover:-translate-y-1.5 flex flex-col overflow-hidden reveal ${
+  class={`group relative rounded-3xl border transition-all duration-500 ease-out transform-gpu hover:-translate-y-1.5 flex flex-col overflow-hidden reveal ${
     isKepalaSekolah
       ? "bg-gradient-to-b from-amber-50/50 via-white to-white border-amber-300 shadow-sm shadow-amber-500/10 hover:border-amber-400 hover:shadow-xl hover:shadow-amber-500/15 ring-2 ring-amber-100/70"
       : "bg-white border-slate-200/90 hover:border-amber-300/90 hover:shadow-xl hover:shadow-amber-500/10 shadow-2xs"
@@ -26,10 +26,10 @@ const isKepalaSekolah = jabatan.toLowerCase().includes("kepala sekolah");
     <!-- Efek Cahaya Halus di Latar Belakang Avatar -->
     <div class="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
       <div
-        class={`w-40 h-40 rounded-full blur-xl transition-all duration-300 ${
+        class={`w-40 h-40 rounded-full blur-xl transition-all duration-700 ease-out transform-gpu ${
           isKepalaSekolah
-            ? "bg-amber-300/40 group-hover:bg-amber-300/60"
-            : "bg-amber-200/30 group-hover:bg-amber-200/50"
+            ? "bg-amber-300/40 group-hover:bg-amber-300/60 group-hover:scale-110"
+            : "bg-amber-200/30 group-hover:bg-amber-200/50 group-hover:scale-110"
         }`}
       ></div>
     </div>
@@ -51,14 +51,14 @@ const isKepalaSekolah = jabatan.toLowerCase().includes("kepala sekolah");
       )}
     </div>
 
-    <!-- Gambar / Siluet Foto -->
+    <!-- Gambar / Siluet Foto dengan Transisi Luwes & Organik -->
     <div class="w-full h-full rounded-2xl overflow-hidden relative z-10 border border-white/80 shadow-2xs bg-white/40">
       <img
         src={foto}
         alt={nama}
         width="500"
         height="500"
-        class="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+        class="w-full h-full object-cover object-center transition-transform duration-700 ease-out transform-gpu will-change-transform group-hover:scale-105"
         loading="lazy"
         decoding="async"
       />
