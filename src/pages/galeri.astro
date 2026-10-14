@@ -1,38 +1,40 @@
 ---
 /**
  * Halaman: Galeri Sekolah
- * Menampilkan dokumentasi kegiatan belajar & fasilitas di PAUD Sinar Kasih
- * dengan filter kategori real-time dan lightbox modal.
+ * Menampilkan dokumentasi album kegiatan luar kelas, olahraga, dan perayaan hari besar
+ * di PAUD Sinar Kasih dengan pengelompokan per aktivitas/album dan lightbox modal interaktif.
  */
 import Layout from "../layouts/Layout.astro";
 import GaleriGrid from "../components/common/GaleriGrid.astro";
 import dummyGaleri from "../data/dummy-galeri.json";
 ---
 
-<Layout title="Galeri Dokumentasi | PAUD Sinar Kasih">
+<Layout title="Galeri Dokumentasi & Kegiatan | PAUD Sinar Kasih">
   <!-- Header Halaman -->
   <div class="bg-gradient-to-b from-amber-50/70 to-white py-8 sm:py-10 border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200/70 mb-3">
+        <span>📸 Dokumentasi Kegiatan</span>
+      </div>
       <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight">
-        Galeri Aktivitas & Fasilitas
+        Galeri Aktivitas PAUD Sinar Kasih
       </h1>
       <p class="text-slate-600 text-copy mt-2 max-w-2xl leading-relaxed">
-        Dokumentasi kegiatan belajar, bermain, dan fasilitas pendukung tumbuh kembang anak di PAUD Sinar Kasih.
+        Dokumentasi momen berharga peserta didik: kunjungan edukatif lintas agama, senam kebugaran ceria di CFD, serta semarak perayaan hari besar.
       </p>
     </div>
   </div>
 
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-    <!-- Grid Foto dengan Filter Kategori & Lightbox Modal -->
+    <!-- Grid Album Kegiatan dengan Multiple Photos per Item & Lightbox Modal -->
     <GaleriGrid
-      items={dummyGaleri.foto}
+      aktivitas={dummyGaleri.aktivitas}
       categories={dummyGaleri.kategori}
-      columns={3}
     />
 
-    <!-- Catatan Privasi Murid -->
+    <!-- Catatan Privasi & Persetujuan Orang Tua -->
     <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200/80 text-center text-small text-slate-500 reveal">
-      * Catatan: Publikasi dokumentasi foto murid nantinya akan selalu mematuhi persetujuan (*informed consent*) dari orang tua/wali murid demi privasi dan keamanan anak.
+      * Catatan: Publikasi foto dokumentasi kegiatan anak di PAUD Sinar Kasih mematuhi prinsip kehati-hatian dan persetujuan wali murid demi keamanan serta privasi anak.
     </div>
   </div>
 </Layout>

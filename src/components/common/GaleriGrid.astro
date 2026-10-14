@@ -1,40 +1,44 @@
 ---
 /**
  * Komponen Reusable: GaleriGrid
- * Menampilkan grid koleksi foto galeri dilengkapi Filter Kategori Real-Time
- * dan Pop-up Lightbox Modal (perbesar foto + navigasi Next/Prev).
+ * Menampilkan kumpulan album aktivitas kegiatan sekolah dengan Filter Kategori Real-Time
+ * dan Pop-up Lightbox Modal (perbesar foto, navigasi Next/Prev, caption, serta keyboard shortcut).
  */
-import GaleriCard from "../cards/GaleriCard.astro";
+import AktivitasCard from "../cards/AktivitasCard.astro";
 
-interface GaleriItem {
-  id: number;
-  judul: string;
+interface FotoItem {
+  file: string;
+  caption: string;
+  alt: string;
+  isAsli?: boolean;
+}
+
+interface AktivitasItem {
+  id: string;
   kategori: string;
+  judul: string;
   deskripsi: string;
-  gambar: string;
+  images: FotoItem[];
 }
 
 interface Props {
-  items: GaleriItem[];
+  aktivitas: AktivitasItem[];
   categories?: string[];
-  columns?: 2 | 3;
 }
 
-const { items, categories = [], columns = 3 } = Astro.props;
+const { aktivitas = [], categories = [] } = Astro.props;
 
-const gridColsClass =
-  columns === 2
-    ? "grid-cols-1 sm:grid-cols-2"
-    : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+// Total seluruh foto di semua kegiatan
+const totalFoto = aktivitas.reduce((acc, curr) => acc + curr.images.length, 0);
 ---
 
 <div class="space-y-8" data-gallery-wrapper>
-  <!-- Filter Kategori Interaktif (Jika daftar kategori diberikan) -->
+  <!-- Bar Filter Kategori & Indikator Jumlah -->
   {categories.length > 0 && (
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter Kategori Foto">
-        <span class="text-small font-bold text-slate-400 uppercase tracking-wider mr-1">
-          Filter:
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs">
+      <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter Kategori Kegiatan">
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">
+          Kategori:
         </span>
         {categories.map((kat, idx) => (
           <button
@@ -42,10 +46,10 @@ const gridColsClass =
             role="tab"
             aria-selected={idx === 0 ? "true" : "false"}
             data-filter-btn={kat}
-            class={`px-4 py-2 rounded-xl text-small font-bold cursor-pointer btn-interactive focus-visible:outline-2 focus-visible:outline-amber-500 ${
+            class={`px-4 py-2 rounded-xl text-small font-bold cursor-pointer btn-interactive focus-visible:outline-2 focus-visible:outline-amber-500 transition-colors ${
               idx === 0
-                ? "bg-amber-500 text-white shadow-sm shadow-amber-500/25"
-                : "bg-white text-slate-600 border border-slate-200 hover:border-amber-300 hover:text-amber-600"
+                ? "bg-amber-500 text-white shadow-sm shadow-amber-500/25 border border-amber-500"
+                : "bg-slate-50 text-slate-700 border border-slate-200 hover:border-amber-300 hover:bg-amber-50/50 hover:text-amber-700"
             }`}
           >
             {kat}
@@ -53,22 +57,20 @@ const gridColsClass =
         ))}
       </div>
 
-      <!-- Indikator Jumlah Foto yang Tampil -->
-      <div class="text-small font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg">
-        Menampilkan <span data-gallery-count class="font-bold text-amber-600">{items.length}</span> foto
+      <!-- Indikator Jumlah Aktivitas & Foto -->
+      <div class="text-xs sm:text-small font-semibold text-slate-600 bg-slate-100/90 px-3.5 py-2 rounded-xl self-start md:self-auto flex items-center gap-1.5 border border-slate-200/60">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span data-gallery-count>
+          Menampilkan <strong class="text-amber-700">{aktivitas.length}</strong> Kegiatan (<strong class="text-amber-700">{totalFoto}</strong> Foto)
+        </span>
       </div>
     </div>
   )}
 
-  <!-- Grid Foto Galeri -->
-  <div class={`grid ${gridColsClass} gap-6`} data-gallery-grid>
-    {items.map((item) => (
-      <GaleriCard
-        judul={item.judul}
-        kategori={item.kategori}
-        deskripsi={item.deskripsi}
-        gambar={item.gambar}
-      />
+  <!-- Daftar Album Kegiatan (Multiple Photos per Activity) -->
+  <div class="space-y-8" data-activity-list>
+    {aktivitas.map((item) => (
+      <AktivitasCard aktivitas={item} />
     ))}
   </div>
 
@@ -77,41 +79,50 @@ const gridColsClass =
     id="gallery-lightbox"
     role="dialog"
     aria-modal="true"
-    aria-label="Tampilan Perbesar Foto"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 sm:p-6 opacity-0 transition-opacity duration-300"
+    aria-label="Tampilan Perbesar Foto Kegiatan"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-6 opacity-0 transition-opacity duration-300"
   >
-    <!-- Area Klik Luar untuk Menutup -->
-    <div id="lightbox-backdrop" class="absolute inset-0 cursor-zoom-out"></div>
+    <!-- Area Klik Luar / Backdrop untuk Menutup -->
+    <div id="lightbox-backdrop" class="absolute inset-0 cursor-zoom-out" aria-hidden="true"></div>
 
     <!-- Kontainer Modal -->
-    <div class="relative z-10 w-full max-w-3xl bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200 transform scale-95 transition-transform duration-300" id="lightbox-content">
+    <div
+      id="lightbox-content"
+      class="relative z-10 w-full max-w-4xl max-h-[92vh] flex flex-col bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200 transform scale-95 transition-transform duration-300"
+    >
       <!-- Bar Atas Modal -->
-      <div class="flex items-center justify-between px-5 py-3.5 bg-slate-900 text-white">
-        <div class="flex items-center gap-2.5">
-          <span id="lightbox-category" class="text-small font-bold bg-amber-500 text-white px-3 py-0.5 rounded-full">
-            Kategori
+      <div class="flex items-center justify-between px-4 sm:px-5 py-3 bg-slate-900 text-white shrink-0 gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span
+            id="lightbox-counter"
+            class="text-xs sm:text-small font-bold bg-slate-800 text-amber-300 px-3 py-1 rounded-xl shrink-0"
+          >
+            Foto 1 dari 9
           </span>
-          <span id="lightbox-counter" class="text-small text-slate-400 font-medium">
-            1 / 9
+          <span
+            id="lightbox-category"
+            class="hidden sm:inline-block text-xs font-bold bg-amber-500 text-white px-2.5 py-0.5 rounded-full truncate max-w-[220px]"
+          >
+            Kategori
           </span>
         </div>
         <button
           type="button"
           id="lightbox-close"
-          aria-label="Tutup tampilan foto"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-small font-bold transition cursor-pointer"
+          aria-label="Tutup tampilan foto (Escape)"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white text-xs sm:text-small font-bold transition cursor-pointer shrink-0"
         >
           <span>✕ Tutup</span>
         </button>
       </div>
 
       <!-- Area Gambar Utama -->
-      <div class="relative bg-slate-100 aspect-[16/10] sm:aspect-[16/9] flex items-center justify-center overflow-hidden">
+      <div class="relative bg-slate-950 flex-1 flex items-center justify-center overflow-hidden min-h-[260px] sm:min-h-[420px] p-2 sm:p-4">
         <img
           id="lightbox-image"
           src=""
           alt=""
-          class="w-full h-full object-contain"
+          class="max-h-[58vh] sm:max-h-[66vh] w-auto max-w-full object-contain mx-auto select-none rounded-xl"
         />
 
         <!-- Tombol Geser Kiri (Sebelumnya) -->
@@ -119,9 +130,9 @@ const gridColsClass =
           type="button"
           id="lightbox-prev"
           aria-label="Foto sebelumnya"
-          class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-amber-500 text-slate-800 hover:text-white shadow-lg flex items-center justify-center font-bold text-lg transition cursor-pointer active:scale-90"
+          class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/90 hover:bg-amber-500 text-slate-800 hover:text-white shadow-lg flex items-center justify-center font-bold text-xl transition cursor-pointer active:scale-90"
         >
-          ←
+          &#8592;
         </button>
 
         <!-- Tombol Geser Kanan (Berikutnya) -->
@@ -129,22 +140,42 @@ const gridColsClass =
           type="button"
           id="lightbox-next"
           aria-label="Foto berikutnya"
-          class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-amber-500 text-slate-800 hover:text-white shadow-lg flex items-center justify-center font-bold text-lg transition cursor-pointer active:scale-90"
+          class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/90 hover:bg-amber-500 text-slate-800 hover:text-white shadow-lg flex items-center justify-center font-bold text-xl transition cursor-pointer active:scale-90"
         >
-          →
+          &#8594;
         </button>
       </div>
 
       <!-- Detail Keterangan Foto -->
-      <div class="p-5 sm:p-6 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <h3 id="lightbox-title" class="text-subtitle font-extrabold text-slate-900">
-            Judul Foto
-          </h3>
-          <p id="lightbox-desc" class="text-copy text-slate-600 leading-relaxed">
-            Deskripsi foto
-          </p>
+      <div class="p-5 sm:p-6 bg-white shrink-0 border-t border-slate-100 flex flex-col gap-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span
+            id="lightbox-activity"
+            class="text-xs sm:text-small font-bold text-amber-700 tracking-wide uppercase"
+          >
+            Judul Kegiatan
+          </span>
+          <span
+            id="lightbox-badge"
+            class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200"
+          >
+            Foto Asli Sekolah
+          </span>
         </div>
+
+        <h4
+          id="lightbox-caption"
+          class="text-subtitle font-bold text-slate-900 leading-snug"
+        >
+          Keterangan foto
+        </h4>
+
+        <p
+          id="lightbox-alt"
+          class="text-xs sm:text-small text-slate-500 leading-relaxed"
+        >
+          Deskripsi alternatif
+        </p>
       </div>
     </div>
   </div>
@@ -153,10 +184,11 @@ const gridColsClass =
 <script>
   function initInteractiveGallery() {
     const wrapper = document.querySelector("[data-gallery-wrapper]");
-    if (!wrapper) return;
+    if (!wrapper || wrapper.hasAttribute("data-gallery-initialized")) return;
+    wrapper.setAttribute("data-gallery-initialized", "true");
 
     const filterButtons = wrapper.querySelectorAll<HTMLButtonElement>("[data-filter-btn]");
-    const cards = Array.from(wrapper.querySelectorAll<HTMLButtonElement>("[data-gallery-card]"));
+    const activityCards = Array.from(wrapper.querySelectorAll<HTMLElement>("[data-activity-card]"));
     const countEl = wrapper.querySelector("[data-gallery-count]");
 
     // Lightbox Elements
@@ -167,83 +199,110 @@ const gridColsClass =
     const lightboxPrev = document.getElementById("lightbox-prev");
     const lightboxNext = document.getElementById("lightbox-next");
     const lightboxImg = document.getElementById("lightbox-image") as HTMLImageElement | null;
-    const lightboxTitle = document.getElementById("lightbox-title");
-    const lightboxDesc = document.getElementById("lightbox-desc");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+    const lightboxAlt = document.getElementById("lightbox-alt");
+    const lightboxActivity = document.getElementById("lightbox-activity");
     const lightboxCat = document.getElementById("lightbox-category");
     const lightboxCounter = document.getElementById("lightbox-counter");
+    const lightboxBadge = document.getElementById("lightbox-badge");
 
-    let visibleCards = [...cards];
+    // Mendapatkan daftar thumbnail foto yang sedang aktif/terlihat
+    function getVisibleThumbnails(): HTMLButtonElement[] {
+      const visibleCards = activityCards.filter((card) => !card.classList.contains("hidden"));
+      const thumbnails: HTMLButtonElement[] = [];
+      visibleCards.forEach((card) => {
+        const thumbs = card.querySelectorAll<HTMLButtonElement>("[data-gallery-thumbnail]");
+        thumbs.forEach((t) => thumbnails.push(t));
+      });
+      return thumbnails;
+    }
+
+    let currentThumbnails = getVisibleThumbnails();
     let currentIndex = 0;
 
-    // 1. Fungsi Filter Kategori Real-Time
+    // 1. Filter Kategori Real-Time
     filterButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const selectedCategory = btn.getAttribute("data-filter-btn") || "Semua";
 
-        // Update style tombol aktif
+        // Perbarui gaya tombol filter aktif
         filterButtons.forEach((b) => {
           const isMatch = b === btn;
           b.setAttribute("aria-selected", String(isMatch));
-          b.className = `px-4 py-2 rounded-xl text-small font-bold cursor-pointer btn-interactive focus-visible:outline-2 focus-visible:outline-amber-500 ${
+          b.className = `px-4 py-2 rounded-xl text-small font-bold cursor-pointer btn-interactive focus-visible:outline-2 focus-visible:outline-amber-500 transition-colors ${
             isMatch
-              ? "bg-amber-500 text-white shadow-sm shadow-amber-500/25"
-              : "bg-white text-slate-600 border border-slate-200 hover:border-amber-300 hover:text-amber-600"
+              ? "bg-amber-500 text-white shadow-sm shadow-amber-500/25 border border-amber-500"
+              : "bg-slate-50 text-slate-700 border border-slate-200 hover:border-amber-300 hover:bg-amber-50/50 hover:text-amber-700"
           }`;
         });
 
-        // Filter kartu dengan transisi halus
-        visibleCards = [];
-        cards.forEach((card) => {
+        // Filter kartu kegiatan
+        let visibleCount = 0;
+        let visiblePhotoCount = 0;
+
+        activityCards.forEach((card) => {
           const cardCat = card.getAttribute("data-kategori");
           const shouldShow = selectedCategory === "Semua" || cardCat === selectedCategory;
 
           if (shouldShow) {
             card.classList.remove("hidden");
-            requestAnimationFrame(() => {
-              card.style.opacity = "1";
-              card.style.transform = "scale(1)";
-            });
-            visibleCards.push(card);
+            visibleCount++;
+            const thumbs = card.querySelectorAll("[data-gallery-thumbnail]");
+            visiblePhotoCount += thumbs.length;
           } else {
-            card.style.opacity = "0";
-            card.style.transform = "scale(0.95)";
-            setTimeout(() => {
-              if (card.style.opacity === "0") {
-                card.classList.add("hidden");
-              }
-            }, 200);
+            card.classList.add("hidden");
           }
         });
 
+        currentThumbnails = getVisibleThumbnails();
+
+        // Update indikator teks jumlah
         if (countEl) {
-          countEl.textContent = String(visibleCards.length);
+          countEl.innerHTML = `Menampilkan <strong class="text-amber-700">${visibleCount}</strong> Kegiatan (<strong class="text-amber-700">${visiblePhotoCount}</strong> Foto)`;
         }
       });
     });
 
-    // 2. Fungsi Membuka & Memperbarui Lightbox Modal
+    // 2. Tampilkan Konten di Lightbox
     function updateLightboxContent(index: number) {
-      if (!visibleCards.length || !lightboxImg) return;
-      currentIndex = (index + visibleCards.length) % visibleCards.length;
-      const activeCard = visibleCards[currentIndex];
+      if (!currentThumbnails.length || !lightboxImg) return;
+      currentIndex = (index + currentThumbnails.length) % currentThumbnails.length;
+      const activeThumb = currentThumbnails[currentIndex];
 
-      const judul = activeCard.getAttribute("data-judul") || "";
-      const kategori = activeCard.getAttribute("data-kategori") || "";
-      const deskripsi = activeCard.getAttribute("data-deskripsi") || "";
-      const gambar = activeCard.getAttribute("data-gambar") || "";
+      const imgSrc = activeThumb.getAttribute("data-photo-src") || "";
+      const caption = activeThumb.getAttribute("data-photo-caption") || "";
+      const alt = activeThumb.getAttribute("data-photo-alt") || "";
+      const actTitle = activeThumb.getAttribute("data-activity-title") || "";
+      const actKategori = activeThumb.getAttribute("data-activity-kategori") || "";
+      const isAsli = activeThumb.getAttribute("data-is-asli") === "true";
 
-      lightboxImg.src = gambar;
-      lightboxImg.alt = judul;
-      if (lightboxTitle) lightboxTitle.textContent = judul;
-      if (lightboxDesc) lightboxDesc.textContent = deskripsi;
-      if (lightboxCat) lightboxCat.textContent = kategori;
+      lightboxImg.src = imgSrc;
+      lightboxImg.alt = alt || caption;
+
+      if (lightboxCaption) lightboxCaption.textContent = caption;
+      if (lightboxAlt) lightboxAlt.textContent = alt;
+      if (lightboxActivity) lightboxActivity.textContent = actTitle;
+      if (lightboxCat) lightboxCat.textContent = actKategori;
       if (lightboxCounter) {
-        lightboxCounter.textContent = `Foto ${currentIndex + 1} dari ${visibleCards.length}`;
+        lightboxCounter.textContent = `Foto ${currentIndex + 1} dari ${currentThumbnails.length}`;
+      }
+
+      if (lightboxBadge) {
+        if (isAsli) {
+          lightboxBadge.textContent = "Foto Asli Sekolah";
+          lightboxBadge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200";
+          lightboxBadge.classList.remove("hidden");
+        } else {
+          lightboxBadge.textContent = "Dokumentasi Batch 2";
+          lightboxBadge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200";
+          lightboxBadge.classList.remove("hidden");
+        }
       }
     }
 
-    function openLightbox(card: HTMLButtonElement) {
-      const idx = visibleCards.indexOf(card);
+    function openLightbox(thumb: HTMLButtonElement) {
+      currentThumbnails = getVisibleThumbnails();
+      const idx = currentThumbnails.indexOf(thumb);
       if (idx === -1 || !lightbox || !lightboxContent) return;
 
       updateLightboxContent(idx);
@@ -271,12 +330,15 @@ const gridColsClass =
       }, 250);
     }
 
-    // Klik kartu untuk membuka Lightbox
-    cards.forEach((card) => {
-      card.addEventListener("click", () => openLightbox(card));
+    // Klik pada setiap thumbnail membuka Lightbox
+    wrapper.addEventListener("click", (e) => {
+      const target = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-gallery-thumbnail]");
+      if (target) {
+        openLightbox(target);
+      }
     });
 
-    // Navigasi tombol modal
+    // Kontrol Tombol Lightbox
     lightboxClose?.addEventListener("click", closeLightbox);
     lightboxBackdrop?.addEventListener("click", closeLightbox);
     lightboxPrev?.addEventListener("click", () => updateLightboxContent(currentIndex - 1));
@@ -291,5 +353,11 @@ const gridColsClass =
     });
   }
 
+  // Dukung inisialisasi awal dan saat navigasi Astro View Transitions
   document.addEventListener("astro:page-load", initInteractiveGallery);
+  if (document.readyState === "interactive" || document.readyState === "complete") {
+    initInteractiveGallery();
+  } else {
+    document.addEventListener("DOMContentLoaded", initInteractiveGallery);
+  }
 </script>
