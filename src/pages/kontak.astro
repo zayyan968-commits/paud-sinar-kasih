@@ -347,6 +347,12 @@ const whatsappUrl = getWhatsAppLink();
 </Layout>
 
 <script>
+  import {
+    validasiNama,
+    validasiKontakPengirim,
+    validasiPesan,
+  } from "../utils/validasi-kontak";
+
   function initContactForm() {
     const form = document.getElementById("contact-form") as HTMLFormElement | null;
     if (!form) return;
@@ -412,10 +418,22 @@ const whatsappUrl = getWhatsAppLink();
       }
     }
 
-    // Bersihkan error saat pengguna mengetik
-    namaInput?.addEventListener("input", () => setInputError(namaInput, namaError, null));
-    kontakInput?.addEventListener("input", () => setInputError(kontakInput, kontakError, null));
-    pesanInput?.addEventListener("input", () => setInputError(pesanInput, pesanError, null));
+    // Bersihkan/validasi error saat pengguna mengetik
+    namaInput?.addEventListener("input", () => {
+      if (namaInput.getAttribute("aria-invalid") === "true") {
+        setInputError(namaInput, namaError, validasiNama(namaInput.value));
+      }
+    });
+    kontakInput?.addEventListener("input", () => {
+      if (kontakInput.getAttribute("aria-invalid") === "true") {
+        setInputError(kontakInput, kontakError, validasiKontakPengirim(kontakInput.value).error);
+      }
+    });
+    pesanInput?.addEventListener("input", () => {
+      if (pesanInput.getAttribute("aria-invalid") === "true") {
+        setInputError(pesanInput, pesanError, validasiPesan(pesanInput.value));
+      }
+    });
 
     // Tombol Kirim Pesan Lainnya (Reset)
     btnKirimLagi?.addEventListener("click", () => {
@@ -436,48 +454,30 @@ const whatsappUrl = getWhatsAppLink();
       namaInput?.focus();
     });
 
-    // Validasi Sisi Klien
+    // Validasi Sisi Klien menggunakan modul validasi yang sama dengan server
     function validate(): boolean {
       let valid = true;
       let firstInvalid: HTMLElement | null = null;
 
-      const namaVal = namaInput?.value.trim() || "";
-      if (!namaVal) {
-        setInputError(namaInput, namaError, "Nama lengkap wajib diisi.");
+      const errNama = validasiNama(namaInput?.value);
+      setInputError(namaInput, namaError, errNama);
+      if (errNama) {
         valid = false;
         if (!firstInvalid) firstInvalid = namaInput;
-      } else if (namaVal.length < 2) {
-        setInputError(namaInput, namaError, "Nama terlalu pendek (minimal 2 karakter).");
-        valid = false;
-        if (!firstInvalid) firstInvalid = namaInput;
-      } else {
-        setInputError(namaInput, namaError, null);
       }
 
-      const kontakVal = kontakInput?.value.trim() || "";
-      if (!kontakVal) {
-        setInputError(kontakInput, kontakError, "Nomor WhatsApp atau alamat email wajib diisi.");
+      const resKontak = validasiKontakPengirim(kontakInput?.value);
+      setInputError(kontakInput, kontakError, resKontak.error);
+      if (resKontak.error) {
         valid = false;
         if (!firstInvalid) firstInvalid = kontakInput;
-      } else if (kontakVal.length < 5) {
-        setInputError(kontakInput, kontakError, "Kontak minimal 5 karakter.");
-        valid = false;
-        if (!firstInvalid) firstInvalid = kontakInput;
-      } else {
-        setInputError(kontakInput, kontakError, null);
       }
 
-      const pesanVal = pesanInput?.value.trim() || "";
-      if (!pesanVal) {
-        setInputError(pesanInput, pesanError, "Pesan atau pertanyaan wajib diisi.");
+      const errPesan = validasiPesan(pesanInput?.value);
+      setInputError(pesanInput, pesanError, errPesan);
+      if (errPesan) {
         valid = false;
         if (!firstInvalid) firstInvalid = pesanInput;
-      } else if (pesanVal.length < 2) {
-        setInputError(pesanInput, pesanError, "Pesan terlalu singkat (minimal 2 karakter).");
-        valid = false;
-        if (!firstInvalid) firstInvalid = pesanInput;
-      } else {
-        setInputError(pesanInput, pesanError, null);
       }
 
       if (firstInvalid) {

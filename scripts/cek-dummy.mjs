@@ -129,7 +129,7 @@ if (noindexMeta && noindexHeader) {
 console.log("--- [4/4] PENGINGAT MANUAL & CHECKLIST RILIS ---");
 console.log("Harap periksa butir berikut sebelum melakukan peluncuran resmi ke publik:");
 console.log("  [ ] 1. EMAIL_PENERIMA di Cloudflare Pages Dashboard:");
-console.log("         Harus diganti ke email resmi sekolah (kbsinarkasih683@gmail.com).");
+console.log("         Harus diganti ke email resmi sekolah (kbsinarkasih683@gmail.com). Digunakan bersama oleh formulir Pendaftaran dan formulir Kontak.");
 console.log("  [ ] 2. WhatsApp Tujuan Sementara:");
 console.log("         Kosongkan WHATSAPP_TUJUAN_SEMENTARA agar tautan langsung ke nomor kepala sekolah.");
 console.log("  [ ] 3. Persetujuan Sambutan Kepala Sekolah:");

@@ -65,7 +65,7 @@ function devApiPlugin() {
               webRes = await handleDaftarRequest(webReq, devEnv);
             } else {
               const { handleKontakRequest } = await import('./src/utils/handler-kontak.ts');
-              webRes = await handleKontakRequest(webReq, devEnv);
+              webRes = await handleKontakRequest(webReq, devEnv, true);
             }
 
             res.statusCode = webRes.status;

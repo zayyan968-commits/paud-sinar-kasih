@@ -59,7 +59,7 @@ Untuk keperluan pengujian alur pendaftaran dan konsultasi sebelum website dilunc
 Sebelum situs dipublikasikan secara resmi ke publik dan diindeks oleh mesin pencari, selesaikan butir-butir checklist berikut:
 
 1. [ ] **Hapus Tujuan Sementara WhatsApp**: Kosongkan atau hapus `WHATSAPP_TUJUAN_SEMENTARA` di file `.env` lokal dan pengaturan hosting agar semua tautan mengarah langsung ke kepala sekolah (`6281338547525`).
-2. [ ] **Samakan Email Penerima**: Pastikan variabel `EMAIL_PENERIMA` di dashboard hosting (Cloudflare Pages) telah diganti ke email resmi sekolah (`kbsinarkasih683@gmail.com`).
+2. [ ] **Samakan Email Penerima**: Pastikan variabel `EMAIL_PENERIMA` di dashboard hosting (Cloudflare Pages) telah diganti ke email resmi sekolah (`kbsinarkasih683@gmail.com`). Variabel ini digunakan bersama oleh formulir Pendaftaran (`/api/daftar`) dan formulir Kontak (`/api/kontak`).
 3. [ ] **Persetujuan Sambutan Kepala Sekolah**: Konfirmasikan teks sambutan kepada Ibu Renier More Lenda, S.Pd.
 4. [ ] **Peninjauan Kebijakan Privasi**: Pastikan draf kebijakan privasi telah dibaca dan disetujui oleh manajemen sekolah.
 5. [ ] **Lengkapi Data Guru & Foto Dokumentasi**: Isi daftar pendidik di `dummy-guru.json` dan tambahkan foto asli di `dummy-galeri.json` setelah memperoleh izin dari orang tua murid.
@@ -120,19 +120,42 @@ Fitur formulir pendaftaran murid online (`/daftar`), halaman kebijakan privasi (
 | :--- | :--- | :--- | :--- |
 | `PENDAFTARAN_AKTIF` | Build & Runtime | Wajib | `"true"` untuk mengaktifkan pendaftaran dan halaman privasi. `"false"` untuk menonaktifkan. |
 | `WHATSAPP_TUJUAN_SEMENTARA` | Build Only | Opsional | Format `62...`. Jika diisi, seluruh tombol wa.me mengarah ke nomor ini. Jika kosong, mengarah ke kepala sekolah. |
-| `EMAIL_PENERIMA` | Runtime Only | Wajib | Alamat email tujuan sekolah yang akan menerima data pendaftaran anak. |
+| `EMAIL_PENERIMA` | Runtime Only | Wajib | Alamat email tujuan sekolah yang menerima data pendaftaran anak dan pesan kontak masuk. |
 | `EMAIL_PENGIRIM` | Runtime Only | Opsional | Alamat pengirim email. Nilai bawaan jika kosong: `onboarding@resend.dev`. |
 | `EMAIL_API_KEY` | Runtime Only | Rahasia | Kunci otentikasi Resend API (`re_...`). Jangan pernah menuliskan kunci ini di kode atau Git! |
 | `EMAIL_API_URL` | Runtime Only | Opsional | URL endpoint REST API Resend (hanya disetel saat pengujian lokal dengan mock server). |
 
 ---
 
-### 3. Pengujian Otomatis Runtime Cloudflare (`npm run uji-pendaftaran`)
-Tersedia skrip pengujian terintegrasi di `scripts/uji-pendaftaran.mjs` yang menjalankan emulator Cloudflare (`npx wrangler pages dev dist`) secara otomatis dan menyalakan mock server Resend lokal (di port 4050):
-```bash
-npm run uji-pendaftaran
-```
-Skrip ini menguji 41 kasus secara menyeluruh tanpa membocorkan rahasia.
+### 3. Pengujian Otomatis Runtime Cloudflare
+Pengujian endpoint serverless berjalan secara otomatis pada emulator Cloudflare Pages (`npx wrangler pages dev dist`) menggunakan mock server lokal:
+* **Uji Pendaftaran (`/api/daftar`)**:
+  ```bash
+  npm run uji-pendaftaran
+  ```
+  Menguji 41 kasus (metode, tipe media, batas ukuran, validasi data, honeypot, timing check, penanganan galat Resend, dan zero PII di log).
+* **Uji Kontak (`/api/kontak`)**:
+  ```bash
+  npm run uji-kontak
+  ```
+  Menguji minimal 25 kasus (proteksi Origin produksi/LAN/asing/kosong, metode POST, ukuran badan, validasi data pengirim, honeypot, timing check, subjek netral, penanganan galat Resend, dan zero PII di log).
+
+---
+
+## 📬 Formulir Kontak & Kuota Email Bersama (`/api/kontak`)
+
+Fitur formulir pesan pada halaman kontak (`/kontak`) mengirimkan pesan orang tua secara langsung ke email sekolah via endpoint `POST /api/kontak` menggunakan layanan Resend REST API.
+
+### Kuota Email Bersama & Opsi Pembatasan Laju (Rate Limiting)
+* **Kuota Bersama (*Shared Quota*)**: Paket gratis Resend menyediakan kuota 100 email/hari (3.000 email/bulan) yang dipakai bersama oleh endpoint formulir pendaftaran (`/api/daftar`) dan formulir kontak (`/api/kontak`).
+* **Opsi Pembatasan Laju Gratis dari Hosting (Mitigasi Jaringan)**:
+  Untuk mencegah penghabisan kuota akibat pengiriman berulang atau bot spam di masa mendatang, Cloudflare menyediakan fitur pembatasan laju gratis (*Free Rate Limiting Rules*) pada Cloudflare Dashboard:
+  - **Lokasi**: *Security* -> *WAF* -> *Rate limiting rules* -> *Create rule*.
+  - **Aturan Rekomendasi**:
+    - *Field*: `URI Path` starts with `/api/`
+    - *Rate*: 5 requests per 1 minute per IP address
+    - *Action*: *Block* (durasi pemblokiran 10 menit)
+  - *(Catatan: Aturan ini merupakan opsi konfigurasi eksternal di tingkat jaringan/dashboard Cloudflare dan sengaja tidak dipasang di kode aplikasi).*
 
 ---
 

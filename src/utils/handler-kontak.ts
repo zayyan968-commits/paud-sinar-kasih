@@ -1,8 +1,14 @@
 /**
  * Handler Backend untuk Endpoint POST /api/kontak
- * Memproses pengiriman pesan/pertanyaan dari halaman /kontak ke Resend REST API.
+ * Memproses pengiriman pesan/pertanyaan dari formulir kontak ke Resend REST API.
  * Mendukung Cloudflare Pages Functions dan emulator lokal Vite Dev Server.
  */
+
+import {
+  validasiKontak,
+  type KontakInput,
+  type KontakNormalized,
+} from "./validasi-kontak.ts";
 
 const SECURITY_HEADERS = {
   "Content-Type": "application/json",
@@ -19,22 +25,6 @@ export interface HandlerEnv {
   RESEND_API_KEY?: string;
   EMAIL_API_URL?: string;
   [key: string]: unknown;
-}
-
-export interface KontakInput {
-  nama?: unknown;
-  kontak?: unknown;
-  pesan?: unknown;
-  situs_web?: unknown;
-  dibuka?: unknown;
-  [key: string]: unknown;
-}
-
-export interface KontakNormalized {
-  nama: string;
-  kontak: string;
-  pesan: string;
-  emailReplyTo?: string;
 }
 
 export function escapeHtml(str: string): string {
@@ -106,70 +96,12 @@ function resolveEnv(env?: HandlerEnv): {
   };
 }
 
-export function validasiKontak(data: KontakInput): {
-  valid: boolean;
-  errors: Record<string, string>;
-  normalizedData?: KontakNormalized;
-} {
-  const errors: Record<string, string> = {};
-
-  // Validasi Nama
-  const namaStr = typeof data.nama === "string" ? data.nama.trim() : "";
-  if (!namaStr) {
-    errors.nama = "Nama lengkap wajib diisi.";
-  } else if (namaStr.length < 2) {
-    errors.nama = "Nama terlalu pendek (minimal 2 karakter).";
-  } else if (namaStr.length > 100) {
-    errors.nama = "Nama maksimal 100 karakter.";
-  }
-
-  // Validasi Kontak (WhatsApp / Email)
-  const kontakStr = typeof data.kontak === "string" ? data.kontak.trim() : "";
-  let emailReplyTo: string | undefined = undefined;
-  if (!kontakStr) {
-    errors.kontak = "Nomor WhatsApp atau alamat email wajib diisi.";
-  } else if (kontakStr.length < 5) {
-    errors.kontak = "Informasi kontak minimal 5 karakter.";
-  } else if (kontakStr.length > 100) {
-    errors.kontak = "Informasi kontak maksimal 100 karakter.";
-  } else if (kontakStr.includes("@")) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (emailRegex.test(kontakStr)) {
-      emailReplyTo = kontakStr;
-    }
-  }
-
-  // Validasi Pesan
-  const pesanStr = typeof data.pesan === "string" ? data.pesan.trim() : "";
-  if (!pesanStr) {
-    errors.pesan = "Pesan atau pertanyaan wajib diisi.";
-  } else if (pesanStr.length < 2) {
-    errors.pesan = "Pesan minimal 2 karakter.";
-  } else if (pesanStr.length > 2000) {
-    errors.pesan = "Pesan maksimal 2000 karakter.";
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return { valid: false, errors };
-  }
-
-  return {
-    valid: true,
-    errors: {},
-    normalizedData: {
-      nama: namaStr,
-      kontak: kontakStr,
-      pesan: pesanStr,
-      emailReplyTo,
-    },
-  };
-}
-
 export function renderKontakEmail(
   data: KontakNormalized,
   waktuWita: string
 ): { subject: string; text: string; html: string } {
-  const subject = `[Pesan Kontak] Pertanyaan dari ${sanitizeHeader(data.nama)}`;
+  // Subjek netral tanpa menyisipkan nama pengirim
+  const subject = "[Pesan Kontak] Pesan baru melalui website";
 
   const text = [
     "PESAN & PERTANYAAN BARU - PAUD SINAR KASIH",
@@ -233,10 +165,14 @@ export function renderKontakEmail(
   return { subject, text, html };
 }
 
-export async function handleKontakRequest(request: Request, env?: HandlerEnv): Promise<Response> {
+export async function handleKontakRequest(
+  request: Request,
+  env?: HandlerEnv,
+  isDev = false
+): Promise<Response> {
   const config = resolveEnv(env);
 
-  // 1. Metode HTTP: hanya POST
+  // 1. Metode HTTP: hanya POST (405)
   if (request.method !== "POST") {
     return new Response(JSON.stringify({ ok: false, kode: "METODE_DITOLAK" }), {
       status: 405,
@@ -249,47 +185,51 @@ export async function handleKontakRequest(request: Request, env?: HandlerEnv): P
 
   // 2. Periksa header Origin (CSRF protection)
   const origin = request.headers.get("origin");
-  if (origin) {
-    try {
-      const originUrl = new URL(origin);
-      const reqUrl = new URL(request.url);
-      const isSameHost = originUrl.host === reqUrl.host;
-      const isLocal =
-        originUrl.hostname === "localhost" ||
-        originUrl.hostname === "127.0.0.1" ||
-        originUrl.hostname.startsWith("192.168.") ||
-        originUrl.hostname.startsWith("10.") ||
-        originUrl.hostname.startsWith("172.");
+  if (!origin) {
+    return new Response(JSON.stringify({ ok: false, kode: "ORIGIN_DITOLAK" }), {
+      status: 403,
+      headers: SECURITY_HEADERS,
+    });
+  }
 
-      if (!isSameHost && !isLocal) {
-        return new Response(JSON.stringify({ ok: false, kode: "ORIGIN_DITOLAK" }), {
-          status: 403,
-          headers: SECURITY_HEADERS,
-        });
-      }
-    } catch {
+  try {
+    const originUrl = new URL(origin);
+    const reqUrl = new URL(request.url);
+    const isSameHost = originUrl.host === reqUrl.host;
+    const isDevMode = isDev || Boolean(typeof import.meta !== "undefined" && import.meta.env?.DEV);
+    const isLocal = isDevMode && (originUrl.hostname === "localhost" || originUrl.hostname === "127.0.0.1");
+
+    if (!isSameHost && !isLocal) {
       return new Response(JSON.stringify({ ok: false, kode: "ORIGIN_DITOLAK" }), {
         status: 403,
         headers: SECURITY_HEADERS,
       });
     }
+  } catch {
+    return new Response(JSON.stringify({ ok: false, kode: "ORIGIN_DITOLAK" }), {
+      status: 403,
+      headers: SECURITY_HEADERS,
+    });
   }
 
-  // 3. Content-Type: JSON atau Form
+  // 3. Content-Type: HANYA JSON (415)
   const contentType = request.headers.get("content-type") || "";
-  const isJson = contentType.toLowerCase().includes("application/json");
-  const isForm =
-    contentType.toLowerCase().includes("application/x-www-form-urlencoded") ||
-    contentType.toLowerCase().includes("multipart/form-data");
-
-  if (!isJson && !isForm) {
+  if (!contentType.toLowerCase().includes("application/json")) {
     return new Response(JSON.stringify({ ok: false, kode: "TIPE_MEDIA_DITOLAK" }), {
       status: 415,
       headers: SECURITY_HEADERS,
     });
   }
 
-  // 4. Batas ukuran badan permintaan (8 KB)
+  // 4. Batas ukuran badan permintaan (8 KB = 8192 byte) (413)
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader && parseInt(contentLengthHeader, 10) > 8192) {
+    return new Response(JSON.stringify({ ok: false, kode: "BADAN_TERLALU_BESAR" }), {
+      status: 413,
+      headers: SECURITY_HEADERS,
+    });
+  }
+
   let rawBody: string;
   try {
     rawBody = await request.text();
@@ -307,19 +247,10 @@ export async function handleKontakRequest(request: Request, env?: HandlerEnv): P
     });
   }
 
-  // 5. Parsing input data
+  // 5. Parsing input JSON
   let inputData: KontakInput;
   try {
-    if (isJson) {
-      inputData = JSON.parse(rawBody);
-    } else {
-      const params = new URLSearchParams(rawBody);
-      const obj: Record<string, string> = {};
-      params.forEach((v, k) => {
-        obj[k] = v;
-      });
-      inputData = obj;
-    }
+    inputData = JSON.parse(rawBody);
   } catch {
     return new Response(JSON.stringify({ ok: false, kode: "FORMAT_TIDAK_VALID" }), {
       status: 400,
@@ -330,7 +261,7 @@ export async function handleKontakRequest(request: Request, env?: HandlerEnv): P
   // 6. Perlindungan Spam tanpa Basis Data (Honeypot & Waktu Isian)
   const honeypotVal = inputData.situs_web;
   if (typeof honeypotVal === "string" && honeypotVal.trim().length > 0) {
-    // Spam bot terdeteksi: jawab 200 seolah sukses
+    // Spam bot terdeteksi: jawab 200 seolah sukses tanpa kirim email dan tanpa log
     return new Response(JSON.stringify({ ok: true }), {
       status: 200,
       headers: SECURITY_HEADERS,
@@ -342,17 +273,17 @@ export async function handleKontakRequest(request: Request, env?: HandlerEnv): P
   if (
     !dibukaTimestamp ||
     isNaN(dibukaTimestamp) ||
-    now - dibukaTimestamp < 1500 ||
+    now - dibukaTimestamp < 3000 ||
     now - dibukaTimestamp > 24 * 60 * 60 * 1000
   ) {
-    // Dikirim terlalu cepat (< 1.5 detik) atau sesi basi (> 24 jam)
+    // Dikirim terlalu cepat (< 3 detik) atau sesi basi (> 24 jam): jawab 200 tanpa kirim email
     return new Response(JSON.stringify({ ok: true }), {
       status: 200,
       headers: SECURITY_HEADERS,
     });
   }
 
-  // 7. Validasi Input
+  // 7. Validasi Input (Modul Validasi yang sama dengan Klien)
   const validasiRes = validasiKontak(inputData);
   if (!validasiRes.valid || !validasiRes.normalizedData) {
     console.error("[api/kontak] Error: validasi");
@@ -373,12 +304,11 @@ export async function handleKontakRequest(request: Request, env?: HandlerEnv): P
 
   // 8. Pemeriksaan Konfigurasi Server (Resend API Key & Email Penerima)
   if (!config.apiKey || !config.penerima) {
-    console.error("[api/kontak] Error: konfigurasi_belum_lengkap (EMAIL_API_KEY / EMAIL_PENERIMA belum terisi)");
+    console.error("[api/kontak] Error: konfigurasi_belum_lengkap");
     return new Response(
       JSON.stringify({
         ok: false,
         kode: "KONFIGURASI",
-        pesan: "Konfigurasi email server belum lengkap.",
       }),
       {
         status: 500,
@@ -427,16 +357,20 @@ export async function handleKontakRequest(request: Request, env?: HandlerEnv): P
       });
     }
 
-    let errBody = "";
-    try {
-      errBody = await resendRes.text();
-    } catch (_) {}
-    console.error(`[api/kontak] Error Resend (status ${resendRes.status}): ${errBody}`);
+    if (resendRes.status === 403) {
+      console.error("[api/kontak] Error: resend_403");
+    } else if (resendRes.status === 429) {
+      console.error("[api/kontak] Error: resend_429");
+    } else if (resendRes.status >= 500) {
+      console.error("[api/kontak] Error: resend_500");
+    } else {
+      console.error("[api/kontak] Error: resend_gagal");
+    }
+
     return new Response(
       JSON.stringify({
         ok: false,
         kode: "GAGAL_KIRIM",
-        status: resendRes.status,
       }),
       {
         status: 502,
@@ -446,7 +380,7 @@ export async function handleKontakRequest(request: Request, env?: HandlerEnv): P
   } catch (err: unknown) {
     clearTimeout(timeoutId);
     const isTimeout = err instanceof Error && err.name === "AbortError";
-    console.error(`[api/kontak] Error: ${isTimeout ? "resend_timeout" : "resend_network_error"}`);
+    console.error(`[api/kontak] Error: ${isTimeout ? "resend_timeout" : "resend_gagal"}`);
     return new Response(
       JSON.stringify({
         ok: false,
