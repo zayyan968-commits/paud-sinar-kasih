@@ -54,10 +54,15 @@ const currentPath = normalizePath(Astro.url.pathname);
         class="hidden lg:flex items-center gap-0.5 xl:gap-1 relative py-1 shrink-0"
         aria-label="Navigasi Utama"
       >
-        <!-- Elemen Garis Bawah Oranye Mengambang (Gliding Indicator) -->
+        <!-- Elemen Outline Mengambang & Bergeser (Sliding Outline Indicator) -->
+        <span
+          id="nav-sliding-outline"
+          class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-xl border border-amber-300 bg-amber-50/80 shadow-2xs opacity-0 transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] z-0"
+        ></span>
+        <!-- Elemen Garis Bawah Aksen Oranye Mengambang (Gliding Accent Line) -->
         <span
           id="nav-sliding-line"
-          class="pointer-events-none absolute bottom-0.5 left-0 h-[2.5px] rounded-full bg-amber-500 opacity-0 transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] z-10"
+          class="pointer-events-none absolute bottom-1.5 left-0 h-[2.5px] rounded-full bg-amber-500 opacity-0 transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] z-10"
         ></span>
 
         {navLinks.map((link) => {
@@ -69,10 +74,10 @@ const currentPath = normalizePath(Astro.url.pathname);
               data-nav-item
               data-active={isActive ? "true" : "false"}
               aria-current={isActive ? "page" : undefined}
-              class={`relative z-10 px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-small font-medium whitespace-nowrap shrink-0 transition-colors duration-200 hover:text-amber-700 hover:bg-amber-50/50 focus-visible:outline-2 focus-visible:outline-amber-500 ${
+              class={`relative z-10 px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-small font-medium whitespace-nowrap shrink-0 transition-colors duration-200 select-none active:scale-95 focus-visible:outline-2 focus-visible:outline-amber-500 ${
                 isActive
                   ? "text-amber-800 font-semibold"
-                  : "text-slate-600"
+                  : "text-slate-600 hover:text-amber-800"
               }`}
             >
               {link.label}
@@ -83,10 +88,10 @@ const currentPath = normalizePath(Astro.url.pathname);
         <!-- Tombol Aksi Kontak (Amber Interaktif) -->
         <a
           href="/kontak"
-          class="relative z-10 ml-2 xl:ml-3 inline-flex items-center justify-center gap-1.5 px-3.5 xl:px-4 py-2 text-small font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-xl shadow-xs hover:shadow-md hover:shadow-amber-500/25 btn-interactive focus-visible:outline-2 focus-visible:outline-amber-500 shrink-0 whitespace-nowrap group"
+          class="relative z-10 ml-2 xl:ml-3 inline-flex items-center justify-center gap-1.5 px-3.5 xl:px-4 py-2 text-small font-semibold text-white bg-amber-500 hover:bg-amber-600 active:scale-95 rounded-xl shadow-xs hover:shadow-md hover:shadow-amber-500/25 btn-interactive focus-visible:outline-2 focus-visible:outline-amber-500 shrink-0 whitespace-nowrap group transition-all"
         >
           <span>Hubungi Sekolah</span>
-          <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">→</span>
+          <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
         </a>
       </nav>
 
@@ -176,33 +181,46 @@ const currentPath = normalizePath(Astro.url.pathname);
 
 <script>
   function initNavbarInteractions() {
-    // 1. Desktop Gliding Indicator Underline
+    // 1. Desktop Gliding Outline & Underline Indicator
     const nav = document.getElementById("desktop-nav");
+    const outline = document.getElementById("nav-sliding-outline");
     const line = document.getElementById("nav-sliding-line");
     const items = nav ? Array.from(nav.querySelectorAll<HTMLAnchorElement>("[data-nav-item]")) : [];
 
-    if (nav && line && items.length > 0) {
+    if (nav && items.length > 0) {
       let activeItem = items.find((el) => el.getAttribute("data-active") === "true") || items[0];
 
       function moveIndicatorTo(target: HTMLElement, isHover = false) {
-        if (!nav || !line) return;
+        if (!nav) return;
         const navRect = nav.getBoundingClientRect();
         const itemRect = target.getBoundingClientRect();
 
         const left = itemRect.left - navRect.left;
         const width = itemRect.width;
 
-        const linePadding = 10;
-        const lineWidth = Math.max(width - linePadding * 2, 20);
-        const lineLeft = left + linePadding;
+        // Animasikan outline / pill yang membungkus teks menu
+        if (outline) {
+          outline.style.width = `${width}px`;
+          outline.style.transform = `translateX(${left}px)`;
+          outline.style.opacity = "1";
+        }
 
-        line.style.width = `${lineWidth}px`;
-        line.style.transform = `translateX(${lineLeft}px)`;
-        line.style.opacity = isHover ? "0.85" : "1";
+        // Animasikan garis bawah aksen oranye
+        if (line) {
+          const linePadding = 10;
+          const lineWidth = Math.max(width - linePadding * 2, 20);
+          const lineLeft = left + linePadding;
+
+          line.style.width = `${lineWidth}px`;
+          line.style.transform = `translateX(${lineLeft}px)`;
+          line.style.opacity = isHover ? "0.9" : "1";
+        }
       }
 
       requestAnimationFrame(() => {
-        moveIndicatorTo(activeItem, false);
+        if (activeItem) {
+          moveIndicatorTo(activeItem, false);
+        }
       });
 
       items.forEach((item) => {
@@ -217,11 +235,15 @@ const currentPath = normalizePath(Astro.url.pathname);
       });
 
       nav.addEventListener("mouseleave", () => {
-        moveIndicatorTo(activeItem, false);
+        if (activeItem) {
+          moveIndicatorTo(activeItem, false);
+        }
       });
 
       window.addEventListener("resize", () => {
-        moveIndicatorTo(activeItem, false);
+        if (activeItem) {
+          moveIndicatorTo(activeItem, false);
+        }
       });
     }
 

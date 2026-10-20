@@ -36,7 +36,54 @@ const kegiatanTerbaru = kegiatanList.slice(0, 6);
 const db = await getDb();
 const pengaturan = await getPengaturanPendaftaran(db);
 const jendelaPendaftaran = isJendelaPendaftaranBuka(pengaturan);
-const adaPengumuman = Boolean(pengaturan.pengumuman_isi && pengaturan.pengumuman_isi.trim());
+const adaPengumuman = Boolean(
+  (pengaturan.pengumuman_isi && pengaturan.pengumuman_isi.trim()) ||
+  (pengaturan.pengumuman_judul && pengaturan.pengumuman_judul.trim())
+);
+const tampilkanPendaftaran = adaPengumuman || jendelaPendaftaran.buka;
+const pengumumanJudul =
+  pengaturan.pengumuman_judul && pengaturan.pengumuman_judul.trim()
+    ? pengaturan.pengumuman_judul
+    : "Penerimaan Murid Baru PAUD Sinar Kasih";
+const pengumumanIsi =
+  pengaturan.pengumuman_isi && pengaturan.pengumuman_isi.trim()
+    ? pengaturan.pengumuman_isi
+    : "PAUD Sinar Kasih membuka pendaftaran peserta didik baru untuk Kelompok Bermain (KB) dan Taman Kanak-Kanak (TK). Kami siap mendampingi putra-putri Anda bertumbuh ceria dalam kasih.";
+
+// Helper metadata keunggulan edukatif autentik (anti-AI slop)
+function getKeunggulanMeta(judul: string, index: number) {
+  const lower = judul.toLowerCase();
+  if (lower.includes("english")) {
+    return {
+      kategori: "Bahasa & Percaya Diri",
+      sorotan: "Lagu interaktif, cerita bilingual ceria, dan percakapan kontekstual.",
+      nomor: "01",
+      iconType: "english" as const,
+    };
+  }
+  if (lower.includes("extracurricular") || lower.includes("ekstrakurikuler")) {
+    return {
+      kategori: "Kreativitas & Minat",
+      sorotan: "Penyaluran motorik halus, eksplorasi seni rupa, gerak, dan kreasi anak.",
+      nomor: "02",
+      iconType: "art" as const,
+    };
+  }
+  if (lower.includes("play") || lower.includes("bermain")) {
+    return {
+      kategori: "Metode Belajar Bermakna",
+      sorotan: "Fondasi logika, kemandirian emosional, dan kemampuan sosial sejak dini.",
+      nomor: "03",
+      iconType: "play" as const,
+    };
+  }
+  return {
+    kategori: "Fokus Pembelajaran",
+    sorotan: "Pendampingan guru berdedikasi dengan pendekatan penuh kasih.",
+    nomor: String(index + 1).padStart(2, "0"),
+    iconType: "play" as const,
+  };
+}
 ---
 
 <Layout title="Beranda | PAUD Sinar Kasih" preloadFontDisplay>
@@ -130,46 +177,139 @@ const adaPengumuman = Boolean(pengaturan.pengumuman_isi && pengaturan.pengumuman
     </div>
   </section>
 
-  <!-- Pengumuman Pendaftaran (Jika Diisi di Pengaturan D1) -->
-  {adaPengumuman && (
-    <section class="py-6 sm:py-8 bg-amber-50/60 border-b border-amber-200/80" aria-label="Pengumuman Sekolah">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6">
-        <div class="bg-white rounded-2xl p-6 sm:p-7 border border-amber-300 shadow-xs space-y-3">
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300">
-              Pengumuman
-            </span>
-            {pengaturan.pengumuman_judul && (
-              <h2 class="text-subtitle font-bold text-slate-900">
-                {pengaturan.pengumuman_judul}
-              </h2>
-            )}
+  <!-- 1.5. Banner Penerimaan Murid Baru & Pengumuman Resmi Sekolah -->
+  {tampilkanPendaftaran && (
+    <section class="py-8 sm:py-12 bg-gradient-to-b from-amber-50/70 via-white to-amber-50/40 border-b border-amber-200/80" aria-label="Penerimaan Murid Baru">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 reveal">
+        <div class="relative bg-white rounded-3xl p-6 sm:p-9 border-2 border-amber-300 shadow-sm space-y-6">
+          
+          <!-- Top Row: Status Pill & Academic Year -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              {jendelaPendaftaran.buka ? (
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs">
+                  <span class="relative flex h-2 w-2" aria-hidden="true">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+                  </span>
+                  <span>PENDAFTARAN DIBUKA</span>
+                </span>
+              ) : (
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300">
+                  <span class="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+                  <span>PENGUMUMAN RESMI</span>
+                </span>
+              )}
+              
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                Tahun Ajaran Baru
+              </span>
+            </div>
+
+            <div class="text-xs font-medium text-slate-500">
+              {jendelaPendaftaran.buka ? "Daring & Langsung di Sekolah" : "Informasi Terkini"}
+            </div>
           </div>
-          <p class="text-copy text-slate-700 leading-relaxed whitespace-pre-line">
-            {pengaturan.pengumuman_isi}
-          </p>
-          {jendelaPendaftaran.buka ? (
-            <div class="pt-2">
-              <a
-                href="/daftar"
-                class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-small shadow-xs transition"
-              >
-                <span>Daftar Sekarang</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
+
+          <!-- Title & Copy -->
+          <div class="space-y-2.5">
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              {pengumumanJudul}
+            </h2>
+            <p class="text-copy text-slate-700 leading-relaxed whitespace-pre-line max-w-3xl">
+              {pengumumanIsi}
+            </p>
+          </div>
+
+          <!-- Quick Highlight Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-amber-200/70 text-amber-950 font-bold flex items-center justify-center shrink-0 text-small">
+                KB
+              </span>
+              <div class="text-left">
+                <span class="text-small font-bold text-slate-900 block leading-tight">Kelompok Bermain</span>
+                <span class="text-xs text-slate-600">Usia 3 – 4 Tahun</span>
+              </div>
             </div>
-          ) : (
-            <div class="pt-3 border-t border-slate-100 text-small text-slate-600">
-              <p class="italic leading-relaxed">{pengaturan.pesan_tutup}</p>
+
+            <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-amber-200/70 text-amber-950 font-bold flex items-center justify-center shrink-0 text-small">
+                TK
+              </span>
+              <div class="text-left">
+                <span class="text-small font-bold text-slate-900 block leading-tight">Taman Kanak-Kanak</span>
+                <span class="text-xs text-slate-600">Usia 5 – 6 Tahun</span>
+              </div>
             </div>
-          )}
+
+            <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-amber-200/70 text-amber-950 font-bold flex items-center justify-center shrink-0 text-xs">
+                WITA
+              </span>
+              <div class="text-left">
+                <span class="text-small font-bold text-slate-900 block leading-tight">Waktu Belajar</span>
+                <span class="text-xs text-slate-600">08.00 – 11.00 WITA</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action CTA Row -->
+          <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3">
+            {jendelaPendaftaran.buka ? (
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+                <a
+                  href="/daftar"
+                  class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold text-small shadow-xs hover:shadow-md transition"
+                >
+                  <span>Daftar Daring Sekarang</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 active:scale-95 text-slate-800 hover:text-amber-700 font-semibold text-small border border-slate-200 hover:border-amber-300 transition"
+                >
+                  <svg class="w-4 h-4 fill-emerald-600 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
+                  </svg>
+                  <span>Konsultasi WhatsApp</span>
+                </a>
+              </div>
+            ) : (
+              <div class="w-full space-y-3">
+                <p class="text-small text-slate-600 italic">
+                  {pengaturan.pesan_tutup}
+                </p>
+                <div>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-small shadow-xs transition"
+                  >
+                    <span>Hubungi WhatsApp Sekolah</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </a>
+                </div>
+              </div>
+            )}
+
+            <div class="text-xs text-slate-500 flex items-center gap-1.5">
+              <span>Biaya terjangkau & transparan</span>
+              <span>•</span>
+              <span>Penerimaan berkala</span>
+            </div>
+          </div>
+
         </div>
       </div>
     </section>
   )}
 
   <!-- 2. Sambutan Kepala Sekolah -->
-  <section class="py-14 sm:py-20 bg-white">
+  <section class="py-10 sm:py-14 bg-white">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 reveal">
       <div class="bg-amber-50/60 rounded-2xl p-6 sm:p-10 border border-amber-200/80 shadow-xs">
         <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8">
@@ -208,11 +348,11 @@ const adaPengumuman = Boolean(pengaturan.pengumuman_isi && pengaturan.pengumuman
   </section>
 
   <!-- 3. Keunggulan Utama Sekolah (Tata Letak Seragam & Berimbang) -->
-  <section class="py-16 sm:py-24 bg-slate-50 border-y border-slate-200/80">
+  <section class="py-10 sm:py-14 bg-slate-50 border-y border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
       
       <!-- Judul Bagian -->
-      <div class="max-w-3xl mb-10 reveal">
+      <div class="max-w-3xl mb-6 sm:mb-8 reveal">
         <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight leading-snug">
           Keunggulan PAUD Sinar Kasih
         </h2>
@@ -223,28 +363,73 @@ const adaPengumuman = Boolean(pengaturan.pengumuman_isi && pengaturan.pengumuman
 
       <!-- Grid Seragam: Kolom Sama Lebar, Terpusat Jika Baris Terakhir Tidak Penuh -->
       <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)]">
-        {keunggulan.map((item) => (
-          <div class="bg-white rounded-3xl p-7 sm:p-8 border border-slate-200/90 hover:border-amber-400 hover:shadow-md transition-colors duration-200 shadow-2xs flex flex-col justify-between reveal">
-            <div class="space-y-3">
-              <div class="w-10 h-10 rounded-xl bg-amber-100/80 border border-amber-200/80 text-amber-900 font-bold flex items-center justify-center font-mono text-[15px] shadow-2xs">
-                ★
+        {keunggulan.map((item, index) => {
+          const meta = getKeunggulanMeta(item.judul, index);
+          return (
+            <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 hover:border-amber-400 hover:shadow-md transition-all duration-200 shadow-2xs flex flex-col justify-between reveal">
+              <div class="space-y-4">
+                <!-- Baris Atas: Badge Kategori & Penomoran Elegan -->
+                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200/80">
+                    {meta.kategori}
+                  </span>
+                  <span class="font-display font-extrabold text-amber-400 text-lg leading-none" aria-hidden="true">
+                    {meta.nomor}
+                  </span>
+                </div>
+
+                <!-- Ikon Tematik & Judul -->
+                <div class="space-y-2">
+                  <div class="flex items-center gap-2.5 text-amber-600">
+                    {meta.iconType === "english" && (
+                      <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current shrink-0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        <path d="M7 9h2m-2 3h4" stroke-width="1.75" />
+                      </svg>
+                    )}
+                    {meta.iconType === "art" && (
+                      <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current shrink-0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z" />
+                        <circle cx="7.5" cy="11.5" r="1.5" fill="currentColor" stroke="none" />
+                        <circle cx="10.5" cy="7.5" r="1.5" fill="currentColor" stroke="none" />
+                        <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor" stroke="none" />
+                        <circle cx="17.5" cy="13.5" r="1.5" fill="currentColor" stroke="none" />
+                      </svg>
+                    )}
+                    {meta.iconType === "play" && (
+                      <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current shrink-0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                        <circle cx="17.5" cy="17.5" r="3.5" />
+                      </svg>
+                    )}
+                    <h3 class="text-subtitle font-bold text-slate-900 tracking-tight leading-snug">
+                      {item.judul}
+                    </h3>
+                  </div>
+
+                  <p class="text-slate-600 text-copy leading-relaxed">
+                    {item.deskripsi}
+                  </p>
+                </div>
               </div>
-              <h3 class="text-subtitle font-bold text-slate-900 tracking-tight">
-                {item.judul}
-              </h3>
-              <p class="text-slate-600 text-copy leading-relaxed">
-                {item.deskripsi}
-              </p>
+
+              <!-- Poin Sorotan Edukasi di Bagian Bawah -->
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-500 font-medium leading-relaxed">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-1.5" aria-hidden="true"></span>
+                <span>{meta.sorotan}</span>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   </section>
 
   <!-- 4. Section Kegiatan Sekolah (Terbaru & Dokumentasi Nyata) -->
-  <section class="py-16 sm:py-24 bg-white border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+  <section class="py-10 sm:py-14 bg-white border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8">
       
       <!-- Header Bagian Kegiatan -->
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal">
@@ -272,11 +457,11 @@ const adaPengumuman = Boolean(pengaturan.pengumuman_isi && pengaturan.pengumuman
         ))}
       </div>
 
-      <!-- Tombol Aksi di Bawah Grid -->
-      <div class="text-center pt-4 reveal">
+      <!-- Tombol Aksi di Bawah Grid (Jarak Ringkas & Terhubung) -->
+      <div class="text-center mt-6 reveal">
         <a
           href="/kegiatan"
-          class="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow-xs transition-colors text-small"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold rounded-xl shadow-xs hover:shadow-md transition text-small"
         >
           <span>Lihat Semua Kegiatan Sekolah</span>
           <span>→</span>
@@ -287,9 +472,9 @@ const adaPengumuman = Boolean(pengaturan.pengumuman_isi && pengaturan.pengumuman
   </section>
 
   <!-- 5. Highlight Program Belajar -->
-  <section class="py-16 sm:py-20 bg-slate-50 border-b border-slate-200/80">
+  <section class="py-8 sm:py-12 bg-slate-50 border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4 reveal">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-3 reveal">
         <div>
           <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
             Program Kelompok Belajar
@@ -307,7 +492,7 @@ const adaPengumuman = Boolean(pengaturan.pengumuman_isi && pengaturan.pengumuman
       <!-- Tampilan Satu Baris Ringkas: Nama, Usia, Jadwal -->
       <a
         href="/program"
-        class="block p-6 sm:p-8 bg-white hover:bg-amber-50/50 border border-slate-200/90 hover:border-amber-300 rounded-2xl transition-colors duration-200 group reveal"
+        class="block p-5 sm:p-7 bg-white hover:bg-amber-50/50 border border-slate-200/90 hover:border-amber-300 rounded-2xl transition-colors duration-200 group reveal"
       >
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1">
@@ -333,8 +518,8 @@ const adaPengumuman = Boolean(pengaturan.pengumuman_isi && pengaturan.pengumuman
   </section>
 
   <!-- 6. Section Lokasi dan Kontak (di Atas Footer) -->
-  <section class="py-16 sm:py-24 bg-white">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10 reveal">
+  <section class="py-10 sm:py-14 bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8 reveal">
       <div>
         <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
           Lokasi & Kontak Sekolah
