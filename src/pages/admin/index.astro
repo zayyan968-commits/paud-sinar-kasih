@@ -7,6 +7,7 @@ import {
   getPengaturanPendaftaran,
   isJendelaPendaftaranBuka,
   getPendaftarList,
+  getNowWita,
 } from "../../lib/pendaftar";
 
 export const prerender = false;
@@ -31,6 +32,7 @@ const pengaturan = await getPengaturanPendaftaran(db);
 const jendela = isJendelaPendaftaranBuka(pengaturan);
 const pendaftarData = await getPendaftarList(db, { limit: 1 });
 const { statusCounts } = pendaftarData;
+const nowWita = getNowWita();
 
 function getTautanAdmin(tipe: string, tunggal: boolean): string {
   if (tunggal) {
@@ -62,225 +64,442 @@ function getTautanSitus(tipe: string): string {
       return "/";
   }
 }
+
+// Helper pengelompokan modul untuk tab interaktif
+function getKategoriModul(tipe: string): "identitas" | "akademik" | "dokumentasi" {
+  if (["profilSekolah", "visiMisi", "keunggulan"].includes(tipe)) return "identitas";
+  if (["programBelajar", "programKegiatan", "guru"].includes(tipe)) return "akademik";
+  return "dokumentasi";
+}
 ---
 
 <AdminLayout title="Dashboard" activeNav="dashboard">
-  <!-- Ringkasan Sambutan -->
-  <div class="mb-8 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <h1 class="text-[20px] sm:text-[24px] font-bold text-[#0F172A] tracking-tight">
-          Pusat Pengelolaan Konten & Pendaftaran
+  
+  <!-- Banner Selamat Datang & Status Sistem -->
+  <div class="mb-8 bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-2xs space-y-6">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      
+      <!-- Sapaan & Deskripsi -->
+      <div class="space-y-2 max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-small font-bold bg-amber-100 text-amber-950 border border-amber-300">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span>Dashboard Administrator</span>
+          </span>
+          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-small font-medium bg-slate-100 text-slate-700 border border-slate-200">
+            <span>WITA:</span>
+            <strong class="text-slate-900">{nowWita.dateStr} &bull; {nowWita.timeStr}</strong>
+          </span>
+        </div>
+
+        <h1 class="text-section-title font-extrabold text-[#0F172A] tracking-tight">
+          Pusat Pengelolaan Konten &amp; Pendaftaran
         </h1>
-        <p class="text-[15px] text-slate-600 mt-1">
-          Perubahan konten dan status pendaftaran langsung aktif pada website secara langsung tanpa build ulang.
+        <p class="text-[15px] sm:text-copy text-slate-600 leading-relaxed">
+          Semua pembaruan data tersimpan di basis data Cloudflare D1 dan langsung terefleksi ke website publik secara instan tanpa perlu proses build ulang.
         </p>
       </div>
 
-      <!-- Info Penyimpanan Foto di D1 -->
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4 text-left sm:text-right flex-shrink-0">
-        <div class="text-[13px] font-semibold text-slate-500 uppercase tracking-wider">
-          Penyimpanan Media D1
-        </div>
-        <div class="text-[16px] font-bold text-slate-900 mt-0.5">
-          {mediaStats.formattedSize} <span class="text-slate-400 font-normal">({mediaStats.totalFoto} foto)</span>
-        </div>
+      <!-- Pintasan Aksi Cepat (Quick Action Buttons) -->
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <a
+          href="/admin/kegiatan/baru"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-small shadow-xs transition cursor-pointer"
+        >
+          <span>+ Tambah Kegiatan</span>
+        </a>
+        <a
+          href="/admin/guru/baru"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-small border border-slate-200 shadow-xs transition cursor-pointer"
+        >
+          <span>+ Tambah Guru</span>
+        </a>
+        <a
+          href="/admin/pengaturan"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-small border border-slate-200 transition cursor-pointer"
+        >
+          <span>Pengaturan Pendaftaran</span>
+        </a>
       </div>
+
     </div>
   </div>
 
-  <!-- Widget Ringkasan Pendaftaran Murid Baru -->
-  <section class="mb-8" aria-labelledby="heading-pendaftaran">
-    <div class="flex items-center justify-between gap-2 mb-4">
-      <h2 id="heading-pendaftaran" class="text-[18px] font-bold text-[#0F172A]">
-        Pendaftaran Murid Baru
-      </h2>
+  <!-- Widget Statistik Pendaftaran & Media D1 -->
+  <section class="mb-10 space-y-4" aria-labelledby="heading-pendaftaran">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+        <h2 id="heading-pendaftaran" class="text-subtitle font-bold text-[#0F172A]">
+          Status Pendaftaran &amp; Penyimpanan Media
+        </h2>
+      </div>
       <a
         href="/admin/pengaturan"
-        class="text-[14px] text-amber-800 hover:text-amber-900 font-semibold underline underline-offset-2"
+        class="text-[15px] text-amber-800 hover:text-amber-900 font-semibold underline underline-offset-2"
       >
-        Ubah Pengaturan &rarr;
+        Ubah Pengaturan Buka-Tutup &rarr;
       </a>
     </div>
 
-    <!-- Peringatan jika ada email belum terkirim -->
+    <!-- Peringatan jika ada arsip email yang belum terkirim -->
     {statusCounts.emailBelumTerkirim > 0 && (
-      <div class="mb-4 bg-amber-50 border border-amber-300 rounded-xl p-4 text-[15px] text-amber-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
-        <div class="flex items-start sm:items-center gap-2.5">
-          <span class="text-[18px]">⚠️</span>
-          <span>
-            <strong>Perhatian:</strong> Terdapat <strong>{statusCounts.emailBelumTerkirim}</strong> data pendaftar dengan arsip email belum terkirim ke sekolah.
-          </span>
+      <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 sm:p-5 text-small text-amber-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-8 h-8 rounded-xl bg-amber-200 text-amber-900 flex items-center justify-center shrink-0 font-bold">
+            !
+          </div>
+          <div>
+            <strong class="font-bold">Perhatian Khusus Email:</strong> Terdapat <strong>{statusCounts.emailBelumTerkirim}</strong> data pendaftar dengan arsip email yang belum berhasil terkirim ke sekolah.
+          </div>
         </div>
         <a
           href="/admin/pendaftar"
-          class="inline-flex items-center text-[14px] font-bold text-amber-950 bg-amber-200 hover:bg-amber-300 px-3 py-1.5 rounded-lg shrink-0 transition-colors"
+          class="inline-flex items-center text-small font-bold text-amber-950 bg-amber-200 hover:bg-amber-300 px-4 py-2 rounded-xl shrink-0 transition"
         >
           Lihat Pendaftar &rarr;
         </a>
       </div>
     )}
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Status Jendela Pendaftaran -->
-      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="text-[13px] font-semibold text-slate-500 uppercase tracking-wider">
-            Status Penerimaan
-          </div>
-          <div class="mt-2 flex items-center gap-2">
-            <span class={`w-3 h-3 rounded-full ${jendela.buka ? "bg-emerald-500" : "bg-red-500"}`}></span>
-            <span class="text-[18px] font-bold text-slate-900">
-              {jendela.buka ? "Sedang Dibuka" : "Sedang Ditutup"}
+    <!-- Grid Kartu Metrik Interaktif (4 Kolom Seragam) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      
+      <!-- Kartu 1: Status Jendela Penerimaan -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs flex flex-col justify-between hover:border-amber-300 transition duration-200">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-bold text-slate-500 uppercase tracking-wider">
+              Status Penerimaan
             </span>
+            <span class={`w-2.5 h-2.5 rounded-full ${jendela.buka ? "bg-emerald-500 animate-pulse" : "bg-red-500"}`}></span>
           </div>
-          <p class="text-[14px] text-slate-600 mt-1">
-            {pengaturan.mulai || pengaturan.selesai
-              ? `Periode: ${pengaturan.mulai || "Awal"} s/d ${pengaturan.selesai || "Selesai"} (WITA)`
-              : "Berdasarkan saklar pendaftaran"}
-          </p>
+
+          <div>
+            <div class={`text-[20px] font-extrabold ${jendela.buka ? "text-emerald-700" : "text-red-700"}`}>
+              {jendela.buka ? "Sedang Dibuka" : "Sedang Ditutup"}
+            </div>
+            <p class="text-[14px] text-slate-600 mt-1 leading-relaxed">
+              {pengaturan.mulai || pengaturan.selesai
+                ? `Periode: ${pengaturan.mulai || "Awal"} s/d ${pengaturan.selesai || "Selesai"}`
+                : "Berdasarkan saklar pendaftaran"}
+            </p>
+          </div>
         </div>
-        <div class="pt-4 mt-auto border-t border-slate-100 flex items-center justify-between">
+
+        <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-small">
           <a
             href="/daftar"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-[14px] text-slate-500 hover:text-slate-800 underline underline-offset-2"
+            class="text-slate-500 hover:text-slate-800 underline underline-offset-2"
           >
             Formulir publik &nearr;
           </a>
           <a
             href="/admin/pengaturan"
-            class="text-[14px] font-semibold text-amber-700 hover:text-amber-800"
+            class="font-bold text-amber-700 hover:text-amber-800"
           >
-            Ubah
+            Ubah &rarr;
           </a>
         </div>
       </div>
 
-      <!-- Total Pendaftar -->
-      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="text-[13px] font-semibold text-slate-500 uppercase tracking-wider">
-            Total Pendaftar
+      <!-- Kartu 2: Total Pendaftar -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs flex flex-col justify-between hover:border-amber-300 transition duration-200">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-bold text-slate-500 uppercase tracking-wider">
+              Total Pendaftar
+            </span>
+            <span class="text-small font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+              D1 DB
+            </span>
           </div>
-          <div class="mt-2 text-[28px] font-extrabold text-slate-900 leading-none">
-            {statusCounts.semua}
+
+          <div>
+            <div class="text-[32px] font-extrabold text-slate-900 leading-none">
+              {statusCounts.semua}
+            </div>
+            <p class="text-[14px] text-slate-600 mt-1.5">
+              Semua calon murid yang mendaftar
+            </p>
           </div>
-          <p class="text-[14px] text-slate-600 mt-1.5">
-            Semua calon murid yang mendaftar
-          </p>
         </div>
-        <div class="pt-4 mt-auto border-t border-slate-100">
+
+        <div class="pt-4 mt-4 border-t border-slate-100 text-small">
           <a
             href="/admin/pendaftar"
-            class="text-[14px] font-semibold text-amber-700 hover:text-amber-800"
+            class="font-bold text-amber-700 hover:text-amber-800 flex items-center justify-between"
           >
-            Lihat semua pendaftar &rarr;
+            <span>Buka daftar pendaftar</span>
+            <span>&rarr;</span>
           </a>
         </div>
       </div>
 
-      <!-- Pendaftar Baru (Perlu Tindak Lanjut) -->
-      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="text-[13px] font-semibold text-slate-500 uppercase tracking-wider">
-            Status Baru
+      <!-- Kartu 3: Status Baru (Menunggu Kontak) -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs flex flex-col justify-between hover:border-amber-300 transition duration-200">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-bold text-slate-500 uppercase tracking-wider">
+              Pendaftar Baru
+            </span>
+            {statusCounts.baru > 0 && (
+              <span class="text-[12px] font-extrabold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full animate-bounce">
+                Perlu Ditindak
+              </span>
+            )}
           </div>
-          <div class="mt-2 text-[28px] font-extrabold text-amber-600 leading-none">
-            {statusCounts.baru}
+
+          <div>
+            <div class="text-[32px] font-extrabold text-amber-600 leading-none">
+              {statusCounts.baru}
+            </div>
+            <p class="text-[14px] text-slate-600 mt-1.5">
+              Menunggu konfirmasi atau kontak WA
+            </p>
           </div>
-          <p class="text-[14px] text-slate-600 mt-1.5">
-            Menunggu konfirmasi atau kontak
-          </p>
         </div>
-        <div class="pt-4 mt-auto border-t border-slate-100">
+
+        <div class="pt-4 mt-4 border-t border-slate-100 text-small">
           <a
             href="/admin/pendaftar?status=baru"
-            class="text-[14px] font-semibold text-amber-700 hover:text-amber-800"
+            class="font-bold text-amber-700 hover:text-amber-800 flex items-center justify-between"
           >
-            Filter status baru &rarr;
+            <span>Filter pendaftar baru</span>
+            <span>&rarr;</span>
           </a>
         </div>
       </div>
 
-      <!-- Selesai Diproses -->
-      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="text-[13px] font-semibold text-slate-500 uppercase tracking-wider">
-            Dihubungi & Selesai
+      <!-- Kartu 4: Penyimpanan Media Foto D1 -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs flex flex-col justify-between hover:border-amber-300 transition duration-200">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-bold text-slate-500 uppercase tracking-wider">
+              Media D1 Storage
+            </span>
+            <span class="text-small font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+              WebP
+            </span>
           </div>
-          <div class="mt-2 text-[28px] font-extrabold text-emerald-600 leading-none">
-            {statusCounts.dihubungi + statusCounts.selesai}
+
+          <div>
+            <div class="text-[24px] font-extrabold text-slate-900 leading-tight">
+              {mediaStats.formattedSize}
+            </div>
+            <p class="text-[14px] text-slate-600 mt-1">
+              {mediaStats.totalFoto} foto tersimpan &bull; Rute /media/*
+            </p>
           </div>
-          <p class="text-[14px] text-slate-600 mt-1.5">
-            {statusCounts.dihubungi} dihubungi • {statusCounts.selesai} selesai
-          </p>
         </div>
-        <div class="pt-4 mt-auto border-t border-slate-100">
-          <a
-            href="/admin/pendaftar"
-            class="text-[14px] font-semibold text-amber-700 hover:text-amber-800"
-          >
-            Buka daftar &rarr;
-          </a>
+
+        <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-small text-slate-500">
+          <span>Cache Publik Aktif</span>
+          <span class="text-emerald-700 font-bold">100% Bebas Biaya</span>
         </div>
       </div>
+
     </div>
   </section>
 
-  <!-- Grid Menu Kelola Konten Seragam -->
-  <section aria-labelledby="heading-konten">
-    <h2 id="heading-konten" class="text-[18px] font-bold text-[#0F172A] mb-4">
-      Jenis Konten Website
-    </h2>
+  <!-- Bagian 9 Modul Konten Website dengan Pencarian & Filter Kategori Interaktif -->
+  <section class="space-y-6" aria-labelledby="heading-konten">
+    
+    <!-- Header Bagian Konten & Bilah Kontrol Interaktif -->
+    <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 id="heading-konten" class="text-subtitle font-bold text-[#0F172A]">
+            Modul Konten Website ({KONTEN_DEFINISI.length} Modul)
+          </h2>
+          <p class="text-small text-slate-500 mt-0.5">
+            Kelola teks, foto, dan informasi sekolah yang tampil pada halaman publik.
+          </p>
+        </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Input Pencarian Modul Cepat -->
+        <div class="relative w-full sm:w-72">
+          <input
+            type="search"
+            id="modul-search-input"
+            placeholder="Cari modul konten..."
+            class="w-full px-4 py-2 pl-9 rounded-xl border border-slate-200 text-small text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100 transition"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Filter Kategori Modul Interaktif -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100" id="modul-filter-tabs">
+        <button
+          type="button"
+          data-modul-tab="semua"
+          class="modul-tab-btn active px-3.5 py-1.5 rounded-xl text-small font-bold transition cursor-pointer bg-amber-500 text-white shadow-2xs"
+        >
+          Semua Modul ({KONTEN_DEFINISI.length})
+        </button>
+        <button
+          type="button"
+          data-modul-tab="identitas"
+          class="modul-tab-btn px-3.5 py-1.5 rounded-xl text-small font-bold transition cursor-pointer bg-slate-50 text-slate-700 hover:bg-amber-50 border border-slate-200"
+        >
+          Identitas &amp; Profil (3)
+        </button>
+        <button
+          type="button"
+          data-modul-tab="akademik"
+          class="modul-tab-btn px-3.5 py-1.5 rounded-xl text-small font-bold transition cursor-pointer bg-slate-50 text-slate-700 hover:bg-amber-50 border border-slate-200"
+        >
+          Akademik &amp; Guru (3)
+        </button>
+        <button
+          type="button"
+          data-modul-tab="dokumentasi"
+          class="modul-tab-btn px-3.5 py-1.5 rounded-xl text-small font-bold transition cursor-pointer bg-slate-50 text-slate-700 hover:bg-amber-50 border border-slate-200"
+        >
+          Dokumentasi &amp; Kontak (3)
+        </button>
+      </div>
+    </div>
+
+    <!-- Grid Kartu Modul Konten Seragam -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="modul-cards-grid">
       {KONTEN_DEFINISI.map((item, index) => {
         const jumlah = countMap[item.tipe] || 0;
         const targetUrl = getTautanAdmin(item.tipe, item.tunggal);
         const situsUrl = getTautanSitus(item.tipe);
+        const kategori = getKategoriModul(item.tipe);
 
         return (
-          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between h-full">
+          <div
+            data-modul-card
+            data-kategori={kategori}
+            data-search-text={`${item.label} ${item.deskripsi} ${item.tipe}`.toLowerCase()}
+            class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col justify-between h-full hover:border-amber-300 hover:shadow-md transition-all duration-200 group"
+          >
             <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-[13px] font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">
+              <!-- Baris Atas: Nomor Prioritas & Tipe Data -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[13px] font-bold text-amber-800 bg-amber-50 border border-amber-200/70 px-2.5 py-0.5 rounded-md">
                   Prioritas {index + 1}
                 </span>
-                <span class="text-[14px] text-slate-500 font-medium">
+                <span class="text-[14px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md">
                   {item.tunggal ? "Data Tunggal" : `${jumlah} entri`}
                 </span>
               </div>
 
-              <h3 class="text-[17px] font-bold text-slate-900 mb-1.5">
+              <!-- Judul Modul -->
+              <h3 class="text-subtitle font-bold text-slate-900 group-hover:text-amber-800 transition-colors mb-2">
                 {item.label}
               </h3>
+
+              <!-- Deskripsi Ringkas -->
               <p class="text-[15px] text-slate-600 leading-relaxed mb-4">
                 {item.deskripsi}
               </p>
             </div>
 
+            <!-- Tombol Aksi di Bawah Kartu -->
             <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
               <a
                 href={situsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-[14px] text-slate-500 hover:text-slate-800 underline underline-offset-2"
+                class="text-[14px] text-slate-500 hover:text-slate-800 underline underline-offset-2 flex items-center gap-1"
               >
-                Lihat di situs &nearr;
+                <span>Lihat di situs</span>
+                <span aria-hidden="true">&nearr;</span>
               </a>
 
               <a
                 href={targetUrl}
-                class="inline-flex items-center text-[15px] font-semibold text-white bg-[#0F172A] hover:bg-slate-800 px-4 py-2 rounded-lg transition-colors"
+                class="inline-flex items-center gap-1.5 text-small font-bold text-white bg-[#0F172A] hover:bg-amber-600 px-4 py-2 rounded-xl shadow-xs transition-colors"
               >
-                {item.tunggal ? "Ubah Data" : "Buka Daftar"}
+                <span>{item.tunggal ? "Ubah Data" : "Buka Daftar"}</span>
+                <span aria-hidden="true">&rarr;</span>
               </a>
             </div>
           </div>
         );
       })}
     </div>
+
+    <!-- State Kosong jika Pencarian Modul Tidak Ditemukan -->
+    <div id="empty-modul-state" class="hidden p-8 rounded-2xl bg-white border border-slate-200 text-center space-y-2">
+      <h3 class="text-subtitle font-bold text-slate-900">Modul Tidak Ditemukan</h3>
+      <p class="text-small text-slate-500">
+        Tidak ada modul konten yang cocok dengan kata kunci pencarian Anda.
+      </p>
+    </div>
+
   </section>
+
 </AdminLayout>
+
+<script>
+  function initAdminDashboardInteractions() {
+    const searchInput = document.getElementById("modul-search-input") as HTMLInputElement | null;
+    const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".modul-tab-btn"));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-modul-card]"));
+    const emptyState = document.getElementById("empty-modul-state");
+
+    let activeTab = "semua";
+
+    function filterModuls() {
+      const query = (searchInput?.value || "").toLowerCase().trim();
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const kat = card.getAttribute("data-kategori") || "";
+        const text = card.getAttribute("data-search-text") || "";
+
+        const matchTab = activeTab === "semua" || activeTab === kat;
+        const matchQuery = !query || text.includes(query);
+
+        if (matchTab && matchQuery) {
+          card.classList.remove("hidden");
+          visible++;
+        } else {
+          card.classList.add("hidden");
+        }
+      });
+
+      if (visible === 0) {
+        emptyState?.classList.remove("hidden");
+      } else {
+        emptyState?.classList.add("hidden");
+      }
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.getAttribute("data-modul-tab") || "semua";
+        activeTab = tab;
+
+        tabBtns.forEach((b) => {
+          b.classList.remove("active", "bg-amber-500", "text-white", "shadow-2xs");
+          b.classList.add("bg-slate-50", "text-slate-700", "border", "border-slate-200");
+        });
+
+        btn.classList.add("active", "bg-amber-500", "text-white", "shadow-2xs");
+        btn.classList.remove("bg-slate-50", "text-slate-700", "border-slate-200");
+
+        filterModuls();
+      });
+    });
+
+    searchInput?.addEventListener("input", filterModuls);
+  }
+
+  document.addEventListener("astro:page-load", initAdminDashboardInteractions);
+  if (document.readyState !== "loading") {
+    initAdminDashboardInteractions();
+  } else {
+    document.addEventListener("DOMContentLoaded", initAdminDashboardInteractions);
+  }
+</script>

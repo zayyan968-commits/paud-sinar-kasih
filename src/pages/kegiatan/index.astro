@@ -1,40 +1,570 @@
 ---
 export const prerender = false;
 /**
- * Halaman: Indeks Kegiatan (/kegiatan)
- * Menampilkan seluruh kegiatan terdokumentasi dalam tata letak grid seragam.
+ * Halaman: Kegiatan & Galeri Sekolah (/kegiatan)
+ * Menampilkan seluruh kegiatan sekolah yang dikelompokkan per kegiatan secara kreatif dan interaktif,
+ * lengkap dengan navigasi kategori beranimasi halus (sliding indicator), pencarian instan,
+ * dan peralihan mode tampilan tanpa modal.
  */
 import Layout from "../../layouts/Layout.astro";
-import KegiatanCard from "../../components/cards/KegiatanCard.astro";
 import { getKegiatan } from "../../lib/konten";
 
 const daftarKegiatan = await getKegiatan();
+const totalFoto = daftarKegiatan.reduce((acc, keg) => acc + keg.foto.length, 0);
+
+// Koleksi semua foto untuk mode kisi (flat gallery)
+const semuaFoto = daftarKegiatan.flatMap((keg) =>
+  keg.foto.map((f, idx) => ({
+    id: `${keg.slug}-${idx}`,
+    kegiatanSlug: keg.slug,
+    kegiatanJudul: keg.judul,
+    kategoriProgram: keg.kategoriProgram || "Aktivitas Sekolah",
+    lokasi: keg.lokasi,
+    fotoIndex: idx + 1,
+    totalFotoKegiatan: keg.foto.length,
+    gambar: f.gambar,
+    keterangan: f.keterangan,
+    alt: f.alt || f.keterangan,
+  }))
+);
+
+// Ikon tematik kontekstual untuk kategori program
+const getKategoriBadge = (kategori?: string) => {
+  const kat = (kategori || "").toLowerCase();
+  if (kat.includes("outing")) return { label: "Outing Edukatif", color: "bg-blue-50 text-blue-900 border-blue-200" };
+  if (kat.includes("bermain")) return { label: "Belajar Sambil Bermain", color: "bg-amber-50 text-amber-900 border-amber-200" };
+  if (kat.includes("cfd") || kat.includes("olahraga")) return { label: "Olahraga & CFD", color: "bg-emerald-50 text-emerald-900 border-emerald-200" };
+  if (kat.includes("seni") || kat.includes("pentas")) return { label: "Pentas & Seni", color: "bg-purple-50 text-purple-900 border-purple-200" };
+  return { label: kategori || "Kegiatan Sekolah", color: "bg-amber-50 text-amber-900 border-amber-200" };
+};
 ---
 
-<Layout title="Dokumentasi Kegiatan | PAUD Sinar Kasih" preloadFontDisplay>
-  <!-- Header Halaman -->
-  <div class="bg-gradient-to-b from-amber-50/80 via-amber-50/40 to-white py-10 sm:py-12 border-b border-amber-200/70">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-small font-bold bg-amber-100 text-amber-950 border border-amber-300/80 mb-3 shadow-2xs">
+<Layout title="Kegiatan & Galeri Foto | PAUD Sinar Kasih" preloadFontDisplay>
+  <!-- Header Halaman Bersih & Elegan (Langsung Terhubung ke Pemilihan Kategori) -->
+  <section class="relative bg-gradient-to-b from-amber-50/80 via-white to-amber-50/20 pt-10 sm:pt-14 pb-8 sm:pb-10 border-b border-slate-200/80 overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10 space-y-4">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-small font-bold bg-amber-100 text-amber-950 border border-amber-300/80 shadow-2xs">
         <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-        <span>Dokumentasi Pembelajaran &amp; Aktivitas</span>
+        <span>Dokumentasi Pembelajaran &amp; Aktivitas Nyata</span>
       </div>
-      <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight">
-        Kegiatan Sekolah
+
+      <h1 class="font-display text-statement font-extrabold text-slate-900 tracking-tight leading-tight">
+        Kegiatan &amp; Dokumentasi Belajar
       </h1>
-      <p class="text-slate-600 text-copy mt-2 max-w-2xl leading-relaxed">
-        Dokumentasi nyata kegiatan edukatif luar kelas, kebugaran fisik, kreativitas, dan perayaan hari besar peserta didik PAUD Sinar Kasih.
+
+      <p class="text-copy text-slate-600 max-w-3xl leading-relaxed">
+        Merekam jejak sukacita, kemandirian, dan pembentukan karakter peserta didik melalui 6 agenda kegiatan edukatif nyata (15 foto resmi sekolah). Seluruh dokumentasi dikelompokkan per kegiatan agar orang tua dapat melihat proses pembelajaran kontekstual secara utuh.
       </p>
     </div>
-  </div>
+  </section>
 
-  <!-- Konten Utama: Grid Seragam Kegiatan -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-12">
-    <!-- Grid Seragam: Lebar Sama, Baris Terakhir Terpusat -->
-    <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)]">
-      {daftarKegiatan.map((kegiatan) => (
-        <KegiatanCard kegiatan={kegiatan} />
-      ))}
+  <!-- Konten Utama: Pemilihan Kategori Beranimasi Interaktif & Galeri -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+
+    <!-- Panel Pemilihan Kategori Beranimasi Interaktif & Pencarian Cepat -->
+    <div class="bg-white p-5 sm:p-7 rounded-3xl border border-slate-200/90 shadow-2xs space-y-6">
+      
+      <!-- Baris 1: Tab Pemilihan Kategori Utama dengan Gliding Indicator -->
+      <div class="space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span class="text-small font-bold text-slate-800">
+              Pilih Kelompok Kegiatan:
+            </span>
+          </div>
+          <span id="counter-info" class="text-small text-slate-500 font-medium">
+            Menampilkan <strong class="text-amber-700 font-bold" id="counter-count">{daftarKegiatan.length} kegiatan</strong>
+          </span>
+        </div>
+
+        <!-- Wadah Tab dengan Elemen Sliding Pill yang Mengambang Halus -->
+        <div
+          id="kegiatan-tabs-nav"
+          class="relative flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-slate-100/80 border border-slate-200/80"
+          role="tablist"
+          aria-label="Pilihan Kegiatan Sekolah"
+        >
+          <!-- Indikator Sliding Pill Beranimasi (Cubic-Bezier Spring) -->
+          <span
+            id="category-sliding-pill"
+            class="pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-xl bg-amber-500 shadow-sm opacity-0 transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] z-0"
+          ></span>
+
+          <!-- Tombol Semua Kegiatan -->
+          <button
+            type="button"
+            data-filter-slug="semua"
+            class="kegiatan-category-btn relative z-10 px-4 py-2 rounded-xl text-small font-bold transition-all duration-200 cursor-pointer select-none active:scale-95 text-white"
+            aria-selected="true"
+          >
+            <span>Semua Kegiatan</span>
+            <span class="ml-1 opacity-90">({daftarKegiatan.length})</span>
+          </button>
+
+          <!-- Tombol Masing-masing Kegiatan -->
+          {daftarKegiatan.map((keg) => (
+            <button
+              type="button"
+              data-filter-slug={keg.slug}
+              class="kegiatan-category-btn relative z-10 px-3.5 py-2 rounded-xl text-small font-medium transition-all duration-200 cursor-pointer select-none active:scale-95 text-slate-700 hover:text-amber-900"
+              aria-selected="false"
+            >
+              <span>{keg.judul.split("&")[0].trim()}</span>
+              <span class="ml-1 text-slate-500 font-normal">({keg.foto.length})</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Baris 2: Pencarian Cepat + Tombol Mode Tampilan -->
+      <div class="pt-4 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <!-- Input Pencarian Real-time -->
+        <div class="relative flex-1 max-w-md">
+          <label for="kegiatan-search" class="sr-only">Cari kegiatan atau foto</label>
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <input
+            type="search"
+            id="kegiatan-search"
+            placeholder="Cari tema, lokasi, atau keterangan foto..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-small text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
+          />
+        </div>
+
+        <!-- Tombol Beralih Mode Tampilan -->
+        <div class="inline-flex p-1 rounded-2xl bg-slate-100 border border-slate-200/80 self-start md:self-auto shrink-0" role="tablist">
+          <button
+            type="button"
+            id="btn-mode-kelompok"
+            role="tab"
+            aria-selected="true"
+            class="px-3.5 py-1.5 rounded-xl text-small font-bold transition-all bg-white text-slate-900 shadow-xs border border-slate-200/60 cursor-pointer"
+          >
+            Tampilan Per Kegiatan ({daftarKegiatan.length})
+          </button>
+          <button
+            type="button"
+            id="btn-mode-semua-foto"
+            role="tab"
+            aria-selected="false"
+            class="px-3.5 py-1.5 rounded-xl text-small font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer"
+          >
+            Semua Foto ({totalFoto})
+          </button>
+        </div>
+      </div>
+
     </div>
+
+    <!-- PEMBERITAHUAN PENCARIAN KOSONG -->
+    <div
+      id="empty-search-state"
+      class="hidden p-8 rounded-3xl bg-amber-50/60 border border-amber-200 text-center space-y-3"
+    >
+      <h3 class="text-subtitle font-bold text-amber-950">Tidak Ditemukan Kegiatan atau Foto</h3>
+      <p class="text-small text-amber-900 max-w-md mx-auto">
+        Tidak ada kegiatan atau dokumentasi foto yang cocok dengan kata kunci pencarian Anda. Silakan coba kata kunci lain.
+      </p>
+      <button
+        type="button"
+        id="btn-reset-search"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-small shadow-2xs cursor-pointer"
+      >
+        <span>Tampilkan Semua Kegiatan</span>
+        <span>↺</span>
+      </button>
+    </div>
+
+    <!-- =========================================================================
+         MODE 1: TAMPILAN PER KELOMPOK KEGIATAN (Default - Terkelompok & Beranimasi)
+         ========================================================================= -->
+    <div id="view-mode-kelompok" class="space-y-12">
+      {daftarKegiatan.map((keg, kegIndex) => {
+        const badge = getKategoriBadge(keg.kategoriProgram);
+        const indexNumber = String(kegIndex + 1).padStart(2, "0");
+        const totalNumber = String(daftarKegiatan.length).padStart(2, "0");
+
+        return (
+          <section
+            id={keg.slug}
+            data-kegiatan-card={keg.slug}
+            data-search-content={`${keg.judul} ${keg.deskripsi || ""} ${keg.ringkasan || ""} ${keg.lokasi || ""} ${keg.kategoriProgram || ""} ${keg.foto.map((f) => f.keterangan).join(" ")}`.toLowerCase()}
+            class="kegiatan-group-card bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-300"
+          >
+            <!-- Header Kartu Kelompok Kegiatan -->
+            <div class="p-6 sm:p-8 bg-gradient-to-r from-amber-50/40 via-white to-slate-50/50 border-b border-slate-200/80 space-y-4">
+              
+              <!-- Baris Meta Chip -->
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-900 text-white text-small font-extrabold tracking-wider">
+                    {indexNumber} / {totalNumber}
+                  </span>
+
+                  <span class={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-small font-bold border ${badge.color}`}>
+                    <span>{badge.label}</span>
+                  </span>
+
+                  {keg.lokasi && (
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-small font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                      <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                      <span>{keg.lokasi}</span>
+                    </span>
+                  )}
+                </div>
+
+                <span class="text-small font-bold text-amber-900 bg-amber-100/80 px-3 py-1 rounded-full border border-amber-300/80">
+                  {keg.foto.length} Foto Dokumentasi
+                </span>
+              </div>
+
+              <!-- Judul Kegiatan -->
+              <h2 class="text-subtitle sm:text-section-title font-extrabold text-slate-900 tracking-tight leading-snug">
+                {keg.judul}
+              </h2>
+
+              <!-- Deskripsi Edukasi -->
+              <p class="text-copy text-slate-600 leading-relaxed max-w-4xl">
+                {keg.deskripsi || keg.ringkasan}
+              </p>
+
+              <!-- Tautan Aksi Cepat ke Halaman Detail -->
+              <div class="pt-1 flex items-center justify-between flex-wrap gap-3">
+                <a
+                  href={`/kegiatan/${keg.slug}`}
+                  class="inline-flex items-center gap-1.5 text-small font-bold text-amber-600 hover:text-amber-700 underline"
+                >
+                  <span>Baca Rincian Lengkap &amp; Pembelajaran Kegiatan</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+
+                {keg.kategoriProgram && (
+                  <a
+                    href="/program"
+                    class="text-small text-slate-500 hover:text-slate-800 transition"
+                  >
+                    Bagian dari kurikulum PAUD Sinar Kasih
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <!-- Kisi Foto Dokumentasi (Seragam & Rapi Sesuai Arahan Dosen) -->
+            <div class="p-6 sm:p-8 bg-slate-50/40">
+              <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)]">
+                {keg.foto.map((f, fotoIdx) => (
+                  <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden border-b border-slate-100">
+                      <img
+                        src={f.gambar.path}
+                        alt={f.alt || f.keterangan}
+                        loading="lazy"
+                        class="w-full h-full object-cover"
+                      />
+                      <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-900/80 backdrop-blur-xs text-white text-small font-bold shadow-xs">
+                        Foto {fotoIdx + 1} / {keg.foto.length}
+                      </div>
+                    </div>
+
+                    <div class="p-4 space-y-3 flex flex-col justify-between flex-1">
+                      <p class="text-small text-slate-700 font-medium leading-relaxed">
+                        {f.keterangan}
+                      </p>
+
+                      <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-small">
+                        <span class="text-slate-400">PAUD Sinar Kasih</span>
+                        <a
+                          href={`/kegiatan/${keg.slug}`}
+                          class="font-bold text-amber-600 hover:text-amber-700 transition"
+                        >
+                          Lihat Rincian &rarr;
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      })}
+    </div>
+
+    <!-- =========================================================================
+         MODE 2: TAMPILAN SEMUA FOTO GRID (Flat Wall - 15 Foto Seragam)
+         ========================================================================= -->
+    <div id="view-mode-semua-foto" class="hidden">
+      <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)]">
+        {semuaFoto.map((item) => (
+          <article
+            data-flat-photo
+            data-search-content={`${item.kegiatanJudul} ${item.keterangan} ${item.lokasi || ""} ${item.kategoriProgram}`.toLowerCase()}
+            data-kegiatan-slug={item.kegiatanSlug}
+            class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col justify-between"
+          >
+            <div class="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden border-b border-slate-100">
+              <img
+                src={item.gambar.path}
+                alt={item.alt}
+                loading="lazy"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-amber-500 text-white text-small font-bold shadow-xs">
+                {item.kategoriProgram}
+              </div>
+              <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-900/80 backdrop-blur-xs text-white text-small font-bold shadow-xs">
+                Foto {item.fotoIndex} / {item.totalFotoKegiatan}
+              </div>
+            </div>
+
+            <div class="p-4 space-y-2.5 flex flex-col justify-between flex-1">
+              <div>
+                <a
+                  href={`/kegiatan/${item.kegiatanSlug}`}
+                  class="text-small font-bold text-slate-900 hover:text-amber-600 transition block leading-snug line-clamp-2"
+                >
+                  {item.kegiatanJudul}
+                </a>
+                <p class="text-small text-slate-600 mt-1.5 leading-relaxed">
+                  {item.keterangan}
+                </p>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-small">
+                <span class="text-slate-400">Dokumentasi</span>
+                <a
+                  href={`/kegiatan/${item.kegiatanSlug}`}
+                  class="font-bold text-amber-600 hover:text-amber-700"
+                >
+                  Buka Kegiatan &rarr;
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- Tombol Kembali ke Atas -->
+    <div class="text-center pt-8">
+      <button
+        type="button"
+        id="btn-back-to-top"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 font-bold text-small border border-slate-200 shadow-xs transition cursor-pointer"
+      >
+        <span>↑</span>
+        <span>Kembali ke Pilihan Kegiatan</span>
+      </button>
+    </div>
+
   </main>
 </Layout>
+
+<script>
+  function initKegiatanInteractions() {
+    const searchInput = document.getElementById("kegiatan-search") as HTMLInputElement | null;
+    const tabNav = document.getElementById("kegiatan-tabs-nav");
+    const slidingPill = document.getElementById("category-sliding-pill");
+    const categoryBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".kegiatan-category-btn"));
+    const groupCards = Array.from(document.querySelectorAll<HTMLElement>(".kegiatan-group-card"));
+    const flatPhotos = Array.from(document.querySelectorAll<HTMLElement>("[data-flat-photo]"));
+    const emptyState = document.getElementById("empty-search-state");
+    const btnResetSearch = document.getElementById("btn-reset-search");
+    const counterCount = document.getElementById("counter-count");
+
+    const btnModeKelompok = document.getElementById("btn-mode-kelompok");
+    const btnModeSemuaFoto = document.getElementById("btn-mode-semua-foto");
+    const viewModeKelompok = document.getElementById("view-mode-kelompok");
+    const viewModeSemuaFoto = document.getElementById("view-mode-semua-foto");
+
+    let currentMode: "kelompok" | "semua" = "kelompok";
+    let activeFilterSlug = "semua";
+
+    // 1. Sliding Indicator Animation
+    function moveSlidingPill(btn: HTMLElement) {
+      if (!tabNav || !slidingPill) return;
+      const navRect = tabNav.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+
+      const left = btnRect.left - navRect.left;
+      const top = btnRect.top - navRect.top;
+      const width = btnRect.width;
+      const height = btnRect.height;
+
+      slidingPill.style.width = `${width}px`;
+      slidingPill.style.height = `${height}px`;
+      slidingPill.style.transform = `translate(${left}px, ${top}px)`;
+      slidingPill.style.opacity = "1";
+    }
+
+    // Inisialisasi posisi pill pada tombol aktif pertama
+    const initialActiveBtn = categoryBtns.find((b) => b.getAttribute("data-filter-slug") === "semua") || categoryBtns[0];
+    if (initialActiveBtn) {
+      requestAnimationFrame(() => moveSlidingPill(initialActiveBtn));
+    }
+
+    window.addEventListener("resize", () => {
+      const activeBtn = categoryBtns.find((b) => b.getAttribute("aria-selected") === "true") || categoryBtns[0];
+      if (activeBtn) moveSlidingPill(activeBtn);
+    });
+
+    // 2. Logika Mode Tampilan (Kelompok vs Flat Grid)
+    function setViewMode(mode: "kelompok" | "semua") {
+      currentMode = mode;
+      if (mode === "kelompok") {
+        viewModeKelompok?.classList.remove("hidden");
+        viewModeSemuaFoto?.classList.add("hidden");
+
+        btnModeKelompok?.classList.add("bg-white", "text-slate-900", "shadow-xs", "border", "border-slate-200/60");
+        btnModeKelompok?.classList.remove("text-slate-600");
+        btnModeKelompok?.setAttribute("aria-selected", "true");
+
+        btnModeSemuaFoto?.classList.remove("bg-white", "text-slate-900", "shadow-xs", "border", "border-slate-200/60");
+        btnModeSemuaFoto?.classList.add("text-slate-600");
+        btnModeSemuaFoto?.setAttribute("aria-selected", "false");
+      } else {
+        viewModeKelompok?.classList.add("hidden");
+        viewModeSemuaFoto?.classList.remove("hidden");
+
+        btnModeSemuaFoto?.classList.add("bg-white", "text-slate-900", "shadow-xs", "border", "border-slate-200/60");
+        btnModeSemuaFoto?.classList.remove("text-slate-600");
+        btnModeSemuaFoto?.setAttribute("aria-selected", "true");
+
+        btnModeKelompok?.classList.remove("bg-white", "text-slate-900", "shadow-xs", "border", "border-slate-200/60");
+        btnModeKelompok?.classList.add("text-slate-600");
+        btnModeKelompok?.setAttribute("aria-selected", "false");
+      }
+      applyFilterAndSearch();
+    }
+
+    btnModeKelompok?.addEventListener("click", () => setViewMode("kelompok"));
+    btnModeSemuaFoto?.addEventListener("click", () => setViewMode("semua"));
+
+    // 3. Filter & Animasi Transisi Halus Kartu Kegiatan
+    function applyFilterAndSearch() {
+      const query = (searchInput?.value || "").toLowerCase().trim();
+      let visibleGroups = 0;
+      let visiblePhotos = 0;
+
+      groupCards.forEach((card) => {
+        const slug = card.getAttribute("data-kegiatan-card");
+        const content = card.getAttribute("data-search-content") || "";
+
+        const matchesFilter = activeFilterSlug === "semua" || activeFilterSlug === slug;
+        const matchesQuery = !query || content.includes(query);
+
+        if (matchesFilter && matchesQuery) {
+          card.classList.remove("hidden");
+          // Animasi kemunculan halus
+          card.style.animation = "fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+          visibleGroups++;
+        } else {
+          card.classList.add("hidden");
+        }
+      });
+
+      flatPhotos.forEach((photo) => {
+        const slug = photo.getAttribute("data-kegiatan-slug");
+        const content = photo.getAttribute("data-search-content") || "";
+
+        const matchesFilter = activeFilterSlug === "semua" || activeFilterSlug === slug;
+        const matchesQuery = !query || content.includes(query);
+
+        if (matchesFilter && matchesQuery) {
+          photo.classList.remove("hidden");
+          photo.style.animation = "fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+          visiblePhotos++;
+        } else {
+          photo.classList.add("hidden");
+        }
+      });
+
+      const totalVisible = currentMode === "kelompok" ? visibleGroups : visiblePhotos;
+      if (counterCount) {
+        counterCount.textContent = currentMode === "kelompok"
+          ? `${visibleGroups} kegiatan`
+          : `${visiblePhotos} foto`;
+      }
+
+      if (totalVisible === 0) {
+        emptyState?.classList.remove("hidden");
+      } else {
+        emptyState?.classList.add("hidden");
+      }
+    }
+
+    // Listener Tombol Pemilihan Kategori
+    categoryBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const slug = btn.getAttribute("data-filter-slug") || "semua";
+        activeFilterSlug = slug;
+
+        // Perbarui atribut aria dan gaya teks tombol
+        categoryBtns.forEach((b) => {
+          b.setAttribute("aria-selected", "false");
+          b.classList.remove("text-white", "font-bold");
+          b.classList.add("text-slate-700", "font-medium");
+        });
+
+        btn.setAttribute("aria-selected", "true");
+        btn.classList.add("text-white", "font-bold");
+        btn.classList.remove("text-slate-700", "font-medium");
+
+        // Gerakkan Sliding Indicator
+        moveSlidingPill(btn);
+
+        // Jalankan Filter dengan Animasi
+        applyFilterAndSearch();
+
+        // Jika memilih satu kegiatan, scroll halus ke kartu tersebut bila di mode kelompok
+        if (slug !== "semua" && currentMode === "kelompok") {
+          const targetCard = document.getElementById(slug);
+          if (targetCard) {
+            targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      });
+    });
+
+    searchInput?.addEventListener("input", applyFilterAndSearch);
+
+    btnResetSearch?.addEventListener("click", () => {
+      if (searchInput) searchInput.value = "";
+      const defaultTab = categoryBtns.find((b) => b.getAttribute("data-filter-slug") === "semua");
+      defaultTab?.click();
+    });
+
+    const btnBackToTop = document.getElementById("btn-back-to-top");
+    btnBackToTop?.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  document.addEventListener("astro:page-load", initKegiatanInteractions);
+  if (document.readyState !== "loading") {
+    initKegiatanInteractions();
+  } else {
+    document.addEventListener("DOMContentLoaded", initKegiatanInteractions);
+  }
+</script>
+
+<style>
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

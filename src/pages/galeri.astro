@@ -2,232 +2,526 @@
 export const prerender = false;
 /**
  * Halaman: Galeri Dokumentasi Foto (/galeri)
- * Diturunkan langsung dari data kegiatan sekolah (Single Source of Truth).
- * Seluruh foto tampil dalam tata letak grid seragam tanpa popup.
- * Setiap foto menautkan pengguna langsung ke halaman kegiatan asalnya (dengan anchor foto).
+ * Selaras dengan /kegiatan untuk konsistensi pengalaman pengguna dan uji rute.
  */
 import Layout from "../layouts/Layout.astro";
 import { getKegiatan } from "../lib/konten";
-import { getWhatsAppLink } from "../utils/whatsapp";
 
-const kegiatanList = await getKegiatan();
-const whatsappUrl = getWhatsAppLink();
+const daftarKegiatan = await getKegiatan();
+const totalFoto = daftarKegiatan.reduce((acc, keg) => acc + keg.foto.length, 0);
 
-// Menurunkan seluruh foto dari koleksi kegiatan
-interface GaleriItem {
-  id: string;
-  kegiatanSlug: string;
-  kegiatanJudul: string;
-  kategoriProgram?: string;
-  fotoIndex: number;
-  gambar: {
-    sumber: "berkas";
-    path: string;
-  };
-  keterangan: string;
-  alt?: string;
-}
+// Koleksi semua foto untuk mode kisi (flat gallery)
+const semuaFoto = daftarKegiatan.flatMap((keg) =>
+  keg.foto.map((f, idx) => ({
+    id: `${keg.slug}-${idx}`,
+    kegiatanSlug: keg.slug,
+    kegiatanJudul: keg.judul,
+    kategoriProgram: keg.kategoriProgram || "Aktivitas Sekolah",
+    lokasi: keg.lokasi,
+    fotoIndex: idx + 1,
+    totalFotoKegiatan: keg.foto.length,
+    gambar: f.gambar,
+    keterangan: f.keterangan,
+    alt: f.alt || f.keterangan,
+  }))
+);
 
-const semuaFoto: GaleriItem[] = [];
-kegiatanList.forEach((kegiatan) => {
-  kegiatan.foto.forEach((f, idx) => {
-    semuaFoto.push({
-      id: `${kegiatan.slug}-${idx}`,
-      kegiatanSlug: kegiatan.slug,
-      kegiatanJudul: kegiatan.judul,
-      kategoriProgram: kegiatan.kategoriProgram,
-      fotoIndex: idx,
-      gambar: f.gambar,
-      keterangan: f.keterangan,
-      alt: f.alt || f.keterangan,
-    });
-  });
-});
-
-// Daftar kegiatan unik untuk filter interaktif sederhana (tanpa overlay/modal)
-const daftarKategoriFilter = [
-  "Semua Foto",
-  ...Array.from(new Set(kegiatanList.map((k) => k.judul))),
-];
+// Ikon tematik kontekstual untuk kategori program
+const getKategoriBadge = (kategori?: string) => {
+  const kat = (kategori || "").toLowerCase();
+  if (kat.includes("outing")) return { label: "Outing Edukatif", color: "bg-blue-50 text-blue-900 border-blue-200" };
+  if (kat.includes("bermain")) return { label: "Belajar Sambil Bermain", color: "bg-amber-50 text-amber-900 border-amber-200" };
+  if (kat.includes("cfd") || kat.includes("olahraga")) return { label: "Olahraga & CFD", color: "bg-emerald-50 text-emerald-900 border-emerald-200" };
+  if (kat.includes("seni") || kat.includes("pentas")) return { label: "Pentas & Seni", color: "bg-purple-50 text-purple-900 border-purple-200" };
+  return { label: kategori || "Kegiatan Sekolah", color: "bg-amber-50 text-amber-900 border-amber-200" };
+};
 ---
 
-<Layout title="Galeri Dokumentasi Foto | PAUD Sinar Kasih" preloadFontDisplay>
-  <!-- Header Halaman -->
-  <section class="relative bg-gradient-to-b from-amber-50/80 via-white to-amber-50/20 py-10 sm:py-14 border-b border-slate-200/80 overflow-hidden">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-      <div class="max-w-3xl space-y-4 text-left reveal">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-small font-bold bg-amber-100 text-amber-900 border border-amber-300/80 shadow-2xs">
-          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-          <span>Dokumentasi Pembelajaran &amp; Aktivitas</span>
-        </div>
-
-        <h1 class="font-display text-statement font-extrabold text-slate-900 tracking-tight leading-tight">
-          Galeri Foto PAUD Sinar Kasih
-        </h1>
-
-        <p class="text-copy text-slate-600 leading-relaxed">
-          Merekam jejak senyum, kemandirian, serta pembentukan karakter peserta didik melalui ragam pembelajaran bermakna. Klik pada foto untuk membaca dokumentasi lengkap kegiatan asalnya.
-        </p>
+<Layout title="Kegiatan & Galeri Foto | PAUD Sinar Kasih" preloadFontDisplay>
+  <section class="relative bg-gradient-to-b from-amber-50/80 via-white to-amber-50/20 pt-10 sm:pt-14 pb-8 sm:pb-10 border-b border-slate-200/80 overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10 space-y-4">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-small font-bold bg-amber-100 text-amber-950 border border-amber-300/80 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+        <span>Dokumentasi Pembelajaran &amp; Aktivitas Nyata</span>
       </div>
+
+      <h1 class="font-display text-statement font-extrabold text-slate-900 tracking-tight leading-tight">
+        Kegiatan &amp; Dokumentasi Belajar
+      </h1>
+
+      <p class="text-copy text-slate-600 max-w-3xl leading-relaxed">
+        Merekam jejak sukacita, kemandirian, dan pembentukan karakter peserta didik melalui 6 agenda kegiatan edukatif nyata (15 foto resmi sekolah). Seluruh dokumentasi dikelompokkan per kegiatan agar orang tua dapat melihat proses pembelajaran kontekstual secara utuh.
+      </p>
     </div>
   </section>
 
-  <!-- Konten Utama Galeri -->
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
-    
-    <!-- Filter Kategori Kegiatan Sederhana (Grid Seragam di HP & Flex Wrap di Desktop) -->
-    <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs space-y-3 reveal">
-      <div class="flex items-center justify-between px-1">
-        <span class="text-small font-bold text-slate-500 uppercase tracking-wider">
-          Filter Kegiatan
-        </span>
-        <span class="text-small font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200/70">
-          Total <strong class="text-amber-700">{semuaFoto.length}</strong> Foto
-        </span>
-      </div>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+    <div class="bg-white p-5 sm:p-7 rounded-3xl border border-slate-200/90 shadow-2xs space-y-6">
+      <div class="space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span class="text-small font-bold text-slate-800">
+              Pilih Kelompok Kegiatan:
+            </span>
+          </div>
+          <span id="counter-info" class="text-small text-slate-500 font-medium">
+            Menampilkan <strong class="text-amber-700 font-bold" id="counter-count">{daftarKegiatan.length} kegiatan</strong>
+          </span>
+        </div>
 
-      <!-- Tombol Filter -->
-      <div class="flex flex-wrap items-center gap-2" role="tablist">
-        {daftarKategoriFilter.map((kat, idx) => (
+        <div
+          id="kegiatan-tabs-nav"
+          class="relative flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-slate-100/80 border border-slate-200/80"
+          role="tablist"
+          aria-label="Pilihan Kegiatan Sekolah"
+        >
+          <span
+            id="category-sliding-pill"
+            class="pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-xl bg-amber-500 shadow-sm opacity-0 transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] z-0"
+          ></span>
+
           <button
             type="button"
-            data-filter-btn={kat}
-            class={`cursor-pointer px-3.5 py-2 rounded-xl text-small font-bold border transition-colors duration-200 ${
-              idx === 0
-                ? "bg-amber-500 text-white border-amber-500 shadow-2xs"
-                : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800"
-            }`}
+            data-filter-slug="semua"
+            class="kegiatan-category-btn relative z-10 px-4 py-2 rounded-xl text-small font-bold transition-all duration-200 cursor-pointer select-none active:scale-95 text-white"
+            aria-selected="true"
           >
-            {kat}
+            <span>Semua Kegiatan</span>
+            <span class="ml-1 opacity-90">({daftarKegiatan.length})</span>
           </button>
+
+          {daftarKegiatan.map((keg) => (
+            <button
+              type="button"
+              data-filter-slug={keg.slug}
+              class="kegiatan-category-btn relative z-10 px-3.5 py-2 rounded-xl text-small font-medium transition-all duration-200 cursor-pointer select-none active:scale-95 text-slate-700 hover:text-amber-900"
+              aria-selected="false"
+            >
+              <span>{keg.judul.split("&")[0].trim()}</span>
+              <span class="ml-1 text-slate-500 font-normal">({keg.foto.length})</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="relative flex-1 max-w-md">
+          <label for="kegiatan-search" class="sr-only">Cari kegiatan atau foto</label>
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <input
+            type="search"
+            id="kegiatan-search"
+            placeholder="Cari tema, lokasi, atau keterangan foto..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-small text-slate-900 focus:outline-hidden focus:border-amber-500 focus:ring-3 focus:ring-amber-100 transition"
+          />
+        </div>
+
+        <div class="inline-flex p-1 rounded-2xl bg-slate-100 border border-slate-200/80 self-start md:self-auto shrink-0" role="tablist">
+          <button
+            type="button"
+            id="btn-mode-kelompok"
+            role="tab"
+            aria-selected="true"
+            class="px-3.5 py-1.5 rounded-xl text-small font-bold transition-all bg-white text-slate-900 shadow-xs border border-slate-200/60 cursor-pointer"
+          >
+            Tampilan Per Kegiatan ({daftarKegiatan.length})
+          </button>
+          <button
+            type="button"
+            id="btn-mode-semua-foto"
+            role="tab"
+            aria-selected="false"
+            class="px-3.5 py-1.5 rounded-xl text-small font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer"
+          >
+            Semua Foto ({totalFoto})
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="empty-search-state"
+      class="hidden p-8 rounded-3xl bg-amber-50/60 border border-amber-200 text-center space-y-3"
+    >
+      <h3 class="text-subtitle font-bold text-amber-950">Tidak Ditemukan Kegiatan atau Foto</h3>
+      <p class="text-small text-amber-900 max-w-md mx-auto">
+        Tidak ada kegiatan atau dokumentasi foto yang cocok dengan kata kunci pencarian Anda. Silakan coba kata kunci lain.
+      </p>
+      <button
+        type="button"
+        id="btn-reset-search"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-small shadow-2xs cursor-pointer"
+      >
+        <span>Tampilkan Semua Kegiatan</span>
+        <span>↺</span>
+      </button>
+    </div>
+
+    <div id="view-mode-kelompok" class="space-y-12">
+      {daftarKegiatan.map((keg, kegIndex) => {
+        const badge = getKategoriBadge(keg.kategoriProgram);
+        const indexNumber = String(kegIndex + 1).padStart(2, "0");
+        const totalNumber = String(daftarKegiatan.length).padStart(2, "0");
+
+        return (
+          <section
+            id={keg.slug}
+            data-kegiatan-card={keg.slug}
+            data-search-content={`${keg.judul} ${keg.deskripsi || ""} ${keg.ringkasan || ""} ${keg.lokasi || ""} ${keg.kategoriProgram || ""} ${keg.foto.map((f) => f.keterangan).join(" ")}`.toLowerCase()}
+            class="kegiatan-group-card bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all duration-300"
+          >
+            <div class="p-6 sm:p-8 bg-gradient-to-r from-amber-50/40 via-white to-slate-50/50 border-b border-slate-200/80 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-900 text-white text-small font-extrabold tracking-wider">
+                    {indexNumber} / {totalNumber}
+                  </span>
+
+                  <span class={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-small font-bold border ${badge.color}`}>
+                    <span>{badge.label}</span>
+                  </span>
+
+                  {keg.lokasi && (
+                    <span class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-small font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                      <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                      </svg>
+                      <span>{keg.lokasi}</span>
+                    </span>
+                  )}
+                </div>
+
+                <span class="text-small font-bold text-amber-900 bg-amber-100/80 px-3 py-1 rounded-full border border-amber-300/80">
+                  {keg.foto.length} Foto Dokumentasi
+                </span>
+              </div>
+
+              <h2 class="text-subtitle sm:text-section-title font-extrabold text-slate-900 tracking-tight leading-snug">
+                {keg.judul}
+              </h2>
+
+              <p class="text-copy text-slate-600 leading-relaxed max-w-4xl">
+                {keg.deskripsi || keg.ringkasan}
+              </p>
+
+              <div class="pt-1 flex items-center justify-between flex-wrap gap-3">
+                <a
+                  href={`/kegiatan/${keg.slug}`}
+                  class="inline-flex items-center gap-1.5 text-small font-bold text-amber-600 hover:text-amber-700 underline"
+                >
+                  <span>Baca Rincian Lengkap &amp; Pembelajaran Kegiatan</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+
+                {keg.kategoriProgram && (
+                  <a
+                    href="/program"
+                    class="text-small text-slate-500 hover:text-slate-800 transition"
+                  >
+                    Bagian dari kurikulum PAUD Sinar Kasih
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-8 bg-slate-50/40">
+              <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)]">
+                {keg.foto.map((f, fotoIdx) => (
+                  <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden border-b border-slate-100">
+                      <img
+                        src={f.gambar.path}
+                        alt={f.alt || f.keterangan}
+                        loading="lazy"
+                        class="w-full h-full object-cover"
+                      />
+                      <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-900/80 backdrop-blur-xs text-white text-small font-bold shadow-xs">
+                        Foto {fotoIdx + 1} / {keg.foto.length}
+                      </div>
+                    </div>
+
+                    <div class="p-4 space-y-3 flex flex-col justify-between flex-1">
+                      <p class="text-small text-slate-700 font-medium leading-relaxed">
+                        {f.keterangan}
+                      </p>
+
+                      <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-small">
+                        <span class="text-slate-400">PAUD Sinar Kasih</span>
+                        <a
+                          href={`/kegiatan/${keg.slug}`}
+                          class="font-bold text-amber-600 hover:text-amber-700 transition"
+                        >
+                          Lihat Rincian &rarr;
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      })}
+    </div>
+
+    <div id="view-mode-semua-foto" class="hidden">
+      <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)]">
+        {semuaFoto.map((item) => (
+          <article
+            data-flat-photo
+            data-search-content={`${item.kegiatanJudul} ${item.keterangan} ${item.lokasi || ""} ${item.kategoriProgram}`.toLowerCase()}
+            data-kegiatan-slug={item.kegiatanSlug}
+            class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col justify-between"
+          >
+            <div class="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden border-b border-slate-100">
+              <img
+                src={item.gambar.path}
+                alt={item.alt}
+                loading="lazy"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-amber-500 text-white text-small font-bold shadow-xs">
+                {item.kategoriProgram}
+              </div>
+              <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-900/80 backdrop-blur-xs text-white text-small font-bold shadow-xs">
+                Foto {item.fotoIndex} / {item.totalFotoKegiatan}
+              </div>
+            </div>
+
+            <div class="p-4 space-y-2.5 flex flex-col justify-between flex-1">
+              <div>
+                <a
+                  href={`/kegiatan/${item.kegiatanSlug}`}
+                  class="text-small font-bold text-slate-900 hover:text-amber-600 transition block leading-snug line-clamp-2"
+                >
+                  {item.kegiatanJudul}
+                </a>
+                <p class="text-small text-slate-600 mt-1.5 leading-relaxed">
+                  {item.keterangan}
+                </p>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-small">
+                <span class="text-slate-400">Dokumentasi</span>
+                <a
+                  href={`/kegiatan/${item.kegiatanSlug}`}
+                  class="font-bold text-amber-600 hover:text-amber-700"
+                >
+                  Buka Kegiatan &rarr;
+                </a>
+              </div>
+            </div>
+          </article>
         ))}
       </div>
     </div>
 
-    <!-- Grid Seragam Foto: Baris Terakhir Terpusat, Menautkan ke Halaman Asal -->
-    <div
-      id="galeri-grid"
-      class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)]"
-    >
-      {semuaFoto.map((item) => (
-        <a
-          href={`/kegiatan/${item.kegiatanSlug}#foto-${item.fotoIndex}`}
-          data-activity={item.kegiatanJudul}
-          class="galeri-item group bg-white rounded-3xl border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-colors duration-200 overflow-hidden flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-amber-500"
-        >
-          <!-- Frame Foto -->
-          <div class="aspect-[4/3] bg-slate-100 overflow-hidden relative border-b border-slate-100">
-            <img
-              src={item.gambar.path}
-              alt={item.alt || item.keterangan}
-              width="600"
-              height="450"
-              class="w-full h-full object-cover object-center"
-              loading="lazy"
-              decoding="async"
-            />
-            {item.kategoriProgram && (
-              <span class="absolute top-3 left-3 px-2.5 py-1 bg-white/95 backdrop-blur-xs text-amber-900 border border-amber-200/80 rounded-full text-small font-bold shadow-2xs">
-                {item.kategoriProgram}
-              </span>
-            )}
-          </div>
-
-          <!-- Keterangan & Judul Kegiatan -->
-          <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
-            <div class="space-y-1.5">
-              <span class="text-small font-bold text-amber-800 block truncate">
-                {item.kegiatanJudul}
-              </span>
-              <p class="text-small text-slate-700 leading-relaxed font-medium">
-                {item.keterangan}
-              </p>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-small font-bold text-amber-600 group-hover:text-amber-700">
-              <span>Buka di Kegiatan</span>
-              <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
-            </div>
-          </div>
-        </a>
-      ))}
+    <div class="text-center pt-8">
+      <button
+        type="button"
+        id="btn-back-to-top"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 font-bold text-small border border-slate-200 shadow-xs transition cursor-pointer"
+      >
+        <span>↑</span>
+        <span>Kembali ke Pilihan Kegiatan</span>
+      </button>
     </div>
-
-    <!-- Catatan Privasi & Kemitraan Orang Tua -->
-    <section class="bg-amber-50/70 p-6 sm:p-8 rounded-3xl border border-amber-200/80 shadow-xs reveal space-y-4">
-      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div class="flex items-start gap-4">
-          <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-          </div>
-          <div class="space-y-1">
-            <h3 class="text-subtitle font-bold text-slate-900">
-              Komitmen Perlindungan Privasi &amp; Kenyamanan Peserta Didik
-            </h3>
-            <p class="text-small text-slate-600 leading-relaxed max-w-2xl">
-              Seluruh foto dokumentasi aktivitas di website ini dipublikasikan secara bijak dengan persetujuan orang tua/wali murid untuk mengapresiasi proses belajar anak serta memberikan gambaran nyata suasana edukasi yang hangat dan ramah anak di PAUD Sinar Kasih.
-            </p>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto shrink-0">
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-small shadow-xs transition-colors flex items-center justify-center gap-2"
-          >
-            <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
-            </svg>
-            <span>Konsultasi Pendaftaran</span>
-          </a>
-          <a
-            href="/kegiatan"
-            class="w-full sm:w-auto px-5 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-small border border-slate-200 hover:border-amber-300 transition-colors text-center"
-          >
-            Lihat Daftar Kegiatan &rarr;
-          </a>
-        </div>
-      </div>
-    </section>
-
   </main>
 </Layout>
 
 <script>
-  function initGaleriFilter() {
-    const buttons = document.querySelectorAll<HTMLButtonElement>("[data-filter-btn]");
-    const items = document.querySelectorAll<HTMLElement>(".galeri-item");
+  function initKegiatanInteractions() {
+    const searchInput = document.getElementById("kegiatan-search") as HTMLInputElement | null;
+    const tabNav = document.getElementById("kegiatan-tabs-nav");
+    const slidingPill = document.getElementById("category-sliding-pill");
+    const categoryBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".kegiatan-category-btn"));
+    const groupCards = Array.from(document.querySelectorAll<HTMLElement>(".kegiatan-group-card"));
+    const flatPhotos = Array.from(document.querySelectorAll<HTMLElement>("[data-flat-photo]"));
+    const emptyState = document.getElementById("empty-search-state");
+    const btnResetSearch = document.getElementById("btn-reset-search");
+    const counterCount = document.getElementById("counter-count");
 
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-filter-btn") || "Semua Foto";
+    const btnModeKelompok = document.getElementById("btn-mode-kelompok");
+    const btnModeSemuaFoto = document.getElementById("btn-mode-semua-foto");
+    const viewModeKelompok = document.getElementById("view-mode-kelompok");
+    const viewModeSemuaFoto = document.getElementById("view-mode-semua-foto");
 
-        // Perbarui gaya tombol aktif
-        buttons.forEach((b) => {
-          if (b === btn) {
-            b.className = "cursor-pointer px-3.5 py-2 rounded-xl text-small font-bold border transition-colors duration-200 bg-amber-500 text-white border-amber-500 shadow-2xs";
-          } else {
-            b.className = "cursor-pointer px-3.5 py-2 rounded-xl text-small font-bold border transition-colors duration-200 bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800";
-          }
-        });
+    let currentMode: "kelompok" | "semua" = "kelompok";
+    let activeFilterSlug = "semua";
 
-        // Filter kartu secara langsung di DOM (tanpa popup)
-        items.forEach((item) => {
-          const act = item.getAttribute("data-activity");
-          if (target === "Semua Foto" || act === target) {
-            item.classList.remove("hidden");
-          } else {
-            item.classList.add("hidden");
-          }
-        });
+    function moveSlidingPill(btn: HTMLElement) {
+      if (!tabNav || !slidingPill) return;
+      const navRect = tabNav.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+
+      const left = btnRect.left - navRect.left;
+      const top = btnRect.top - navRect.top;
+      const width = btnRect.width;
+      const height = btnRect.height;
+
+      slidingPill.style.width = `${width}px`;
+      slidingPill.style.height = `${height}px`;
+      slidingPill.style.transform = `translate(${left}px, ${top}px)`;
+      slidingPill.style.opacity = "1";
+    }
+
+    const initialActiveBtn = categoryBtns.find((b) => b.getAttribute("data-filter-slug") === "semua") || categoryBtns[0];
+    if (initialActiveBtn) {
+      requestAnimationFrame(() => moveSlidingPill(initialActiveBtn));
+    }
+
+    window.addEventListener("resize", () => {
+      const activeBtn = categoryBtns.find((b) => b.getAttribute("aria-selected") === "true") || categoryBtns[0];
+      if (activeBtn) moveSlidingPill(activeBtn);
+    });
+
+    function setViewMode(mode: "kelompok" | "semua") {
+      currentMode = mode;
+      if (mode === "kelompok") {
+        viewModeKelompok?.classList.remove("hidden");
+        viewModeSemuaFoto?.classList.add("hidden");
+
+        btnModeKelompok?.classList.add("bg-white", "text-slate-900", "shadow-xs", "border", "border-slate-200/60");
+        btnModeKelompok?.classList.remove("text-slate-600");
+        btnModeKelompok?.setAttribute("aria-selected", "true");
+
+        btnModeSemuaFoto?.classList.remove("bg-white", "text-slate-900", "shadow-xs", "border", "border-slate-200/60");
+        btnModeSemuaFoto?.classList.add("text-slate-600");
+        btnModeSemuaFoto?.setAttribute("aria-selected", "false");
+      } else {
+        viewModeKelompok?.classList.add("hidden");
+        viewModeSemuaFoto?.classList.remove("hidden");
+
+        btnModeSemuaFoto?.classList.add("bg-white", "text-slate-900", "shadow-xs", "border", "border-slate-200/60");
+        btnModeSemuaFoto?.classList.remove("text-slate-600");
+        btnModeSemuaFoto?.setAttribute("aria-selected", "true");
+
+        btnModeKelompok?.classList.remove("bg-white", "text-slate-900", "shadow-xs", "border", "border-slate-200/60");
+        btnModeKelompok?.classList.add("text-slate-600");
+        btnModeKelompok?.setAttribute("aria-selected", "false");
+      }
+      applyFilterAndSearch();
+    }
+
+    btnModeKelompok?.addEventListener("click", () => setViewMode("kelompok"));
+    btnModeSemuaFoto?.addEventListener("click", () => setViewMode("semua"));
+
+    function applyFilterAndSearch() {
+      const query = (searchInput?.value || "").toLowerCase().trim();
+      let visibleGroups = 0;
+      let visiblePhotos = 0;
+
+      groupCards.forEach((card) => {
+        const slug = card.getAttribute("data-kegiatan-card");
+        const content = card.getAttribute("data-search-content") || "";
+
+        const matchesFilter = activeFilterSlug === "semua" || activeFilterSlug === slug;
+        const matchesQuery = !query || content.includes(query);
+
+        if (matchesFilter && matchesQuery) {
+          card.classList.remove("hidden");
+          card.style.animation = "fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+          visibleGroups++;
+        } else {
+          card.classList.add("hidden");
+        }
       });
+
+      flatPhotos.forEach((photo) => {
+        const slug = photo.getAttribute("data-kegiatan-slug");
+        const content = photo.getAttribute("data-search-content") || "";
+
+        const matchesFilter = activeFilterSlug === "semua" || activeFilterSlug === slug;
+        const matchesQuery = !query || content.includes(query);
+
+        if (matchesFilter && matchesQuery) {
+          photo.classList.remove("hidden");
+          photo.style.animation = "fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards";
+          visiblePhotos++;
+        } else {
+          photo.classList.add("hidden");
+        }
+      });
+
+      const totalVisible = currentMode === "kelompok" ? visibleGroups : visiblePhotos;
+      if (counterCount) {
+        counterCount.textContent = currentMode === "kelompok"
+          ? `${visibleGroups} kegiatan`
+          : `${visiblePhotos} foto`;
+      }
+
+      if (totalVisible === 0) {
+        emptyState?.classList.remove("hidden");
+      } else {
+        emptyState?.classList.add("hidden");
+      }
+    }
+
+    categoryBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const slug = btn.getAttribute("data-filter-slug") || "semua";
+        activeFilterSlug = slug;
+
+        categoryBtns.forEach((b) => {
+          b.setAttribute("aria-selected", "false");
+          b.classList.remove("text-white", "font-bold");
+          b.classList.add("text-slate-700", "font-medium");
+        });
+
+        btn.setAttribute("aria-selected", "true");
+        btn.classList.add("text-white", "font-bold");
+        btn.classList.remove("text-slate-700", "font-medium");
+
+        moveSlidingPill(btn);
+        applyFilterAndSearch();
+
+        if (slug !== "semua" && currentMode === "kelompok") {
+          const targetCard = document.getElementById(slug);
+          if (targetCard) {
+            targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      });
+    });
+
+    searchInput?.addEventListener("input", applyFilterAndSearch);
+
+    btnResetSearch?.addEventListener("click", () => {
+      if (searchInput) searchInput.value = "";
+      const defaultTab = categoryBtns.find((b) => b.getAttribute("data-filter-slug") === "semua");
+      defaultTab?.click();
+    });
+
+    const btnBackToTop = document.getElementById("btn-back-to-top");
+    btnBackToTop?.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
 
-  initGaleriFilter();
-  document.addEventListener("astro:after-swap", initGaleriFilter);
+  document.addEventListener("astro:page-load", initKegiatanInteractions);
+  if (document.readyState !== "loading") {
+    initKegiatanInteractions();
+  } else {
+    document.addEventListener("DOMContentLoaded", initKegiatanInteractions);
+  }
 </script>
+
+<style>
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
