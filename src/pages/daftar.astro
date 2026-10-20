@@ -1,13 +1,13 @@
 ---
-import Layout from "../../layouts/Layout.astro";
-import SectionHeading from "../../components/common/SectionHeading.astro";
-import { getPendaftaran, getProgram } from "../../lib/konten";
-import { isPendaftaranAktif } from "../../utils/pendaftaran";
-import { getWhatsAppLink } from "../../utils/whatsapp";
+export const prerender = false;
+import Layout from "../layouts/Layout.astro";
+import SectionHeading from "../components/common/SectionHeading.astro";
+import { getPendaftaran, getProgram } from "../lib/konten";
+import { isPendaftaranAktif } from "../utils/pendaftaran";
+import { getWhatsAppLink } from "../utils/whatsapp";
 
-export async function getStaticPaths() {
-  if (!isPendaftaranAktif()) return [];
-  return [{ params: { pendaftaran: undefined } }];
+if (!isPendaftaranAktif()) {
+  return new Response("Halaman pendaftaran tidak aktif", { status: 404, statusText: "Not Found" });
 }
 
 const dummyPendaftaran = await getPendaftaran();
@@ -327,7 +327,7 @@ const whatsappUrl = getWhatsAppLink();
                 name="namaAnak"
                 autocomplete="off"
                 maxlength="80"
-                placeholder="Contoh: Maria Gloria"
+                placeholder="Maria Gloria"
                 required
                 aria-describedby="namaAnak-error"
                 aria-invalid="false"
@@ -441,7 +441,7 @@ const whatsappUrl = getWhatsAppLink();
                 id="namaOrtu"
                 name="namaOrtu"
                 autocomplete="name"
-                placeholder="Contoh: Bapak Andreas / Ibu Maria"
+                placeholder="Bapak Andreas / Ibu Maria"
                 required
                 aria-describedby="namaOrtu-error"
                 aria-invalid="false"
@@ -469,7 +469,7 @@ const whatsappUrl = getWhatsAppLink();
                 name="whatsapp"
                 inputmode="tel"
                 autocomplete="tel"
-                placeholder="Contoh: 081234567890"
+                placeholder="081234567890"
                 required
                 aria-describedby="whatsapp-bantuan whatsapp-error"
                 aria-invalid="false"
@@ -696,7 +696,7 @@ const whatsappUrl = getWhatsAppLink();
 </Layout>
 
 <script>
-  import { rawPendaftaranData as dummyPendaftaran } from "../../lib/konten";
+  import { rawPendaftaranData as dummyPendaftaran } from "../lib/konten";
   import {
     validasiNamaAnak,
     validasiTanggalLahir,
@@ -706,7 +706,7 @@ const whatsappUrl = getWhatsAppLink();
     validasiEmail,
     validasiCatatan,
     validasiPersetujuan,
-  } from "../../utils/validasi-pendaftaran";
+  } from "../utils/validasi-pendaftaran";
 
   const { pesanError, tombol, gagal, offline } = dummyPendaftaran.halamanDaftar;
 

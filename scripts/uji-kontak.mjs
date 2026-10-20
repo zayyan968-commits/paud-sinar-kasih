@@ -75,9 +75,34 @@ console.log(`[OK] Mock Resend server aktif di ${MOCK_URL}`);
 // Helper untuk menjalankan dan mematikan Wrangler emulator
 function spawnWrangler(port, customBindings = []) {
   return new Promise((resolve, reject) => {
-    const args = ["wrangler", "pages", "dev", "dist", "--port", String(port), "--ip", "127.0.0.1"];
-    for (const b of customBindings) {
-      args.push("-b", b);
+    const args = [
+      "wrangler",
+      "dev",
+      "--config",
+      "dist/server/wrangler.json",
+      "--port",
+      String(port),
+      "--ip",
+      "127.0.0.1",
+    ];
+
+    let tmpEnvFile = null;
+    if (customBindings.length > 0) {
+      tmpEnvFile = path.resolve(`dist/server/.tmp_test_${port}.env`);
+      const lines = [];
+      for (const b of customBindings) {
+        const eqIdx = b.indexOf("=");
+        if (eqIdx > 0) {
+          const k = b.slice(0, eqIdx);
+          const v = b.slice(eqIdx + 1);
+          lines.push(`${k}=${v}`);
+          args.push("--var", `${k}:${v}`);
+        }
+      }
+      fs.writeFileSync(tmpEnvFile, lines.join("\n"), "utf8");
+      args.push("--env-file", tmpEnvFile);
+    } else if (fs.existsSync(".dev.vars")) {
+      args.push("--env-file", path.resolve(".dev.vars"));
     }
 
     let logs = "";
@@ -95,6 +120,9 @@ function spawnWrangler(port, customBindings = []) {
 
     const stop = () => {
       try {
+        if (tmpEnvFile && fs.existsSync(tmpEnvFile)) {
+          fs.unlinkSync(tmpEnvFile);
+        }
         if (proc.pid) {
           if (process.platform === "win32") {
             execSync(`taskkill /pid ${proc.pid} /f /t`, { stdio: "ignore" });

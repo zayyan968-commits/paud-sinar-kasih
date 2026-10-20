@@ -1,4 +1,5 @@
 ---
+export const prerender = false;
 /**
  * Halaman: Kontak & Lokasi
  * Memuat Alamat Sekolah, WhatsApp Kepala Sekolah, Email Resmi,
@@ -238,7 +239,7 @@ const whatsappUrl = getWhatsAppLink();
             type="text"
             id="nama"
             name="nama"
-            placeholder="Contoh: Bapak Anton / Ibu Maria"
+            placeholder="Bapak Anton / Ibu Maria"
             maxlength="100"
             required
             aria-describedby="nama-error"
@@ -256,7 +257,7 @@ const whatsappUrl = getWhatsAppLink();
             type="text"
             id="kontak"
             name="kontak"
-            placeholder="Contoh: 0812-3456-7890 atau email@domain.com"
+            placeholder="0812-3456-7890 atau email@domain.com"
             maxlength="100"
             required
             aria-describedby="kontak-hint kontak-error"

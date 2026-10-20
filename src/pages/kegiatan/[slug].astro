@@ -1,4 +1,5 @@
 ---
+export const prerender = false;
 /**
  * Halaman: Detail Kegiatan (/kegiatan/[slug])
  * Halaman detail biasa (bukan modal):
@@ -9,22 +10,14 @@
  * - SEMUA foto tampil langsung di halaman dalam grid seragam dengan keterangan
  */
 import Layout from "../../layouts/Layout.astro";
-import { getKegiatan, getKegiatanBySlug } from "../../lib/konten";
-import type { Kegiatan } from "../../konten/skema";
+import { getKegiatanBySlug } from "../../lib/konten";
 
-export async function getStaticPaths() {
-  const list = await getKegiatan();
-  return list.map((k) => ({
-    params: { slug: k.slug },
-    props: { kegiatan: k },
-  }));
+const { slug } = Astro.params;
+const kegiatan = await getKegiatanBySlug(slug as string);
+
+if (!kegiatan) {
+  return new Response("Kegiatan tidak ditemukan", { status: 404 });
 }
-
-interface Props {
-  kegiatan: Kegiatan;
-}
-
-const { kegiatan } = Astro.props;
 ---
 
 <Layout title={`${kegiatan.judul} | PAUD Sinar Kasih`} preloadFontDisplay>

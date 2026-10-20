@@ -1,14 +1,14 @@
 <#
 .SYNOPSIS
-  Skrip otomasi build dan deploy pratinjau ke Cloudflare Pages.
+  Skrip otomasi build dan deploy pratinjau ke Cloudflare Workers dengan Aset Statis.
 .DESCRIPTION
   1. Memeriksa kebersihan status Git (peringatan jika ada uncommitted changes).
-  2. Menyetel PENDAFTARAN_AKTIF=true khusus untuk sesi build Astro.
-  3. Memindai folder dist sebelum diunggah (mencegah kebocoran kunci Resend, file .env/.dev.vars, dan kata simulasi).
-  4. Menjalankan pemeriksaan rilis data & status WhatsApp sementara.
-  5. Meminta konfirmasi pengguna sebelum menjalankan npx wrangler pages deploy.
+  2. Menjalankan proses build Astro (npm run build).
+  3. Memindai folder dist sebelum diunggah (mencegah kebocoran kunci rahasia, file .env/.dev.vars, nama variabel rahasia dengan nilainya, dan string berpola kunci).
+  4. Menjalankan pemeriksaan rilis data & status WhatsApp sementara (scripts/cek-dummy.mjs).
+  5. Meminta konfirmasi pengguna sebelum menjalankan npx wrangler deploy.
 .PARAMETER ProjectName
-  Nama proyek Cloudflare Pages. Nilai bawaan: 'paud-sinar-kasih'.
+  Nama Worker Cloudflare. Nilai bawaan: 'paud-sinar-kasih'.
 #>
 [CmdletBinding()]
 param(
@@ -18,7 +18,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "    BUILD & DEPLOY PRATINJAU - PAUD SINAR KASIH (PAGES)    " -ForegroundColor Cyan
+Write-Host "    BUILD & DEPLOY WORKER - PAUD SINAR KASIH (SSR + D1)     " -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 
 # 1. Peringatkan jika git status tidak bersih, minta konfirmasi untuk lanjut
@@ -39,23 +39,13 @@ catch {
     Write-Host "Catatan: Tidak dapat memeriksa status Git (mengabaikan langkah ini)." -ForegroundColor Gray
 }
 
-# 2. Set PENDAFTARAN_AKTIF=true hanya untuk proses build, lalu npm run build
-$prevPendaftaran = $env:PENDAFTARAN_AKTIF
-
-try {
-    Write-Host ""
-    Write-Host "==> [1/4] Menyiapkan variabel build (PENDAFTARAN_AKTIF=true)..." -ForegroundColor Cyan
-    $env:PENDAFTARAN_AKTIF = "true"
-
-    Write-Host "==> Menjalankan: npm run build..." -ForegroundColor Cyan
-    npm run build
-    if ($LASTEXITCODE -ne 0) {
-        Write-Error "Proses build Astro gagal. Deploy dihentikan."
-        exit 1
-    }
-}
-finally {
-    $env:PENDAFTARAN_AKTIF = $prevPendaftaran
+# 2. Menjalankan npm run build
+Write-Host ""
+Write-Host "==> [1/4] Menjalankan: npm run build..." -ForegroundColor Cyan
+npm run build
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Proses build Astro gagal. Deploy dihentikan."
+    exit 1
 }
 
 # 3. Pindai folder dist sebelum mengunggah
@@ -71,7 +61,7 @@ Write-Host ""
 Write-Host "==> [2/4] Memindai folder dist untuk memverifikasi keamanan..." -ForegroundColor Cyan
 $violations = @()
 
-$allFiles = Get-ChildItem -Path $distResolved -Recurse -File
+$allFiles = Get-ChildItem -Path $distResolved -Recurse -File -Force
 
 foreach ($file in $allFiles) {
     $relPath = $file.FullName.Substring($distResolved.Length).TrimStart('\', '/')
@@ -88,6 +78,11 @@ foreach ($file in $allFiles) {
         # Pola kunci Resend (re_ diikuti 20 karakter atau lebih)
         if ($content -match 're_[A-Za-z0-9_-]{20,}') {
             $violations += "File '$relPath' terdeteksi memuat string berpola API Key Resend."
+        }
+
+        # Nama variabel rahasia dengan nilainya
+        if ($content -match '(?m)^(EMAIL_API_KEY|RESEND_API_KEY|EMAIL_PENERIMA|WHATSAPP_TUJUAN_SEMENTARA)\s*=\s*\S+') {
+            $violations += "File '$relPath' terdeteksi memuat deklarasi variabel rahasia dengan nilainya."
         }
 
         # Kata 'simulasi'
@@ -111,7 +106,7 @@ if ($violations.Count -gt 0) {
     exit 1
 }
 
-Write-Host "  [OK] Hasil pemindaian: BERSIH (0 kunci Resend, 0 file env, 0 kata 'simulasi')." -ForegroundColor Green
+Write-Host "  [OK] Hasil pemindaian: BERSIH (0 file rahasia, 0 deklarasi rahasia, 0 kunci API)." -ForegroundColor Green
 
 # 4. Tampilkan Pemeriksaan Rilis Data & WhatsApp Sebelum Konfirmasi
 Write-Host ""
@@ -120,16 +115,16 @@ node scripts/cek-dummy.mjs
 
 # 5. Minta konfirmasi pengguna sebelum menjalankan wrangler deploy
 Write-Host ""
-Write-Host "==> [4/4] Kesiapan Deploy Cloudflare Pages" -ForegroundColor Cyan
-Write-Host "Nama Proyek : $ProjectName" -ForegroundColor Yellow
-Write-Host "Folder Build: $distResolved" -ForegroundColor Yellow
+Write-Host "==> [4/4] Kesiapan Deploy Cloudflare Worker (dengan Aset Statis)" -ForegroundColor Cyan
+Write-Host "Nama Worker  : $ProjectName" -ForegroundColor Yellow
+Write-Host "Konfigurasi  : dist/server/wrangler.json" -ForegroundColor Yellow
 Write-Host ""
 
-$konfirmasi = Read-Host "Apakah Anda yakin ingin mengunggah ke Cloudflare Pages sekarang? (y/N)"
+$konfirmasi = Read-Host "Apakah Anda yakin ingin mengunggah ke Cloudflare Worker sekarang? (y/N)"
 if ($konfirmasi -notmatch '^(y|ya|yes)$') {
     Write-Host "Pengunggahan dibatalkan oleh pengguna." -ForegroundColor Yellow
     exit 0
 }
 
-Write-Host "==> Menjalankan: npx wrangler pages deploy dist --project-name=$ProjectName" -ForegroundColor Cyan
-npx wrangler pages deploy dist --project-name=$ProjectName
+Write-Host "==> Menjalankan: npx wrangler deploy --config dist/server/wrangler.json" -ForegroundColor Cyan
+npx wrangler deploy --config dist/server/wrangler.json

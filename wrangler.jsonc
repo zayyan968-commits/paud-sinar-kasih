@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "paud-sinar-kasih",
+  "compatibility_date": "2026-10-18",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "paud_sinar_kasih_db",
+      "database_id": "ISI_DENGAN_DATABASE_ID_D1_PRODUKSI",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

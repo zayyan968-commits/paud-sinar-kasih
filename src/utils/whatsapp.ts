@@ -30,6 +30,13 @@ function readEnvFromFile(fileName: string, targetKey: string = "WHATSAPP_TUJUAN_
 }
 
 function resolveTemporaryWhatsAppEnv(): string | undefined {
+  // Prioritaskan runtime env Cloudflare Workers jika tersedia
+  const cfEnv = (globalThis as any).__CF_ENV__;
+  if (cfEnv && typeof cfEnv.WHATSAPP_TUJUAN_SEMENTARA === "string") {
+    const val = cfEnv.WHATSAPP_TUJUAN_SEMENTARA.trim();
+    if (val.length > 0) return val;
+  }
+
   const getVal = (source: Record<string, unknown> | undefined): string | undefined => {
     if (!source) return undefined;
     if (typeof source.WHATSAPP_TUJUAN_SEMENTARA === "string") return source.WHATSAPP_TUJUAN_SEMENTARA;

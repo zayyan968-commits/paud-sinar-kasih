@@ -1,7 +1,7 @@
 # Website Profil Sekolah — PAUD Sinar Kasih
 
 Website profil resmi untuk **PAUD Sinar Kasih** (Kota Kupang, Nusa Tenggara Timur).  
-Proyek ini dibangun sebagai media informasi publik untuk calon orang tua dan masyarakat umum menggunakan arsitektur **Static Site (Astro + Tailwind CSS)** yang ringan, cepat, ramah perangkat seluler (*mobile-first*), dan tanpa dependensi server atau database.
+Proyek ini dibangun menggunakan arsitektur **Cloudflare Workers (dengan Aset Statis) + Cloudflare D1 + Astro Server-Side Rendering (SSR) + Tailwind CSS** yang ringan, cepat, ramah perangkat seluler (*mobile-first*), tanpa kartu kredit/biaya nol (*100% free tier*), dan mendukung pembaruan konten dinamis langsung dari basis data tanpa perlu build ulang.
 
 ---
 
@@ -9,7 +9,7 @@ Proyek ini dibangun sebagai media informasi publik untuk calon orang tua dan mas
 
 Tampilan website dibuat **bersih tanpa penanda/badge dummy di tampilan halaman**. Seluruh data yang belum lengkap ditampilkan sebagai *"Sedang dilengkapi"* pada tabel/daftar atau keadaan kosong yang bersih (Guru & Galeri).
 
-Pelacakan data dilakukan di tingkat metadata pada setiap file JSON di `src/data/` (`_status`: `"sebagian" | "asli"` dan `_catatan`).
+Pelacakan data dilakukan di tingkat metadata pada setiap file JSON di `src/data/` (`_status`: `"sebagian" | "asli"` dan `_catatan`) serta disinkronkan ke tabel basis data Cloudflare D1 (`konten`).
 
 Untuk memeriksa status kesiapan seluruh data dan kesiapan rilis secara otomatis kapan saja, jalankan:
 ```bash
@@ -17,22 +17,23 @@ npm run cek-dummy
 ```
 
 * **✅ DATA DARI SEKOLAH YANG SUDAH DITERAPKAN**:
-  - Nama Satuan Pendidikan: **PAUD Sinar Kasih** (di bawah naungan **GMIT**).
+  - Nama Satuan Pendidikan: **PAUD Sinar Kasih** (di bawah naungan **Sinode GMIT**).
   - Kepala Sekolah: **Renier More Lenda, S.Pd.**
   - NPSN: **69888219** | Akreditasi: **B (Tahun 2025)** | Tahun Berdiri: **2006**.
   - Moto: **"Melayani dengan Kasih, Meneladani Kristus"** (Ayat pendamping: **Markus 10:45**).
-  - Sejarah singkat lembaga & 3 keunggulan kurikulum.
+  - Sejarah singkat lembaga & 3 butir keunggulan pembelajaran (*English Fun Learning, Creative Extracurricular Activities, Learning Through Play*).
   - Alamat sekolah: **Jalan Cermelek RT007/RW002, Kel. Bakunase, Kec. Kota Raja, Kota Kupang, Nusa Tenggara Timur (85215)**.
   - Titik lokasi: [Google Maps PAUD Sinar Kasih](https://maps.app.goo.gl/41GcyVgwdxLuJuq67).
   - Email sekolah: **kbsinarkasih683@gmail.com**.
   - Nomor WhatsApp resmi (tampilan): **0813-3854-7525**.
-  - Program kelompok belajar: **KB Sinar Kasih** (Usia 3 - 6 tahun, Senin - Jumat pukul 08.00 - 11.00 WITA), 6 kegiatan rutin, dan 2 kegiatan tahunan.
+  - Program kelompok belajar: **KB Sinar Kasih** (Usia 3 - 6 tahun, Senin - Jumat pukul 08.00 - 11.00 WITA), 7 kegiatan rutin, dan 2 kegiatan tahunan.
   - Fasilitas sekolah: 5 fasilitas (Ruang kelas: 2 ruang, Arena bermain luar ruang, APE, Pojok baca, Toilet anak).
+  - Dokumentasi kegiatan: 6 kegiatan nyata lengkap dengan 15 dokumentasi foto asli resmi sekolah.
 
 * **⏳ DATA YANG MENYUSUL / SEDANG DILENGKAPI**:
-  - Profil guru & staf pendidik (kunci `daftarGuru` dikosongkan menunggu data resmi).
-  - Dokumentasi foto asli kegiatan & fasilitas (menunggu pengumpulan foto asli dan izin wali murid).
-  - Konfirmasi persetujuan resmi sambutan kepala sekolah.
+  - Foto resmi pendidik, konfirmasi spesifik jabatan pengajar, dan izin penampilan nama/foto guru.
+  - Foto fisik fasilitas sekolah.
+  - Konfirmasi persetujuan resmi naskah sambutan kepala sekolah.
   - Peninjauan draf kebijakan privasi oleh pihak sekolah.
 
 ---
@@ -43,179 +44,214 @@ Untuk keperluan pengujian alur pendaftaran dan konsultasi sebelum website dilunc
 
 * **Fungsi**: Seluruh tombol dan tautan `wa.me` di website (hero, footer, halaman kontak, tombol mengambang, serta panel konfirmasi pendaftaran) dapat diarahkan sementara ke nomor penguji/pengembang agar pesan pengujian tidak langsung masuk ke nomor kepala sekolah.
 * **Tampilan di Website**: Nomor yang ditampilkan kepada pengunjung situs **selalu nomor resmi kepala sekolah (`0813-3854-7525`)**.
-* **Cara Mengatur**:
-  Setel variabel `WHATSAPP_TUJUAN_SEMENTARA` (format internasional `62...`) di file `.env` lokal Anda:
+* **Cara Mengatur di Lokal**:
+  Setel variabel `WHATSAPP_TUJUAN_SEMENTARA` (format internasional `62...`) di file `.dev.vars` lokal Anda:
   ```env
   WHATSAPP_TUJUAN_SEMENTARA=62xxxxxxxxxxx
   ```
-  File `.env` diabaikan oleh Git (*git-ignored*) sehingga nomor tujuan sementara tidak akan pernah tersimpan di repositori Git.
+  File `.dev.vars` diabaikan oleh Git (*git-ignored*) sehingga nomor tujuan sementara tidak akan pernah tersimpan di repositori Git.
+* **Cara Mengatur di Produksi**:
+  Setel variabel `WHATSAPP_TUJUAN_SEMENTARA` di Cloudflare Dashboard (*Workers & Pages* > *paud-sinar-kasih* > *Settings* > *Variables and Secrets*).
 * **PENTING Sebelum Rilis**:
-  Variabel ini **wajib dikosongkan atau dihapus** sebelum peluncuran resmi. Ketika variabel ini tidak ada atau kosong, semua tautan otomatis mengarah ke nomor resmi kepala sekolah (`6281338547525`).
+  Variabel ini **wajib dikosongkan atau dihapus** sebelum peluncuran resmi. Ketika variabel ini tidak ada atau kosong, semua tautan otomatis mengarah ke nomor resmi kepala sekolah (`6281338547525`). Status produksi tidak dapat dipindai dari lokal, sehingga pemeriksaan manual di dashboard Cloudflare wajib dilakukan.
 
 ---
 
-## ✅ Checklist Rilis Resmi
+## 🛠️ Panduan Langkah Manual (Untuk Anda)
 
-Sebelum situs dipublikasikan secara resmi ke publik dan diindeks oleh mesin pencari, selesaikan butir-butir checklist berikut:
+Berikut adalah panduan langkah demi langkah berurutan dengan bahasa awam untuk menghubungkan Worker baru ke Cloudflare D1 produksi dan melakukan rilis pratinjau. **Jangan pernah menempelkan kunci API atau nomor pribadi ke chat.**
 
-1. [ ] **Hapus Tujuan Sementara WhatsApp**: Kosongkan atau hapus `WHATSAPP_TUJUAN_SEMENTARA` di file `.env` lokal dan pengaturan hosting agar semua tautan mengarah langsung ke kepala sekolah (`6281338547525`).
-2. [ ] **Samakan Email Penerima**: Pastikan variabel `EMAIL_PENERIMA` di dashboard hosting (Cloudflare Pages) telah diganti ke email resmi sekolah (`kbsinarkasih683@gmail.com`). Variabel ini digunakan bersama oleh formulir Pendaftaran (`/api/daftar`) dan formulir Kontak (`/api/kontak`).
-3. [ ] **Persetujuan Sambutan Kepala Sekolah**: Konfirmasikan teks sambutan kepada Ibu Renier More Lenda, S.Pd.
-4. [ ] **Peninjauan Kebijakan Privasi**: Pastikan draf kebijakan privasi telah dibaca dan disetujui oleh manajemen sekolah.
-5. [ ] **Lengkapi Data Guru & Foto Dokumentasi**: Isi daftar pendidik di `dummy-guru.json` dan tambahkan foto asli di `dummy-galeri.json` setelah memperoleh izin dari orang tua murid.
-6. [ ] **Cabut Proteksi Noindex**:
-   - Di `src/layouts/Layout.astro`: ubah `const MODE_PRATINJAU = true;` menjadi `false;`.
-   - Di `public/_headers`: hapus baris `X-Robots-Tag: noindex, nofollow`.
-   - Lakukan build ulang produksi (`npm run build`).
-
----
-
-## 🚀 Cara Menjalankan Proyek Secara Lokal
-
-### Prasyarat:
-* **Node.js**: Versi 22 ke atas (didukung penuh di Windows).
-* **npm**: Terinstal bersama Node.js.
-
-### Langkah-langkah:
-1. **Buka Direktori Proyek**:
+### Langkah 1: Buat Database D1 Produksi
+1. Buka terminal di komputer Anda, pastikan sudah login ke Cloudflare:
    ```bash
-   cd d:\paud-sinar-kasih
+   npx wrangler login
+   ```
+2. Jalankan perintah untuk membuat basis data D1 baru (bebas biaya / *free tier*):
+   ```bash
+   npx wrangler d1 create paud_sinar_kasih_db
+   ```
+   > [!NOTE]
+   > Jika Cloudflare meminta memasukkan metode pembayaran atau kartu kredit pada langkah mana pun, **berhenti dan laporkan**. Proyek ini dirancang 100% tanpa biaya dan tanpa kartu.
+3. Dari keluaran perintah di terminal, salin nilai `database_id` yang muncul (ID ini adalah string acak dan bukan rahasia).
+4. Buka file `wrangler.jsonc` di VS Code / editor Anda, lalu ganti teks `"ISI_DENGAN_DATABASE_ID_D1_PRODUKSI"` dengan ID yang baru disalin tersebut:
+   ```jsonc
+   "d1_databases": [
+     {
+       "binding": "DB",
+       "database_name": "paud_sinar_kasih_db",
+       "database_id": "paste-database-id-di-sini",
+       "migrations_dir": "migrations"
+     }
+   ]
    ```
 
-2. **Install Dependensi** (jika baru pertama kali):
+### Langkah 2: Jalankan Migrasi dan Seed ke D1 Produksi
+1. Terapkan struktur tabel ke basis data produksi Cloudflare D1:
    ```bash
-   npm install
+   npx wrangler d1 migrations apply DB --remote
+   ```
+   *(Pilih `Yes` saat konfirmasi).*
+2. Masukkan data profil awal sekolah (seed) ke D1 produksi:
+   ```bash
+   npx wrangler d1 execute DB --remote --file=migrations/seed.sql
+   ```
+   *(Perintah ini bersifat idempoten / aman dijalankan ulang tanpa membuat data ganda).*
+
+### Langkah 3: Isi Ulang Rahasia dan Variabel di Cloudflare Worker
+Karena Worker baru tidak mewarisi variabel dari proyek Pages lama, setel variabel lingkungan berikut:
+1. Melalui perintah terminal (`wrangler secret put`):
+   ```bash
+   npx wrangler secret put EMAIL_API_KEY
+   ```
+   *(Tempel kunci API Resend Anda `re_...` saat diminta).*
+2. Setel variabel umum melalui Cloudflare Dashboard:
+   - Buka dashboard Cloudflare: **Workers & Pages** > Pilih Worker **paud-sinar-kasih** > **Settings** > **Variables and Secrets**.
+   - Tambahkan variabel teks berikut:
+     * `EMAIL_PENERIMA`: `kbsinarkasih683@gmail.com`
+     * `EMAIL_PENGIRIM`: `onboarding@resend.dev`
+     * `PENDAFTARAN_AKTIF`: `true`
+     * *(Opsional untuk pengujian)* `WHATSAPP_TUJUAN_SEMENTARA`: `62xxxxxxxxxxx`
+
+### Langkah 4: Deploy Worker Baru
+Jalankan skrip deploy terproteksi yang telah dilengkapi pemindai kebocoran kunci dan konfirmasi:
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/deploy-demo.ps1
+```
+*(Alamat baru situs Anda akan berada di domain `https://paud-sinar-kasih.<subdomain-akun>.workers.dev`)*.
+
+### Langkah 5: Uji di HP & Pembuktian Dinamis D1
+1. Buka alamat `https://paud-sinar-kasih.<subdomain-akun>.workers.dev` di ponsel pintar Anda.
+2. **Uji Pembaruan Langsung D1**: Coba ubah satu teks (misalnya nama salah satu butir kegiatan) melalui perintah:
+   ```bash
+   npx wrangler d1 execute DB --remote --command="UPDATE konten SET data = json_set(data, '$.judul', 'Kunjungan Edukasi Tempat Ibadah Lintas Agama (D1 Update)') WHERE id = 'kegiatan-kunjungan-rumah-ibadah';"
+   ```
+   Segera muat ulang (*refresh*) halaman di ponsel Anda: Teks langsung berubah tanpa perlu melakukan build atau deploy ulang!
+3. **Uji Formulir Pendaftaran & Kontak**: Kirim data uji dan pastikan email notifikasi masuk ke inbox `EMAIL_PENERIMA`.
+4. **Uji Tombol WhatsApp**: Klik tombol konsultasi di HP dan pastikan tautan terbuka ke aplikasi WhatsApp dengan benar.
+5. **Uji Header Noindex**: Periksa bahwa header `X-Robots-Tag: noindex, nofollow` aktif melindungi situs dari Google.
+
+### Langkah 6: Cek Metrik CPU Worker di Dashboard
+1. Di Cloudflare Dashboard, buka **Workers & Pages** > **paud-sinar-kasih** > tab **Metrics** / **Observability**.
+2. Amati metrik **CPU Time per Request** (persentil p50 dan p99) setelah mengunjungi beberapa halaman.
+3. Catat angka tersebut. (Batas gratis Cloudflare Workers adalah 10 ms CPU execution time).
+
+### Langkah 7: Hapus Proyek Cloudflare Pages Lama
+**HANYA setelah Langkah 5 & 6 terbukti berhasil secara tuntas**:
+1. Buka Cloudflare Dashboard > **Workers & Pages**.
+2. Pilih proyek Pages lama Anda (proyek unggah langsung statis sebelumnya).
+3. Masuk ke **Settings** > gulir ke bagian paling bawah > pilih **Delete Project** beserta seluruh deployment lamanya agar tidak ada URL usang yang tertinggal.
+
+---
+
+## ⚡ Rencana Pemantauan & Mitigasi CPU Time Worker (< 10 ms)
+
+Cloudflare Workers Free Tier memberlakukan batas waktu eksekusi CPU maksimal **10 milidetik per permintaan**.
+*(Perhatikan: Waktu CPU hanyalah waktu eksekusi JavaScript aktif V8 engine, BUKAN waktu tunggu jaringan atau I/O database).*
+
+### Arsitektur Hemat CPU yang Diterapkan:
+1. **Single Batched Query per Request**: DAL (`src/lib/konten.ts`) mengambil seluruh rekaman aktif (`tampilkan = 1`) dalam **satu kueri SQL tunggal**.
+2. **Request-Scoped Memoization**: Menggunakan `AsyncLocalStorage`, hasil kueri di-cache selama siklus hidup satu permintaan HTTP. Komponen `Layout`, `Navbar`, konten halaman, dan `Footer` berbagi objek data yang sama tanpa kueri ganda.
+3. **Zero Heavy Dependencies**: Tidak menggunakan ORM berat. Parsing JSON murni hanya memakan ~0.1 - 0.3 ms CPU.
+
+### Rencana Mitigasi Bila Metrik Mendekati 10 ms:
+Jika metrik p99 CPU Time di Cloudflare Dashboard mendekati 8 - 9 ms:
+1. **Pemisahan Kueri Spesifik Rute**: Mengubah `getAllKontenRows()` menjadi kueri terarah per tipe yang hanya dibutuhkan oleh halaman tersebut (misal halaman Detail Kegiatan hanya mengambil `tipe IN ('profilSekolah', 'kontak', 'kegiatan')`).
+2. **Penyederhanaan Render HTML**: Mengurangi nesting elemen dan kalkulasi template berulang pada halaman beranda.
+3. **Edge Micro-Cache dengan Stale-While-Revalidate**: Memanfaatkan Cache API Cloudflare selama beberapa detik dengan instant purge saat ada mutasi dari CMS.
+
+---
+
+## 🚀 Perintah Pengujian Proyek (Semua Wajib Lolos 100%)
+
+Seluruh skrip pengujian berikut wajib dijalankan dan diverifikasi:
+
+1. **Build Produksi**:
+   ```bash
+   npm run build
+   ```
+2. **Uji Pendaftaran (41 Kasus di Runtime Cloudflare Workerd)**:
+   ```bash
+   npm run uji-pendaftaran
+   ```
+3. **Uji Kontak (44 Kasus di Runtime Cloudflare Workerd)**:
+   ```bash
+   npm run uji-kontak
+   ```
+4. **Uji Pemeriksa Tautan Internal & Pemindai Kata Terlarang (529 Tautan)**:
+   ```bash
+   npm run uji-tautan
+   ```
+5. **Pemeriksaan Kesiapan Rilis & Audit Konten**:
+   ```bash
+   npm run cek-dummy
    ```
 
-3. **Jalankan Development Server**:
-   ```bash
-   npm run dev
-   ```
-
-4. **Buka di Browser**:
-   Akses `http://localhost:4321/` di peramban web Anda.
-
 ---
 
-## 🚪 Pendaftaran Online & Endpoint Server (`/api/daftar`)
-
-Fitur formulir pendaftaran murid online (`/daftar`), halaman kebijakan privasi (`/privasi`), dan pemrosesan pengiriman email melalui Resend REST API dikelola melalui modul serverless portable (Cloudflare Pages Function).
-
-### 1. Cara Mengaktifkan & Menonaktifkan (Dual-Stage Configuration)
-> [!IMPORTANT]
-> **`PENDAFTARAN_AKTIF` dibaca di DUA tempat berbeda**:
-> 1. **Saat Build Statis (Astro SSG)**: Menentukan apakah halaman statis `/daftar` dan `/privasi` serta tautan navigasi digenerate ke folder `dist/`.
-> 2. **Saat Runtime Serverless (Cloudflare Pages Functions)**: Menentukan apakah endpoint `POST /api/daftar` melayani permintaan data atau membalas dengan status `404 Not Found`.
-
-* **Mengaktifkan**:
-  Setel `PENDAFTARAN_AKTIF=true` di file `.env` / `.dev.vars` dan di dashboard hosting. Bangun ulang situs (`npm run build`).
-* **Menonaktifkan**:
-  Setel `PENDAFTARAN_AKTIF=false`. Bangun ulang situs (`npm run build`). Halaman pendaftaran tidak akan ada di `dist/` dan endpoint membalas 404.
-
----
-
-### 2. Daftar Variabel Lingkungan & Fungsinya
-
-| Variabel | Tahap Pembacaan | Sifat | Deskripsi & Nilai Bawaan |
-| :--- | :--- | :--- | :--- |
-| `PENDAFTARAN_AKTIF` | Build & Runtime | Wajib | `"true"` untuk mengaktifkan pendaftaran dan halaman privasi. `"false"` untuk menonaktifkan. |
-| `WHATSAPP_TUJUAN_SEMENTARA` | Build Only | Opsional | Format `62...`. Jika diisi, seluruh tombol wa.me mengarah ke nomor ini. Jika kosong, mengarah ke kepala sekolah. |
-| `EMAIL_PENERIMA` | Runtime Only | Wajib | Alamat email tujuan sekolah yang menerima data pendaftaran anak dan pesan kontak masuk. |
-| `EMAIL_PENGIRIM` | Runtime Only | Opsional | Alamat pengirim email. Nilai bawaan jika kosong: `onboarding@resend.dev`. |
-| `EMAIL_API_KEY` | Runtime Only | Rahasia | Kunci otentikasi Resend API (`re_...`). Jangan pernah menuliskan kunci ini di kode atau Git! |
-| `EMAIL_API_URL` | Runtime Only | Opsional | URL endpoint REST API Resend (hanya disetel saat pengujian lokal dengan mock server). |
-
----
-
-### 3. Pengujian Otomatis Runtime Cloudflare
-Pengujian endpoint serverless berjalan secara otomatis pada emulator Cloudflare Pages (`npx wrangler pages dev dist`) menggunakan mock server lokal:
-* **Uji Pendaftaran (`/api/daftar`)**:
-  ```bash
-  npm run uji-pendaftaran
-  ```
-  Menguji 41 kasus (metode, tipe media, batas ukuran, validasi data, honeypot, timing check, penanganan galat Resend, dan zero PII di log).
-* **Uji Kontak (`/api/kontak`)**:
-  ```bash
-  npm run uji-kontak
-  ```
-  Menguji minimal 25 kasus (proteksi Origin produksi/LAN/asing/kosong, metode POST, ukuran badan, validasi data pengirim, honeypot, timing check, subjek netral, penanganan galat Resend, dan zero PII di log).
-
----
-
-## 📬 Formulir Kontak & Kuota Email Bersama (`/api/kontak`)
-
-Fitur formulir pesan pada halaman kontak (`/kontak`) mengirimkan pesan orang tua secara langsung ke email sekolah via endpoint `POST /api/kontak` menggunakan layanan Resend REST API.
-
-### Kuota Email Bersama & Opsi Pembatasan Laju (Rate Limiting)
-* **Kuota Bersama (*Shared Quota*)**: Paket gratis Resend menyediakan kuota 100 email/hari (3.000 email/bulan) yang dipakai bersama oleh endpoint formulir pendaftaran (`/api/daftar`) dan formulir kontak (`/api/kontak`).
-* **Opsi Pembatasan Laju Gratis dari Hosting (Mitigasi Jaringan)**:
-  Untuk mencegah penghabisan kuota akibat pengiriman berulang atau bot spam di masa mendatang, Cloudflare menyediakan fitur pembatasan laju gratis (*Free Rate Limiting Rules*) pada Cloudflare Dashboard:
-  - **Lokasi**: *Security* -> *WAF* -> *Rate limiting rules* -> *Create rule*.
-  - **Aturan Rekomendasi**:
-    - *Field*: `URI Path` starts with `/api/`
-    - *Rate*: 5 requests per 1 minute per IP address
-    - *Action*: *Block* (durasi pemblokiran 10 menit)
-  - *(Catatan: Aturan ini merupakan opsi konfigurasi eksternal di tingkat jaringan/dashboard Cloudflare dan sengaja tidak dipasang di kode aplikasi).*
-
----
-
-## 📁 Struktur Folder Proyek
+## 📁 Struktur Berkas Proyek
 
 ```text
 paud-sinar-kasih/
+├── migrations/
+│   ├── 0001_skema_awal.sql       <-- Skema tabel D1 (konten & media)
+│   └── seed.sql                  <-- Seed data idempoten dari data resmi
 ├── public/
-│   ├── _headers                  <-- Header HTTP Cloudflare (X-Robots-Tag: noindex)
+│   ├── _headers                  <-- Header aset statis (X-Robots-Tag: noindex)
 │   ├── favicon.svg               <-- Ikon logo website
-│   └── placeholders/             <-- Ilustrasi SVG netral
+│   ├── images/galeri/            <-- Foto dokumentasi asli kegiatan
+│   └── placeholders/             <-- Ilustrasi SVG cadangan netral
 ├── src/
-│   ├── components/               <-- Komponen Tampilan Reusable
-│   │   ├── common/
-│   │   │   ├── FloatingWhatsApp.astro <-- Tombol mengambang WhatsApp
-│   │   │   └── SectionHeading.astro   <-- Judul seksi konsisten
-│   │   └── layout/
-│   │       ├── Navbar.astro       <-- Navigasi responsif
-│   │       └── Footer.astro       <-- Footer profil & kontak resmi
-│   ├── data/                     <-- PUSAT DATA SEKOLAH (JSON)
-│   │   ├── dummy-sekolah.json    <-- Identitas resmi, NPSN, moto, sejarah, fasilitas
-│   │   ├── dummy-visi-misi.json  <-- Visi dan 5 butir misi resmi
-│   │   ├── dummy-program.json    <-- Kelompok belajar KB Sinar Kasih & kegiatan
-│   │   ├── dummy-guru.json       <-- Status profil guru (sedang dilengkapi)
-│   │   ├── dummy-galeri.json     <-- Status galeri foto (akan segera ditambahkan)
-│   │   ├── dummy-kontak.json     <-- Alamat resmi Kupang, WA kepala sekolah, email
-│   │   └── dummy-pendaftaran.json <-- Label formulir pendaftaran & kebijakan privasi
+│   ├── components/               <-- Komponen Reusable
+│   │   ├── cards/                <-- GuruCard, KegiatanCard, ProgramCard
+│   │   ├── common/               <-- FloatingWhatsApp, PetaSekolah, SectionHeading
+│   │   └── layout/               <-- Navbar & Footer
+│   ├── data/                     <-- Data cadangan JSON hasil Prompt A (Fallback offline)
+│   ├── konten/
+│   │   └── skema.ts              <-- Single Source of Truth tipe data & validator
 │   ├── layouts/
-│   │   └── Layout.astro          <-- Template induk pembungkus halaman (SEO, font, noindex)
-│   ├── pages/                    <-- Routing Halaman Website
-│   │   ├── index.astro           <-- Beranda (Hero, Sambutan, Keunggulan, CTA)
-│   │   ├── profil.astro          <-- Profil Sekolah, Moto, Sejarah, Lembar Data
-│   │   ├── visi-misi.astro       <-- Visi & Misi
-│   │   ├── program.astro         <-- Program Belajar KB Sinar Kasih & Kegiatan
-│   │   ├── guru.astro            <-- Guru & Tenaga Kependidikan
-│   │   ├── galeri.astro          <-- Galeri Aktivitas & Fasilitas
-│   │   ├── kontak.astro          <-- Kontak, Peta Google Maps, & Form Pesan
-│   │   ├── daftar/               <-- Halaman Formulir Pendaftaran Murid
-│   │   └── privasi/              <-- Halaman Kebijakan Privasi
+│   │   └── Layout.astro          <-- Induk layout (Meta noindex, font, header)
+│   ├── lib/
+│   │   └── konten.ts             <-- Data Access Layer (D1 runtime + Request Memoization)
+│   ├── middleware.ts             <-- Astro middleware (Security headers + Cache-Control)
+│   ├── pages/
+│   │   ├── api/
+│   │   │   ├── daftar.ts         <-- Endpoint pendaftaran murid (SSR)
+│   │   │   └── kontak.ts         <-- Endpoint kirim pesan kontak (SSR)
+│   │   ├── daftar.astro          <-- Halaman pendaftaran (SSR + runtime 404 gate)
+│   │   ├── galeri.astro          <-- Galeri foto (SSR)
+│   │   ├── guru.astro            <-- Guru & Tenaga Kependidikan (SSR)
+│   │   ├── index.astro           <-- Beranda (SSR)
+│   │   ├── kegiatan/
+│   │   │   ├── index.astro       <-- Daftar kegiatan (SSR)
+│   │   │   └── [slug].astro      <-- Detail kegiatan dinamis (SSR)
+│   │   ├── kontak.astro          <-- Kontak sekolah (SSR)
+│   │   ├── privasi.astro         <-- Kebijakan privasi (SSR + runtime 404 gate)
+│   │   ├── profil.astro          <-- Profil sekolah (SSR)
+│   │   ├── program.astro         <-- Program kelompok belajar & kegiatan (SSR)
+│   │   └── visi-misi.astro       <-- Visi & Misi sekolah (SSR)
 │   ├── styles/
-│   │   └── global.css            <-- Konfigurasi Tailwind CSS v4 & Typography (min 15px)
-│   └── utils/
-│       ├── whatsapp.ts           <-- Utilitas tunggal pembentuk tautan WhatsApp
-│       ├── pendaftaran.ts        <-- Helper status gerbang pendaftaran
-│       ├── validasi-pendaftaran.ts <-- Aturan validasi input pendaftaran
-│       └── handler-daftar.ts     <-- Handler endpoint API pengiriman email
+│   │   └── global.css            <-- Tailwind CSS v4 & skala huruf (min 15px)
+│   └── utils/                    <-- Helper validasi, whatsapp, & pendaftaran
 ├── scripts/
 │   ├── cek-dummy.mjs             <-- Audit kesiapan data & status rilis
-│   ├── uji-pendaftaran.mjs       <-- Uji otomatis 41 kasus pendaftaran di emulator
-│   └── deploy-demo.ps1           <-- Skrip build & deploy ke Cloudflare Pages
-├── astro.config.mjs              <-- Konfigurasi build Astro
+│   ├── deploy-demo.ps1           <-- Skrip build & deploy Worker
+│   ├── seed-konten.mjs           <-- Generator seed SQL idempoten
+│   ├── uji-kontak.mjs            <-- Uji 44 kasus kontak di emulator
+│   ├── uji-pendaftaran.mjs       <-- Uji 41 kasus pendaftaran di emulator
+│   └── uji-tautan.mjs            <-- Crawler 529 tautan & scanner kata terlarang
+├── astro.config.mjs              <-- Adapter Cloudflare & pembersih rahasia dist
+├── wrangler.jsonc                <-- Konfigurasi Worker & D1 database binding
 └── package.json                  <-- Dependensi & script proyek
 ```
 
 ---
 
-## 🔒 Keamanan & Kebersihan Kode
-* **Tanpa Kredensial Sensitif di Git**: Tidak ada API key, token rahasia, maupun nomor pribadi yang tertulis di kode sumber yang dilacak Git.
-* **Noindex Aktif Selama Pratinjau**: Situs terlindungi dari perayapan mesin pencari melalui meta tag dan header Cloudflare `public/_headers`.
-* **Zero Client Vulnerability**: Form kontak umum beroperasi secara murni pada sisi klien melalui antarmuka `mailto:`.
+## 🔒 Keamanan & Perlindungan Privasi
+
+* **Noindex Aktif Penuh**: Dilindungi oleh meta tag `<meta name="robots" content="noindex, nofollow" />`, header middleware `X-Robots-Tag: noindex, nofollow` pada seluruh halaman server-rendered & API, serta header `public/_headers` pada seluruh aset statis.
+* **Pembersih Rahasia Otomatis**: Integrasi build `cleanDistSecretsIntegration` menjamin file `.dev.vars` dan `.env` tidak pernah tersalin ke direktori `dist/`.
+* **Zero PII Logging**: Tidak ada data pribadi anak/orang tua maupun API key yang tercatat di terminal/log.
+* **Fallback Aman Tanpa 500**: Jika koneksi basis data D1 mengalami kendala, sistem secara anggun menyajikan data cadangan dari JSON hasil build tanpa melempar galat HTTP 500.
 
 ---
 

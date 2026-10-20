@@ -1,12 +1,12 @@
 ---
-import Layout from "../../layouts/Layout.astro";
-import { getPendaftaran } from "../../lib/konten";
-import { isPendaftaranAktif } from "../../utils/pendaftaran";
-import { getWhatsAppLink } from "../../utils/whatsapp";
+export const prerender = false;
+import Layout from "../layouts/Layout.astro";
+import { getPendaftaran } from "../lib/konten";
+import { isPendaftaranAktif } from "../utils/pendaftaran";
+import { getWhatsAppLink } from "../utils/whatsapp";
 
-export async function getStaticPaths() {
-  if (!isPendaftaranAktif()) return [];
-  return [{ params: { privasi: undefined } }];
+if (!isPendaftaranAktif()) {
+  return new Response("Halaman kebijakan privasi tidak aktif", { status: 404, statusText: "Not Found" });
 }
 
 const dummyPendaftaran = await getPendaftaran();

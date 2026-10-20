@@ -27,6 +27,12 @@ function readEnvFromFile(fileName: string, targetKey: string = "PENDAFTARAN_AKTI
  * Jika tidak diatur, dianggap "false".
  */
 export function isPendaftaranAktif(): boolean {
+  // Prioritaskan runtime env Cloudflare Workers jika tersedia
+  const cfEnv = (globalThis as any).__CF_ENV__;
+  if (cfEnv && typeof cfEnv.PENDAFTARAN_AKTIF === "string") {
+    return cfEnv.PENDAFTARAN_AKTIF.trim() === "true";
+  }
+
   const getVal = (source: Record<string, unknown> | undefined): string | undefined => {
     if (!source) return undefined;
     if (typeof source.PENDAFTARAN_AKTIF === "string") return source.PENDAFTARAN_AKTIF;
