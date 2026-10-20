@@ -86,11 +86,11 @@ Berikut adalah panduan langkah demi langkah berurutan dengan bahasa awam untuk m
    ```
 
 ### Langkah 2: Jalankan Migrasi dan Seed ke D1 Produksi
-1. Terapkan struktur tabel skema awal dan autentikasi admin ke basis data produksi Cloudflare D1:
+1. Terapkan struktur tabel skema awal, autentikasi admin, dan modul pendaftaran/pengaturan ke basis data produksi Cloudflare D1:
    ```bash
    npx wrangler d1 migrations apply DB --remote
    ```
-   *(Pilih `Yes` saat konfirmasi untuk menerapkan `0001_skema_awal.sql` dan `0002_admin_auth.sql`).*
+   *(Pilih `Yes` saat konfirmasi untuk menerapkan `0001_skema_awal.sql`, `0002_admin_auth.sql`, dan `0003_pendaftar_pengaturan.sql`).*
 2. Masukkan data profil awal sekolah (seed) ke D1 produksi:
    ```bash
    npx wrangler d1 execute DB --remote --file=migrations/seed.sql
@@ -181,23 +181,27 @@ Seluruh skrip pengujian berikut wajib dijalankan dan diverifikasi:
    ```bash
    npm run build
    ```
-2. **Uji Pendaftaran (41 Kasus di Runtime Cloudflare Workerd)**:
+2. **Uji Otomatis Lengkap Task D — Pendaftar D1 & Buka-Tutup (79 Kasus)**:
    ```bash
-   npm run uji-pendaftaran
+   npm run uji-pendaftaran-d1
    ```
-3. **Uji Kontak (44 Kasus di Runtime Cloudflare Workerd)**:
-   ```bash
-   npm run uji-kontak
-   ```
-4. **Uji Pemeriksa Tautan Internal & Pemindai Kata Terlarang (529 Tautan)**:
-   ```bash
-   npm run uji-tautan
-   ```
-5. **Uji Otomatis Dashboard Admin (78 Kasus di Runtime Cloudflare Workerd + D1)**:
+3. **Uji Otomatis Dashboard Admin & Konten D1 (78 Kasus)**:
    ```bash
    npm run uji-admin
    ```
-6. **Pemeriksaan Kesiapan Rilis & Audit Konten**:
+4. **Uji Pendaftaran Email Resend (41 Kasus di Runtime Cloudflare Workerd)**:
+   ```bash
+   npm run uji-pendaftaran
+   ```
+5. **Uji Kontak (44 Kasus di Runtime Cloudflare Workerd)**:
+   ```bash
+   npm run uji-kontak
+   ```
+6. **Uji Pemeriksa Tautan Internal & Pemindai Kata Terlarang (529 Tautan)**:
+   ```bash
+   npm run uji-tautan
+   ```
+7. **Pemeriksaan Kesiapan Rilis & Audit Konten**:
    ```bash
    npm run cek-dummy
    ```
@@ -209,75 +213,88 @@ Seluruh skrip pengujian berikut wajib dijalankan dan diverifikasi:
 ```text
 paud-sinar-kasih/
 ├── migrations/
-│   ├── 0001_skema_awal.sql       <-- Skema tabel D1 awal (konten & media)
-│   ├── 0002_admin_auth.sql       <-- Skema tabel autentikasi D1 (sesi & login_gagal)
-│   └── seed.sql                  <-- Seed data idempoten dari data resmi
+│   ├── 0001_skema_awal.sql             <-- Skema tabel D1 awal (konten & media)
+│   ├── 0002_admin_auth.sql             <-- Skema tabel autentikasi D1 (sesi & login_gagal)
+│   ├── 0003_pendaftar_pengaturan.sql   <-- Skema tabel pendaftar & pengaturan buka-tutup
+│   └── seed.sql                        <-- Seed data idempoten dari data resmi
 ├── public/
-│   ├── _headers                  <-- Header aset statis (X-Robots-Tag: noindex)
-│   ├── favicon.svg               <-- Ikon logo website
-│   ├── images/galeri/            <-- Foto dokumentasi asli kegiatan
-│   └── placeholders/             <-- Ilustrasi SVG cadangan netral
+│   ├── _headers                        <-- Header aset statis (X-Robots-Tag: noindex)
+│   ├── favicon.svg                     <-- Ikon logo website
+│   ├── images/galeri/                  <-- Foto dokumentasi asli kegiatan
+│   └── placeholders/                   <-- Ilustrasi SVG cadangan netral
 ├── src/
-│   ├── components/               <-- Komponen Reusable
-│   │   ├── cards/                <-- GuruCard, KegiatanCard, ProgramCard
-│   │   ├── common/               <-- FloatingWhatsApp, PetaSekolah, SectionHeading
-│   │   └── layout/               <-- Navbar & Footer
-│   ├── data/                     <-- Data cadangan JSON hasil Prompt A (Fallback offline)
+│   ├── components/                     <-- Komponen Reusable
+│   │   ├── cards/                      <-- GuruCard, KegiatanCard, ProgramCard
+│   │   ├── common/                     <-- FloatingWhatsApp, PetaSekolah, SectionHeading
+│   │   └── layout/                     <-- Navbar & Footer
+│   ├── data/                           <-- Data cadangan JSON hasil Prompt A (Fallback offline)
 │   ├── konten/
-│   │   └── skema.ts              <-- Single Source of Truth tipe data, validator, & definisi form
+│   │   └── skema.ts                    <-- Single Source of Truth tipe data, validator, & form
 │   ├── layouts/
-│   │   ├── AdminLayout.astro     <-- Layout dashboard admin (Breadcrumb, logout, CSP, noindex)
-│   │   └── Layout.astro          <-- Induk layout publik (Meta noindex, font, header)
+│   │   ├── AdminLayout.astro           <-- Layout dashboard admin (Breadcrumb, navigasi tab, CSP, noindex)
+│   │   └── Layout.astro                <-- Induk layout publik (Meta noindex, font, header)
 │   ├── lib/
-│   │   ├── auth.ts               <-- Lapisan autentikasi constant-time, sesi D1, & rate limiter
-│   │   ├── konten.ts             <-- Data Access Layer (D1 runtime + Request Memoization)
-│   │   └── media.ts              <-- Penyimpanan foto D1 BLOB (WebP magic bytes & EXIF cleaner)
-│   ├── middleware.ts             <-- Astro middleware (Security headers, guard admin, Cache-Control)
+│   │   ├── auth.ts                     <-- Lapisan autentikasi constant-time, sesi D1, & rate limiter
+│   │   ├── konten.ts                   <-- Data Access Layer (D1 runtime + Request Memoization)
+│   │   ├── media.ts                    <-- Penyimpanan foto D1 BLOB (WebP magic bytes & EXIF cleaner)
+│   │   └── pendaftar.ts                <-- DAL pendaftar & buka-tutup (WITA, pagination, sanitasi)
+│   ├── middleware.ts                   <-- Astro middleware (Security headers, guard admin, Cache-Control)
 │   ├── pages/
 │   │   ├── admin/
 │   │   │   ├── [tipe]/
-│   │   │   │   ├── [id].astro    <-- Formulir edit / buat konten dinamis (Canvas WebP generator)
-│   │   │   │   └── index.astro   <-- Daftar entri koleksi admin & toggle tampilkan
-│   │   │   ├── index.astro       <-- Dashboard admin (Ringkasan 9 tipe konten & statistik media)
-│   │   │   └── masuk.astro       <-- Halaman login admin (Responsive, form ramah pengguna)
+│   │   │   │   ├── [id].astro          <-- Formulir edit / buat konten dinamis
+│   │   │   │   └── index.astro         <-- Daftar entri koleksi admin & toggle tampilkan
+│   │   │   ├── pendaftar/
+│   │   │   │   ├── [id].astro          <-- Detail pendaftar, WhatsApp, status, & hapus permanen inline
+│   │   │   │   └── index.astro         <-- Daftar pendaftar (Paginasi 25/hal, pencarian, filter status)
+│   │   │   ├── pengaturan/
+│   │   │   │   └── index.astro         <-- Pengaturan buka-tutup, tanggal WITA, & pengumuman beranda
+│   │   │   ├── index.astro             <-- Dashboard admin (Widget konten, ringkasan pendaftar & alert)
+│   │   │   └── masuk.astro             <-- Halaman login admin (Responsive, form ramah pengguna)
 │   │   ├── api/
 │   │   │   ├── admin/
-│   │   │   │   ├── keluar.ts     <-- Endpoint logout admin (Hapus sesi D1 & bersihkan cookie)
-│   │   │   │   ├── konten.ts     <-- Endpoint CRUD konten terlindungi CSRF
-│   │   │   │   ├── masuk.ts      <-- Endpoint login admin (Rate limit + SHA-256 session)
-│   │   │   │   └── media.ts      <-- Endpoint upload & kelola foto WebP D1
-│   │   │   ├── daftar.ts         <-- Endpoint pendaftaran murid (SSR)
-│   │   │   └── kontak.ts         <-- Endpoint kirim pesan kontak (SSR)
+│   │   │   │   ├── pendaftar/
+│   │   │   │   │   ├── [id].ts         <-- Endpoint GET/PATCH/DELETE pendaftar terlindungi CSRF
+│   │   │   │   │   └── index.ts        <-- Endpoint GET daftar pendaftar berfilter & terpaginasi
+│   │   │   │   ├── keluar.ts           <-- Endpoint logout admin (Hapus sesi D1 & bersihkan cookie)
+│   │   │   │   ├── konten.ts           <-- Endpoint CRUD konten terlindungi CSRF
+│   │   │   │   ├── masuk.ts            <-- Endpoint login admin (Rate limit + SHA-256 session)
+│   │   │   │   ├── media.ts            <-- Endpoint upload & kelola foto WebP D1
+│   │   │   │   └── pengaturan.ts       <-- Endpoint simpan pengaturan buka-tutup terlindungi CSRF
+│   │   │   ├── daftar.ts               <-- Endpoint pendaftaran murid (SSR + Dual Persistence)
+│   │   │   └── kontak.ts               <-- Endpoint kirim pesan kontak (SSR)
 │   │   ├── media/
-│   │   │   └── [id].ts           <-- Penyajian media foto D1 publik (Immutable Cache-Control)
-│   │   ├── daftar.astro          <-- Halaman pendaftaran (SSR + runtime 404 gate)
-│   │   ├── galeri.astro          <-- Galeri foto (SSR)
-│   │   ├── guru.astro            <-- Guru & Tenaga Kependidikan (SSR)
-│   │   ├── index.astro           <-- Beranda (SSR)
+│   │   │   └── [id].ts                 <-- Penyajian media foto D1 publik (Immutable Cache-Control)
+│   │   ├── daftar.astro                <-- Halaman pendaftaran (SSR + Buka-Tutup otomatis)
+│   │   ├── galeri.astro                <-- Galeri foto (SSR)
+│   │   ├── guru.astro                  <-- Guru & Tenaga Kependidikan (SSR)
+│   │   ├── index.astro                 <-- Beranda (SSR + Blok Pengumuman D1 & CTA dinamis)
 │   │   ├── kegiatan/
-│   │   │   ├── index.astro       <-- Daftar kegiatan (SSR)
-│   │   │   └── [slug].astro      <-- Detail kegiatan dinamis (SSR)
-│   │   ├── kontak.astro          <-- Kontak sekolah (SSR)
-│   │   ├── privasi.astro         <-- Kebijakan privasi (SSR + runtime 404 gate)
-│   │   ├── profil.astro          <-- Profil sekolah (SSR)
-│   │   ├── program.astro         <-- Program kelompok belajar & kegiatan (SSR)
-│   │   └── visi-misi.astro       <-- Visi & Misi sekolah (SSR)
+│   │   │   ├── index.astro             <-- Daftar kegiatan (SSR)
+│   │   │   └── [slug].astro            <-- Detail kegiatan dinamis (SSR)
+│   │   ├── kontak.astro                <-- Kontak sekolah (SSR)
+│   │   ├── privasi.astro               <-- Kebijakan privasi transparan D1 & email
+│   │   ├── profil.astro                <-- Profil sekolah (SSR)
+│   │   ├── program.astro               <-- Program kelompok belajar & kegiatan (SSR)
+│   │   └── visi-misi.astro             <-- Visi & Misi sekolah (SSR)
 │   ├── styles/
-│   │   └── global.css            <-- Tailwind CSS v4 & skala huruf (min 15px)
-│   └── utils/                    <-- Helper validasi, whatsapp, & pendaftaran
+│   │   └── global.css                  <-- Tailwind CSS v4 & skala huruf (min 15px)
+│   └── utils/                          <-- Helper validasi, whatsapp, & pendaftaran
 ├── scripts/
-│   ├── capture-task-b-screenshots.mjs <-- Pengambil tangkapan layar publik 8 halaman
-│   ├── capture-task-c-screenshots.mjs <-- Pengambil tangkapan layar admin 4 tampilan
-│   ├── cek-dummy.mjs             <-- Audit kesiapan data & status rilis
-│   ├── deploy-demo.ps1           <-- Skrip build & deploy Worker
-│   ├── seed-konten.mjs           <-- Generator seed SQL idempoten
-│   ├── uji-admin.mjs             <-- Uji 78 kasus dashboard admin di emulator
-│   ├── uji-kontak.mjs            <-- Uji 44 kasus kontak di emulator
-│   ├── uji-pendaftaran.mjs       <-- Uji 41 kasus pendaftaran di emulator
-│   └── uji-tautan.mjs            <-- Crawler 529 tautan & scanner kata terlarang
-├── astro.config.mjs              <-- Adapter Cloudflare & pembersih rahasia dist
-├── wrangler.jsonc                <-- Konfigurasi Worker & D1 database binding
-└── package.json                  <-- Dependensi & script proyek
+│   ├── capture-task-b-screenshots.mjs  <-- Pengambil tangkapan layar publik 8 halaman
+│   ├── capture-task-c-screenshots.mjs  <-- Pengambil tangkapan layar admin konten 4 tampilan
+│   ├── capture-task-d-screenshots.mjs  <-- Pengambil tangkapan layar admin pendaftar & pengaturan
+│   ├── cek-dummy.mjs                   <-- Audit kesiapan data & status rilis
+│   ├── deploy-demo.ps1                 <-- Skrip build & deploy Worker
+│   ├── seed-konten.mjs                 <-- Generator seed SQL idempoten
+│   ├── uji-admin.mjs                   <-- Uji 78 kasus dashboard admin di emulator
+│   ├── uji-kontak.mjs                  <-- Uji 44 kasus kontak di emulator
+│   ├── uji-pendaftaran-d1.mjs          <-- Uji 79 kasus menyeluruh Task D di emulator
+│   ├── uji-pendaftaran.mjs             <-- Uji 41 kasus pendaftaran di emulator
+│   └── uji-tautan.mjs                  <-- Crawler 529 tautan & scanner kata terlarang
+├── astro.config.mjs                    <-- Adapter Cloudflare & pembersih rahasia dist
+├── wrangler.jsonc                      <-- Konfigurasi Worker & D1 database binding
+└── package.json                        <-- Dependensi & script proyek
 ```
 
 ---

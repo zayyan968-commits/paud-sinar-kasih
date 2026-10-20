@@ -2,9 +2,13 @@
 export const prerender = false;
 import Layout from "../layouts/Layout.astro";
 import SectionHeading from "../components/common/SectionHeading.astro";
-import { getPendaftaran, getProgram } from "../lib/konten";
+import { getPendaftaran, getProgram, getDb } from "../lib/konten";
 import { isPendaftaranAktif } from "../utils/pendaftaran";
 import { getWhatsAppLink } from "../utils/whatsapp";
+import {
+  getPengaturanPendaftaran,
+  isJendelaPendaftaranBuka,
+} from "../lib/pendaftar";
 
 if (!isPendaftaranAktif()) {
   return new Response("Halaman pendaftaran tidak aktif", { status: 404, statusText: "Not Found" });
@@ -13,6 +17,9 @@ if (!isPendaftaranAktif()) {
 const dummyPendaftaran = await getPendaftaran();
 const program = await getProgram();
 const { halamanDaftar } = dummyPendaftaran;
+const db = await getDb();
+const pengaturan = await getPengaturanPendaftaran(db);
+const jendelaPendaftaran = isJendelaPendaftaranBuka(pengaturan);
 const jenjangList = program.kelompok.map((item) => item.nama);
 const whatsappUrl = getWhatsAppLink();
 ---
@@ -209,8 +216,32 @@ const whatsappUrl = getWhatsAppLink();
 
       <!-- Kolom Kanan (~7/12): Formulir Multi-Langkah Berbasis Kartu Interaktif -->
       <div class="lg:col-span-7">
-        
-        <!-- Noscript Fallback -->
+        {!jendelaPendaftaran.buka ? (
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border border-amber-200/80 shadow-xs space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-950 text-small font-semibold">
+              <span>Informasi Pendaftaran</span>
+            </div>
+            <h2 class="text-subtitle font-bold text-slate-900">
+              Pendaftaran Sedang Ditutup
+            </h2>
+            <p class="text-copy text-slate-700 leading-relaxed">
+              {jendelaPendaftaran.alasan}
+            </p>
+            <div class="pt-2">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-small shadow-xs transition"
+              >
+                <span>Hubungi Sekolah via WhatsApp</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <!-- Noscript Fallback -->
         <noscript>
           <div class="p-5 bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl mb-6 text-small leading-relaxed" role="alert">
             {halamanDaftar.noscript}
@@ -688,6 +719,8 @@ const whatsappUrl = getWhatsAppLink();
             </div>
           </div>
         </div>
+        </div>
+        )}
 
       </div>
 

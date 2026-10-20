@@ -1,0 +1,488 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { getDb } from "../../../lib/konten";
+import {
+  getPendaftarById,
+  formatUmurData,
+  formatTanggalWita,
+} from "../../../lib/pendaftar";
+
+export const prerender = false;
+
+const db = await getDb();
+const { id } = Astro.params;
+
+if (!id) {
+  return Astro.redirect("/admin/pendaftar");
+}
+
+const item = await getPendaftarById(db, id);
+
+if (!item) {
+  return new Response(
+    `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Data Tidak Ditemukan | Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+</head>
+<body style="font-family: sans-serif; padding: 40px; text-align: center; background: #FAF7F2;">
+  <h2>Data Pendaftar Tidak Ditemukan</h2>
+  <p>Data dengan ID tersebut tidak ditemukan atau telah dihapus.</p>
+  <p><a href="/admin/pendaftar" style="color: #b45309; font-weight: bold;">&larr; Kembali ke Daftar Pendaftar</a></p>
+</body>
+</html>`,
+    { status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } }
+  );
+}
+
+const session = (Astro.locals as any)?.session;
+const csrfToken = session?.csrf_token || "";
+
+const umurData = formatUmurData(item.dibuat_pada);
+const waktuWita = formatTanggalWita(item.dibuat_pada);
+const diubahWita = formatTanggalWita(item.diubah_pada);
+---
+
+<AdminLayout title={`Detail: ${item.nama_anak}`} activeNav="pendaftar" activeTipe="pendaftar">
+  <div class="max-w-4xl mx-auto space-y-6">
+    <!-- Navigasi Kembali -->
+    <div class="flex items-center justify-between gap-4">
+      <a
+        href="/admin/pendaftar"
+        class="inline-flex items-center gap-2 text-[15px] font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 shadow-2xs transition-colors"
+      >
+        <span aria-hidden="true">&larr;</span>
+        <span>Kembali ke Daftar Pendaftar</span>
+      </a>
+
+      <!-- Indikator ID Opaque -->
+      <span class="text-[13px] text-slate-500 font-mono bg-slate-100 px-3 py-1 rounded-lg">
+        {item.id}
+      </span>
+    </div>
+
+    <!-- Peringatan jika email arsip belum terkirim -->
+    {item.email_terkirim === 0 && (
+      <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 sm:p-5 text-[15px] text-amber-950 flex items-start gap-3 shadow-xs">
+        <span class="text-[20px] shrink-0">⚠️</span>
+        <div class="space-y-1">
+          <strong class="font-bold">Arsip email belum berhasil dikirim ke sekolah</strong>
+          <p class="text-[14px] text-amber-900 leading-relaxed">
+            Data ini telah tersimpan aman di basis data pendaftaran. Namun pada saat pengiriman, koneksi layanan email sekolah tidak berhasil terkirim. Silakan hubungi nomor WhatsApp orang tua di bawah ini untuk konfirmasi.
+          </p>
+        </div>
+      </div>
+    )}
+
+    <!-- Pesan Notifikasi Sukses/Gagal Operasi Inline -->
+    <div id="status-notifikasi" class="hidden p-4 rounded-xl text-[15px] font-medium" role="alert"></div>
+
+    <!-- Kartu Informasi Utama -->
+    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+      <!-- Header Kartu -->
+      <div class="bg-slate-50 border-b border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span class="text-[13px] font-semibold text-slate-500 block">
+            Diterima {umurData} &bull; {waktuWita}
+          </span>
+          <h1 class="text-[22px] sm:text-[26px] font-bold text-slate-900 tracking-tight mt-1">
+            {item.nama_anak}
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Status Badge Saat Ini -->
+          <span
+            id="badge-status-sekarang"
+            class={`inline-flex items-center px-3 py-1 rounded-full text-[13px] font-bold ${
+              item.status === "baru"
+                ? "bg-amber-100 text-amber-900 border border-amber-300"
+                : item.status === "dihubungi"
+                ? "bg-indigo-100 text-indigo-900 border border-indigo-300"
+                : "bg-emerald-100 text-emerald-900 border border-emerald-300"
+            }`}
+          >
+            {item.status === "baru" ? "Baru" : item.status === "dihubungi" ? "Dihubungi" : "Selesai"}
+          </span>
+
+          <!-- Badge Email -->
+          <span class={`inline-flex items-center px-2.5 py-1 rounded-full text-[13px] font-medium ${
+            item.email_terkirim === 1 ? "bg-emerald-50 text-emerald-800" : "bg-amber-100 text-amber-900 font-bold"
+          }`}>
+            {item.email_terkirim === 1 ? "✓ Email Terkirim" : "Email Belum Terkirim"}
+          </span>
+        </div>
+      </div>
+
+      <!-- Konten Rinci 2 Kolom -->
+      <div class="p-5 sm:p-7 space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+          <!-- Kolom 1: Data Calon Murid -->
+          <div class="space-y-4">
+            <h2 class="text-[16px] font-bold text-[#0F172A] border-b border-slate-100 pb-2 flex items-center gap-2">
+              <span>Data Calon Murid</span>
+            </h2>
+
+            <dl class="space-y-3 text-[15px]">
+              <div>
+                <dt class="text-[13px] font-medium text-slate-500">Nama Lengkap Anak</dt>
+                <dd class="font-bold text-slate-900 mt-0.5">{item.nama_anak}</dd>
+              </div>
+
+              <div>
+                <dt class="text-[13px] font-medium text-slate-500">Tanggal Lahir</dt>
+                <dd class="font-semibold text-slate-900 mt-0.5">{item.tanggal_lahir}</dd>
+              </div>
+
+              <div>
+                <dt class="text-[13px] font-medium text-slate-500">Jenjang yang Diminati</dt>
+                <dd class="mt-0.5">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-950 font-bold text-[14px]">
+                    {item.jenjang}
+                  </span>
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Kolom 2: Data Orang Tua / Wali -->
+          <div class="space-y-4">
+            <h2 class="text-[16px] font-bold text-[#0F172A] border-b border-slate-100 pb-2 flex items-center gap-2">
+              <span>Data Orang Tua / Wali</span>
+            </h2>
+
+            <dl class="space-y-3 text-[15px]">
+              <div>
+                <dt class="text-[13px] font-medium text-slate-500">Nama Orang Tua / Wali</dt>
+                <dd class="font-bold text-slate-900 mt-0.5">{item.nama_ortu}</dd>
+              </div>
+
+              <div>
+                <dt class="text-[13px] font-medium text-slate-500">Nomor WhatsApp Aktif</dt>
+                <dd class="mt-1">
+                  <a
+                    href={`https://wa.me/${item.whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[14px] shadow-2xs transition-colors"
+                  >
+                    <span>💬 Hubungi via WhatsApp (+{item.whatsapp})</span>
+                    <span aria-hidden="true">&nearr;</span>
+                  </a>
+                </dd>
+              </div>
+
+              <div>
+                <dt class="text-[13px] font-medium text-slate-500">Email Orang Tua</dt>
+                <dd class="text-slate-800 mt-0.5">
+                  {item.email ? (
+                    <a href={`mailto:${item.email}`} class="text-amber-800 underline">
+                      {item.email}
+                    </a>
+                  ) : (
+                    <span class="text-slate-400 italic">Tidak dicantumkan</span>
+                  )}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Catatan dari Pendaftar -->
+        <div class="border-t border-slate-100 pt-5">
+          <h3 class="text-[14px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+            Catatan Tambahan dari Orang Tua
+          </h3>
+          <div class="p-4 bg-slate-50 rounded-xl text-[15px] text-slate-800 leading-relaxed whitespace-pre-line border border-slate-200">
+            {item.catatan || <span class="text-slate-400 italic">Tidak ada catatan tambahan.</span>}
+          </div>
+        </div>
+
+        <!-- Jejak Audit Sistem -->
+        <div class="border-t border-slate-100 pt-4 text-[13px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
+          <span>Terakhir diubah: {diubahWita}</span>
+          <span>Diubah oleh: <strong class="text-slate-700">{item.diubah_oleh}</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulir Tindak Lanjut Admin (Ubah Status & Catatan) -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+      <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-[18px] font-bold text-[#0F172A]">
+          Tindak Lanjut & Catatan Internal Admin
+        </h2>
+        <p class="text-[14px] text-slate-600 mt-0.5">
+          Perbarui status penanganan murid dan simpan catatan khusus yang hanya terlihat oleh pihak sekolah.
+        </p>
+      </div>
+
+      <form id="form-update-pendaftar" class="space-y-4">
+        <input type="hidden" name="csrf_token" value={csrfToken} />
+
+        <!-- Status Pendaftar -->
+        <div>
+          <label class="block text-[15px] font-semibold text-slate-800 mb-2">
+            Status Penanganan
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer">
+              <input
+                type="radio"
+                name="status"
+                value="baru"
+                checked={item.status === "baru"}
+                class="w-4 h-4 text-amber-600 focus:ring-amber-500"
+              />
+              <div>
+                <span class="font-bold text-[15px] text-slate-900 block">Baru</span>
+                <span class="text-[13px] text-slate-500 block">Belum dihubungi</span>
+              </div>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer">
+              <input
+                type="radio"
+                name="status"
+                value="dihubungi"
+                checked={item.status === "dihubungi"}
+                class="w-4 h-4 text-indigo-600 focus:ring-indigo-500"
+              />
+              <div>
+                <span class="font-bold text-[15px] text-slate-900 block">Dihubungi</span>
+                <span class="text-[13px] text-slate-500 block">Dalam komunikasi</span>
+              </div>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer">
+              <input
+                type="radio"
+                name="status"
+                value="selesai"
+                checked={item.status === "selesai"}
+                class="w-4 h-4 text-emerald-600 focus:ring-emerald-500"
+              />
+              <div>
+                <span class="font-bold text-[15px] text-slate-900 block">Selesai</span>
+                <span class="text-[13px] text-slate-500 block">Resmi terdaftar/tuntas</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Catatan Internal Admin -->
+        <div>
+          <label for="catatan_admin" class="block text-[15px] font-semibold text-slate-800 mb-1.5">
+            Catatan Internal Admin (Opsional)
+          </label>
+          <textarea
+            id="catatan_admin"
+            name="catatan_admin"
+            rows="3"
+            placeholder="Contoh: Sudah ditelepon tanggal 20 Okt, formulir fisik akan diserahkan hari Senin..."
+            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[15px] text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+          >{item.catatan_admin || ""}</textarea>
+        </div>
+
+        <!-- Tombol Simpan -->
+        <div class="pt-2">
+          <button
+            type="submit"
+            id="btn-simpan-pendaftar"
+            class="px-6 py-2.5 bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-[15px] rounded-xl shadow-xs transition-colors cursor-pointer"
+          >
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Zona Hapus Permanen (2 Langkah Inline Tanpa Modal) -->
+    <div class="bg-red-50/50 border border-red-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+      <div>
+        <h2 class="text-[16px] font-bold text-red-900">
+          Hapus Permanen Data Pendaftar
+        </h2>
+        <p class="text-[14px] text-red-800 mt-0.5">
+          Data pendaftar akan dihapus secara permanen dari basis data pendaftaran. Tindakan ini tidak dapat dibatalkan.
+        </p>
+      </div>
+
+      <!-- Langkah 1: Tombol Picu Hapus -->
+      <div id="hapus-langkah-1">
+        <button
+          type="button"
+          id="btn-picu-hapus"
+          class="px-4 py-2 bg-white hover:bg-red-50 text-red-700 hover:text-red-800 border border-red-300 font-semibold text-[15px] rounded-xl transition-colors cursor-pointer"
+        >
+          Hapus Data Ini
+        </button>
+      </div>
+
+      <!-- Langkah 2: Konfirmasi Inline (Tersembunyi Awalnya) -->
+      <div id="hapus-langkah-2" class="hidden bg-white border-2 border-red-300 rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-start gap-2.5">
+          <span class="text-[20px] text-red-600">⚠️</span>
+          <div>
+            <strong class="text-[15px] text-red-950 font-bold block">
+              Konfirmasi Penghapusan Permanen
+            </strong>
+            <p class="text-[14px] text-slate-600 mt-1">
+              Apakah Anda benar-benar yakin ingin menghapus data calon murid <strong>{item.nama_anak}</strong> secara permanen?
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+          <button
+            type="button"
+            id="btn-konfirmasi-hapus"
+            class="px-5 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-[15px] rounded-xl shadow-xs transition-colors cursor-pointer"
+          >
+            Ya, Hapus Permanen
+          </button>
+          <button
+            type="button"
+            id="btn-batal-hapus"
+            class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[15px] rounded-xl transition-colors cursor-pointer"
+          >
+            Batal
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script define:vars={{ id, csrfToken }}>
+    const formUpdate = document.getElementById("form-update-pendaftar");
+    const btnSimpan = document.getElementById("btn-simpan-pendaftar");
+    const notifBox = document.getElementById("status-notifikasi");
+    const badgeStatus = document.getElementById("badge-status-sekarang");
+
+    function tampilkanNotif(pesan, sukses = true) {
+      if (!notifBox) return;
+      notifBox.className = `p-4 rounded-xl text-[15px] font-medium ${
+        sukses ? "bg-emerald-50 text-emerald-900 border border-emerald-300" : "bg-red-50 text-red-900 border border-red-300"
+      }`;
+      notifBox.textContent = pesan;
+      notifBox.classList.remove("hidden");
+      notifBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    if (formUpdate) {
+      formUpdate.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (btnSimpan) {
+          btnSimpan.disabled = true;
+          btnSimpan.textContent = "Menyimpan...";
+        }
+
+        const formData = new FormData(formUpdate);
+        const statusVal = formData.get("status");
+        const catatanAdminVal = formData.get("catatan_admin");
+
+        try {
+          const res = await fetch(`/api/admin/pendaftar/${id}`, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRF-Token": csrfToken,
+            },
+            body: JSON.stringify({
+              status: statusVal,
+              catatan_admin: catatanAdminVal,
+              csrf_token: csrfToken,
+            }),
+          });
+
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            tampilkanNotif(data.pesan || "Perubahan berhasil disimpan.", true);
+
+            // Perbarui badge tampilan
+            if (badgeStatus) {
+              if (statusVal === "baru") {
+                badgeStatus.className = "inline-flex items-center px-3 py-1 rounded-full text-[13px] font-bold bg-amber-100 text-amber-900 border border-amber-300";
+                badgeStatus.textContent = "Baru";
+              } else if (statusVal === "dihubungi") {
+                badgeStatus.className = "inline-flex items-center px-3 py-1 rounded-full text-[13px] font-bold bg-indigo-100 text-indigo-900 border border-indigo-300";
+                badgeStatus.textContent = "Dihubungi";
+              } else {
+                badgeStatus.className = "inline-flex items-center px-3 py-1 rounded-full text-[13px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300";
+                badgeStatus.textContent = "Selesai";
+              }
+            }
+          } else {
+            tampilkanNotif(data.pesan || "Gagal menyimpan perubahan.", false);
+          }
+        } catch {
+          tampilkanNotif("Terjadi kesalahan jaringan.", false);
+        } finally {
+          if (btnSimpan) {
+            btnSimpan.disabled = false;
+            btnSimpan.textContent = "Simpan Perubahan";
+          }
+        }
+      });
+    }
+
+    // Penanganan 2 Langkah Hapus Inline Tanpa Modal
+    const btnPicuHapus = document.getElementById("btn-picu-hapus");
+    const boxLangkah1 = document.getElementById("hapus-langkah-1");
+    const boxLangkah2 = document.getElementById("hapus-langkah-2");
+    const btnKonfirmasiHapus = document.getElementById("btn-konfirmasi-hapus");
+    const btnBatalHapus = document.getElementById("btn-batal-hapus");
+
+    if (btnPicuHapus && boxLangkah1 && boxLangkah2) {
+      btnPicuHapus.addEventListener("click", () => {
+        boxLangkah1.classList.add("hidden");
+        boxLangkah2.classList.remove("hidden");
+      });
+    }
+
+    if (btnBatalHapus && boxLangkah1 && boxLangkah2) {
+      btnBatalHapus.addEventListener("click", () => {
+        boxLangkah2.classList.add("hidden");
+        boxLangkah1.classList.remove("hidden");
+      });
+    }
+
+    if (btnKonfirmasiHapus) {
+      btnKonfirmasiHapus.addEventListener("click", async () => {
+        btnKonfirmasiHapus.disabled = true;
+        btnKonfirmasiHapus.textContent = "Menghapus...";
+
+        try {
+          const res = await fetch(`/api/admin/pendaftar/${id}`, {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRF-Token": csrfToken,
+            },
+            body: JSON.stringify({
+              csrf_token: csrfToken,
+            }),
+          });
+
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            tampilkanNotif("Data pendaftar berhasil dihapus. Mengalihkan ke daftar...", true);
+            setTimeout(() => {
+              window.location.href = "/admin/pendaftar";
+            }, 800);
+          } else {
+            tampilkanNotif(data.pesan || "Gagal menghapus data.", false);
+            btnKonfirmasiHapus.disabled = false;
+            btnKonfirmasiHapus.textContent = "Ya, Hapus Permanen";
+          }
+        } catch {
+          tampilkanNotif("Terjadi kesalahan jaringan saat menghapus.", false);
+          btnKonfirmasiHapus.disabled = false;
+          btnKonfirmasiHapus.textContent = "Ya, Hapus Permanen";
+        }
+      });
+    }
+  </script>
+</AdminLayout>

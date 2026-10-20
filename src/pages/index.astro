@@ -17,6 +17,11 @@ import {
   getKontak,
 } from "../lib/konten";
 import { getWhatsAppLink } from "../utils/whatsapp";
+import { getDb } from "../lib/konten";
+import {
+  getPengaturanPendaftaran,
+  isJendelaPendaftaranBuka,
+} from "../lib/pendaftar";
 
 const profil = await getProfil();
 const keunggulan = await getKeunggulan();
@@ -27,6 +32,11 @@ const kontak = await getKontak();
 const whatsappUrl = getWhatsAppLink();
 const programUtama = program.kelompok[0];
 const kegiatanTerbaru = kegiatanList.slice(0, 6);
+
+const db = await getDb();
+const pengaturan = await getPengaturanPendaftaran(db);
+const jendelaPendaftaran = isJendelaPendaftaranBuka(pengaturan);
+const adaPengumuman = Boolean(pengaturan.pengumuman_isi && pengaturan.pengumuman_isi.trim());
 ---
 
 <Layout title="Beranda | PAUD Sinar Kasih" preloadFontDisplay>
@@ -119,6 +129,44 @@ const kegiatanTerbaru = kegiatanList.slice(0, 6);
       </div>
     </div>
   </section>
+
+  <!-- Pengumuman Pendaftaran (Jika Diisi di Pengaturan D1) -->
+  {adaPengumuman && (
+    <section class="py-6 sm:py-8 bg-amber-50/60 border-b border-amber-200/80" aria-label="Pengumuman Sekolah">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="bg-white rounded-2xl p-6 sm:p-7 border border-amber-300 shadow-xs space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300">
+              Pengumuman
+            </span>
+            {pengaturan.pengumuman_judul && (
+              <h2 class="text-subtitle font-bold text-slate-900">
+                {pengaturan.pengumuman_judul}
+              </h2>
+            )}
+          </div>
+          <p class="text-copy text-slate-700 leading-relaxed whitespace-pre-line">
+            {pengaturan.pengumuman_isi}
+          </p>
+          {jendelaPendaftaran.buka ? (
+            <div class="pt-2">
+              <a
+                href="/daftar"
+                class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-small shadow-xs transition"
+              >
+                <span>Daftar Sekarang</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          ) : (
+            <div class="pt-3 border-t border-slate-100 text-small text-slate-600">
+              <p class="italic leading-relaxed">{pengaturan.pesan_tutup}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
 
   <!-- 2. Sambutan Kepala Sekolah -->
   <section class="py-14 sm:py-20 bg-white">

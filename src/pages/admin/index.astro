@@ -3,6 +3,11 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 import { getDb } from "../../lib/konten";
 import { getMediaStorageStats } from "../../lib/media";
 import { KONTEN_DEFINISI } from "../../konten/skema";
+import {
+  getPengaturanPendaftaran,
+  isJendelaPendaftaranBuka,
+  getPendaftarList,
+} from "../../lib/pendaftar";
 
 export const prerender = false;
 
@@ -20,6 +25,12 @@ for (const row of (countsQuery?.results as any[]) || []) {
 
 // Ambil statistik media D1
 const mediaStats = await getMediaStorageStats(db);
+
+// Ambil status & ringkasan pendaftaran murid
+const pengaturan = await getPengaturanPendaftaran(db);
+const jendela = isJendelaPendaftaranBuka(pengaturan);
+const pendaftarData = await getPendaftarList(db, { limit: 1 });
+const { statusCounts } = pendaftarData;
 
 function getTautanAdmin(tipe: string, tunggal: boolean): string {
   if (tunggal) {
@@ -53,16 +64,16 @@ function getTautanSitus(tipe: string): string {
 }
 ---
 
-<AdminLayout title="Dashboard">
+<AdminLayout title="Dashboard" activeNav="dashboard">
   <!-- Ringkasan Sambutan -->
   <div class="mb-8 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
         <h1 class="text-[20px] sm:text-[24px] font-bold text-[#0F172A] tracking-tight">
-          Pusat Pengelolaan Konten
+          Pusat Pengelolaan Konten & Pendaftaran
         </h1>
         <p class="text-[15px] text-slate-600 mt-1">
-          Setiap perubahan yang Anda simpan di sini akan langsung tampil pada website secara langsung tanpa build ulang.
+          Perubahan konten dan status pendaftaran langsung aktif pada website secara langsung tanpa build ulang.
         </p>
       </div>
 
@@ -77,6 +88,146 @@ function getTautanSitus(tipe: string): string {
       </div>
     </div>
   </div>
+
+  <!-- Widget Ringkasan Pendaftaran Murid Baru -->
+  <section class="mb-8" aria-labelledby="heading-pendaftaran">
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <h2 id="heading-pendaftaran" class="text-[18px] font-bold text-[#0F172A]">
+        Pendaftaran Murid Baru
+      </h2>
+      <a
+        href="/admin/pengaturan"
+        class="text-[14px] text-amber-800 hover:text-amber-900 font-semibold underline underline-offset-2"
+      >
+        Ubah Pengaturan &rarr;
+      </a>
+    </div>
+
+    <!-- Peringatan jika ada email belum terkirim -->
+    {statusCounts.emailBelumTerkirim > 0 && (
+      <div class="mb-4 bg-amber-50 border border-amber-300 rounded-xl p-4 text-[15px] text-amber-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
+        <div class="flex items-start sm:items-center gap-2.5">
+          <span class="text-[18px]">⚠️</span>
+          <span>
+            <strong>Perhatian:</strong> Terdapat <strong>{statusCounts.emailBelumTerkirim}</strong> data pendaftar dengan arsip email belum terkirim ke sekolah.
+          </span>
+        </div>
+        <a
+          href="/admin/pendaftar"
+          class="inline-flex items-center text-[14px] font-bold text-amber-950 bg-amber-200 hover:bg-amber-300 px-3 py-1.5 rounded-lg shrink-0 transition-colors"
+        >
+          Lihat Pendaftar &rarr;
+        </a>
+      </div>
+    )}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Status Jendela Pendaftaran -->
+      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="text-[13px] font-semibold text-slate-500 uppercase tracking-wider">
+            Status Penerimaan
+          </div>
+          <div class="mt-2 flex items-center gap-2">
+            <span class={`w-3 h-3 rounded-full ${jendela.buka ? "bg-emerald-500" : "bg-red-500"}`}></span>
+            <span class="text-[18px] font-bold text-slate-900">
+              {jendela.buka ? "Sedang Dibuka" : "Sedang Ditutup"}
+            </span>
+          </div>
+          <p class="text-[14px] text-slate-600 mt-1">
+            {pengaturan.mulai || pengaturan.selesai
+              ? `Periode: ${pengaturan.mulai || "Awal"} s/d ${pengaturan.selesai || "Selesai"} (WITA)`
+              : "Berdasarkan saklar pendaftaran"}
+          </p>
+        </div>
+        <div class="pt-4 mt-auto border-t border-slate-100 flex items-center justify-between">
+          <a
+            href="/daftar"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[14px] text-slate-500 hover:text-slate-800 underline underline-offset-2"
+          >
+            Formulir publik &nearr;
+          </a>
+          <a
+            href="/admin/pengaturan"
+            class="text-[14px] font-semibold text-amber-700 hover:text-amber-800"
+          >
+            Ubah
+          </a>
+        </div>
+      </div>
+
+      <!-- Total Pendaftar -->
+      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="text-[13px] font-semibold text-slate-500 uppercase tracking-wider">
+            Total Pendaftar
+          </div>
+          <div class="mt-2 text-[28px] font-extrabold text-slate-900 leading-none">
+            {statusCounts.semua}
+          </div>
+          <p class="text-[14px] text-slate-600 mt-1.5">
+            Semua calon murid yang mendaftar
+          </p>
+        </div>
+        <div class="pt-4 mt-auto border-t border-slate-100">
+          <a
+            href="/admin/pendaftar"
+            class="text-[14px] font-semibold text-amber-700 hover:text-amber-800"
+          >
+            Lihat semua pendaftar &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Pendaftar Baru (Perlu Tindak Lanjut) -->
+      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="text-[13px] font-semibold text-slate-500 uppercase tracking-wider">
+            Status Baru
+          </div>
+          <div class="mt-2 text-[28px] font-extrabold text-amber-600 leading-none">
+            {statusCounts.baru}
+          </div>
+          <p class="text-[14px] text-slate-600 mt-1.5">
+            Menunggu konfirmasi atau kontak
+          </p>
+        </div>
+        <div class="pt-4 mt-auto border-t border-slate-100">
+          <a
+            href="/admin/pendaftar?status=baru"
+            class="text-[14px] font-semibold text-amber-700 hover:text-amber-800"
+          >
+            Filter status baru &rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- Selesai Diproses -->
+      <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="text-[13px] font-semibold text-slate-500 uppercase tracking-wider">
+            Dihubungi & Selesai
+          </div>
+          <div class="mt-2 text-[28px] font-extrabold text-emerald-600 leading-none">
+            {statusCounts.dihubungi + statusCounts.selesai}
+          </div>
+          <p class="text-[14px] text-slate-600 mt-1.5">
+            {statusCounts.dihubungi} dihubungi • {statusCounts.selesai} selesai
+          </p>
+        </div>
+        <div class="pt-4 mt-auto border-t border-slate-100">
+          <a
+            href="/admin/pendaftar"
+            class="text-[14px] font-semibold text-amber-700 hover:text-amber-800"
+          >
+            Buka daftar &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Grid Menu Kelola Konten Seragam -->
   <section aria-labelledby="heading-konten">

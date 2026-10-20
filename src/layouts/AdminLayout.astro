@@ -6,11 +6,16 @@ interface Props {
   title: string;
   session?: SessionData;
   activeTipe?: string;
+  activeNav?: "dashboard" | "pendaftar" | "pengaturan";
 }
 
-const { title, activeTipe } = Astro.props;
+const { title, activeTipe, activeNav } = Astro.props;
 const session = (Astro.props.session || (Astro.locals as any)?.session) as SessionData | undefined;
 const csrfToken = session?.csrf_token || "";
+const currentPath = Astro.url.pathname;
+const isPendaftarActive = activeNav === "pendaftar" || currentPath.startsWith("/admin/pendaftar");
+const isPengaturanActive = activeNav === "pengaturan" || currentPath.startsWith("/admin/pengaturan");
+const isDashboardActive = activeNav === "dashboard" || (!isPendaftarActive && !isPengaturanActive && currentPath === "/admin");
 ---
 
 <!DOCTYPE html>
@@ -59,17 +64,50 @@ const csrfToken = session?.csrf_token || "";
       </div>
     </header>
 
-    <!-- Navigasi Pintas Breadcrumb -->
-    <nav class="bg-slate-50 border-b border-slate-200" aria-label="Breadcrumb">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 text-[15px] overflow-x-auto whitespace-nowrap">
-        <a href="/admin" class={`font-medium ${!activeTipe ? "text-amber-800" : "text-slate-600 hover:text-slate-900"}`}>
-          Dashboard
-        </a>
+    <!-- Menu Navigasi Admin & Breadcrumb -->
+    <nav class="bg-slate-50 border-b border-slate-200" aria-label="Menu Admin">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-2">
+        <!-- Tab Menu Utama -->
+        <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap text-[15px] py-1">
+          <a
+            href="/admin"
+            class={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+              isDashboardActive
+                ? "bg-amber-100 text-amber-950 font-bold"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/60"
+            }`}
+          >
+            Konten & Dashboard
+          </a>
+          <a
+            href="/admin/pendaftar"
+            class={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+              isPendaftarActive
+                ? "bg-amber-100 text-amber-950 font-bold"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/60"
+            }`}
+          >
+            Pendaftar
+          </a>
+          <a
+            href="/admin/pengaturan"
+            class={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+              isPengaturanActive
+                ? "bg-amber-100 text-amber-950 font-bold"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/60"
+            }`}
+          >
+            Pengaturan Pendaftaran
+          </a>
+        </div>
+
+        <!-- Breadcrumb jika bukan halaman utama -->
         {activeTipe && (
-          <>
-            <span class="text-slate-400">/</span>
-            <span class="text-slate-900 font-medium">{title}</span>
-          </>
+          <div class="flex items-center gap-1.5 text-[14px] text-slate-500 overflow-x-auto whitespace-nowrap">
+            <span>Admin</span>
+            <span>/</span>
+            <span class="text-slate-800 font-medium">{title}</span>
+          </div>
         )}
       </div>
     </nav>

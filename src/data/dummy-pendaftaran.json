@@ -116,8 +116,8 @@
       },
       {
         "id": "tujuan-pengiriman",
-        "judul": "Ke mana data dikirim",
-        "isi": "Ke alamat email sekolah. Situs ini tidak menyimpan salinan data Anda. Layanan teknis untuk hosting dan pengiriman email memproses data sementara hanya untuk mengantarkannya."
+        "judul": "Ke mana data dikirim dan disimpan",
+        "isi": "Data pendaftaran dikirim ke email resmi sekolah dan disimpan secara aman di basis data pendaftaran sekolah yang hanya dapat diakses oleh admin sekolah yang berwenang. Layanan teknis hosting dan pengiriman email memproses data secara aman untuk keperluan administrasi pendaftaran murid baru."
       },
       {
         "id": "lama-penyimpanan",

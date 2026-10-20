@@ -365,7 +365,12 @@ export async function validateCsrf(
 
   // 2. Verifikasi Token CSRF
   const headerToken = request.headers.get("x-csrf-token");
-  const bodyToken = bodyObj && typeof bodyObj._csrf === "string" ? bodyObj._csrf : undefined;
+  const bodyToken =
+    bodyObj && typeof bodyObj._csrf === "string"
+      ? bodyObj._csrf
+      : bodyObj && typeof bodyObj.csrf_token === "string"
+      ? bodyObj.csrf_token
+      : undefined;
   const providedToken = headerToken || bodyToken;
 
   if (!providedToken) {

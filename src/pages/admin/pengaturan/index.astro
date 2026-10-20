@@ -1,0 +1,382 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { getDb } from "../../../lib/konten";
+import {
+  getPengaturanPendaftaran,
+  getNowWita,
+  isJendelaPendaftaranBuka,
+} from "../../../lib/pendaftar";
+
+export const prerender = false;
+
+const db = await getDb();
+const pengaturan = await getPengaturanPendaftaran(db);
+const nowWita = getNowWita();
+const statusJendela = isJendelaPendaftaranBuka(pengaturan);
+
+const session = (Astro.locals as any)?.session;
+const csrfToken = session?.csrf_token || "";
+---
+
+<AdminLayout title="Pengaturan Pendaftaran" activeNav="pengaturan" activeTipe="pengaturan">
+  <div class="max-w-4xl mx-auto space-y-6">
+    <!-- Header Halaman -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div>
+        <h1 class="text-[20px] sm:text-[24px] font-bold text-[#0F172A] tracking-tight">
+          Pengaturan Buka-Tutup Pendaftaran
+        </h1>
+        <p class="text-[15px] text-slate-600 mt-1">
+          Atur status penerimaan murid baru, periode tanggal WITA, pengumuman di beranda, dan pesan penutupan.
+        </p>
+      </div>
+
+      <!-- Indikator Waktu WITA Sekarang -->
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-left sm:text-right shrink-0">
+        <span class="text-[12px] font-bold text-amber-800 uppercase tracking-wider block">
+          Waktu Operasional WITA (UTC+8)
+        </span>
+        <span class="text-[14px] font-bold text-slate-900 mt-0.5 block font-mono">
+          {nowWita.dateStr} &bull; {nowWita.timeStr}
+        </span>
+      </div>
+    </div>
+
+    <!-- Notifikasi Simpan -->
+    <div id="status-notifikasi" class="hidden p-4 rounded-xl text-[15px] font-medium" role="alert"></div>
+
+    <form id="form-pengaturan" class="space-y-6">
+      <input type="hidden" name="csrf_token" value={csrfToken} />
+
+      <!-- Bagian 1: Status Buka / Tutup Utama -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-[18px] font-bold text-[#0F172A]">
+            1. Status Saklar Penerimaan
+          </h2>
+          <p class="text-[14px] text-slate-600 mt-0.5">
+            Menentukan apakah formulir pendaftaran daring dapat diisi oleh pengunjung atau ditutup sementara.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer">
+            <input
+              type="radio"
+              name="pendaftaran_buka"
+              value="ya"
+              checked={pengaturan.pendaftaran_buka === "ya"}
+              class="w-5 h-5 text-emerald-600 focus:ring-emerald-500 mt-0.5"
+            />
+            <div>
+              <span class="font-bold text-[16px] text-slate-900 block">Pendaftaran DIBUKA</span>
+              <span class="text-[14px] text-slate-600 block mt-0.5 leading-relaxed">
+                Formulir pendaftaran aktif dan dapat menerima data calon murid baru (selama berada dalam rentang tanggal jika diatur).
+              </span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer">
+            <input
+              type="radio"
+              name="pendaftaran_buka"
+              value="tidak"
+              checked={pengaturan.pendaftaran_buka === "tidak"}
+              class="w-5 h-5 text-red-600 focus:ring-red-500 mt-0.5"
+            />
+            <div>
+              <span class="font-bold text-[16px] text-slate-900 block">Pendaftaran DITUTUP</span>
+              <span class="text-[14px] text-slate-600 block mt-0.5 leading-relaxed">
+                Formulir dinonaktifkan, menampilkan pesan pendaftaran ditutup dan mengarahkan kontak ke nomor WhatsApp sekolah.
+              </span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Bagian 2: Rentang Tanggal WITA -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-[18px] font-bold text-[#0F172A]">
+            2. Periode Tanggal Pendaftaran (WITA, UTC+8)
+          </h2>
+          <p class="text-[14px] text-slate-600 mt-0.5">
+            Opsional. Jika diisi, pendaftaran akan otomatis buka pada tanggal mulai dan otomatis tutup setelah tanggal selesai. Biarkan kosong jika ingin membuka tanpa batas tanggal.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+          <div>
+            <label for="mulai" class="block text-[15px] font-semibold text-slate-800 mb-1">
+              Tanggal Mulai (Opsional)
+            </label>
+            <input
+              type="date"
+              id="mulai"
+              name="mulai"
+              value={pengaturan.mulai}
+              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[15px] text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+            <span class="text-[13px] text-slate-500 mt-1 block">
+              Format: YYYY-MM-DD. Sebelum tanggal ini, sistem menolak pendaftaran.
+            </span>
+          </div>
+
+          <div>
+            <label for="selesai" class="block text-[15px] font-semibold text-slate-800 mb-1">
+              Tanggal Selesai (Opsional)
+            </label>
+            <input
+              type="date"
+              id="selesai"
+              name="selesai"
+              value={pengaturan.selesai}
+              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[15px] text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+            <span class="text-[13px] text-slate-500 mt-1 block">
+              Format: YYYY-MM-DD. Setelah tanggal ini, pendaftaran ditutup otomatis.
+            </span>
+          </div>
+        </div>
+        <div id="error-tanggal" class="hidden text-[14px] text-red-600 font-semibold"></div>
+      </div>
+
+      <!-- Bagian 3: Pengumuman di Beranda -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-[18px] font-bold text-[#0F172A]">
+            3. Pengumuman Pendaftaran di Halaman Beranda
+          </h2>
+          <p class="text-[14px] text-slate-600 mt-0.5">
+            Blok pengumuman hanya akan muncul di halaman beranda jika <strong>Isi Pengumuman</strong> terisi. Kosongkan untuk menyembunyikannya dari beranda.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label for="pengumuman_judul" class="block text-[15px] font-semibold text-slate-800 mb-1">
+              Judul Pengumuman (Maks. 150 karakter, Opsional)
+            </label>
+            <input
+              type="text"
+              id="pengumuman_judul"
+              name="pengumuman_judul"
+              maxlength="150"
+              value={pengaturan.pengumuman_judul}
+              placeholder="Contoh: Penerimaan Murid Baru Tahun Ajaran 2026/2027 Dibuka!"
+              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[15px] text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+
+          <div>
+            <label for="pengumuman_isi" class="block text-[15px] font-semibold text-slate-800 mb-1">
+              Isi Pengumuman (Maks. 1000 karakter)
+            </label>
+            <textarea
+              id="pengumuman_isi"
+              name="pengumuman_isi"
+              rows="4"
+              maxlength="1000"
+              placeholder="Contoh: Pendaftaran gelombang pertama dibuka untuk Kelompok Bermain Sinar Kasih usia 3-6 tahun. Kuota terbatas 20 anak didik..."
+              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[15px] text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+            >{pengaturan.pengumuman_isi}</textarea>
+            <span class="text-[13px] text-slate-500 mt-1 block">
+              Biarkan kosong jika tidak ingin menampilkan blok pengumuman apapun di beranda.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bagian 4: Pesan Saat Pendaftaran Ditutup -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-[18px] font-bold text-[#0F172A]">
+            4. Pesan Saat Pendaftaran Ditutup
+          </h2>
+          <p class="text-[14px] text-slate-600 mt-0.5">
+            Pesan yang tampil pada halaman formulir `/daftar` saat pendaftaran berstatus tutup atau periode telah berakhir.
+          </p>
+        </div>
+
+        <div>
+          <label for="pesan_tutup" class="block text-[15px] font-semibold text-slate-800 mb-1">
+            Pesan Penutupan (Maks. 500 karakter)
+          </label>
+          <textarea
+            id="pesan_tutup"
+            name="pesan_tutup"
+            rows="3"
+            maxlength="500"
+            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[15px] text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+          >{pengaturan.pesan_tutup}</textarea>
+        </div>
+      </div>
+
+      <!-- Bagian 5: Pratinjau Langsung (Live Preview) -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-7 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div>
+            <h2 class="text-[16px] font-bold text-[#0F172A]">
+              Pratinjau Pengumuman di Beranda (Live Preview)
+            </h2>
+            <p class="text-[13px] text-slate-500">
+              Tampilan langsung saat pengunjung membuka beranda website:
+            </p>
+          </div>
+          <span class="text-[12px] font-bold bg-amber-200 text-amber-950 px-2.5 py-1 rounded-md uppercase">
+            Pratinjau
+          </span>
+        </div>
+
+        <!-- Wadah Pratinjau Beranda -->
+        <div id="preview-box" class="bg-white rounded-2xl p-6 border border-amber-300 shadow-xs space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+              Pengumuman
+            </span>
+            <h3 id="preview-judul" class="text-subtitle font-bold text-slate-900">
+              {pengaturan.pengumuman_judul || "Judul Pengumuman"}
+            </h3>
+          </div>
+          <p id="preview-isi" class="text-copy text-slate-700 leading-relaxed whitespace-pre-line">
+            {pengaturan.pengumuman_isi || "Isi teks pengumuman yang ditulis di atas akan langsung tampil di bagian ini pada halaman beranda."}
+          </p>
+          <div id="preview-cta" class="pt-2">
+            <span class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 text-white font-bold text-small shadow-xs">
+              <span>Daftar Sekarang &rarr;</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Simpan -->
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button
+          type="submit"
+          id="btn-simpan-pengaturan"
+          class="px-8 py-3 bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-[16px] rounded-xl shadow-xs transition-colors cursor-pointer"
+        >
+          Simpan Pengaturan
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script define:vars={{ csrfToken }}>
+    const form = document.getElementById("form-pengaturan");
+    const btnSimpan = document.getElementById("btn-simpan-pengaturan");
+    const notifBox = document.getElementById("status-notifikasi");
+    const errTanggal = document.getElementById("error-tanggal");
+
+    const inputBuka = document.querySelectorAll('input[name="pendaftaran_buka"]');
+    const inputMulai = document.getElementById("mulai");
+    const inputSelesai = document.getElementById("selesai");
+    const inputJudul = document.getElementById("pengumuman_judul");
+    const inputIsi = document.getElementById("pengumuman_isi");
+    const inputPesanTutup = document.getElementById("pesan_tutup");
+
+    const prevJudul = document.getElementById("preview-judul");
+    const prevIsi = document.getElementById("preview-isi");
+    const prevCta = document.getElementById("preview-cta");
+
+    function updatePreview() {
+      const judul = inputJudul?.value.trim() || "Judul Pengumuman";
+      const isi = inputIsi?.value.trim() || "Isi pengumuman belum diisi. Jika dikosongkan, kotak pengumuman tidak akan tampil di beranda.";
+      if (prevJudul) prevJudul.textContent = judul;
+      if (prevIsi) prevIsi.textContent = isi;
+
+      let statusBuka = "ya";
+      inputBuka.forEach((radio) => {
+        if (radio.checked) statusBuka = radio.value;
+      });
+
+      if (prevCta) {
+        if (statusBuka === "ya") {
+          prevCta.innerHTML = '<span class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 text-white font-bold text-small shadow-xs"><span>Daftar Sekarang &rarr;</span></span>';
+        } else {
+          const pesanTutup = inputPesanTutup?.value.trim() || "Pendaftaran saat ini sedang ditutup.";
+          prevCta.innerHTML = `<p class="text-small text-slate-500 italic pt-1 border-t border-slate-100">${pesanTutup}</p>`;
+        }
+      }
+    }
+
+    inputJudul?.addEventListener("input", updatePreview);
+    inputIsi?.addEventListener("input", updatePreview);
+    inputPesanTutup?.addEventListener("input", updatePreview);
+    inputBuka.forEach((r) => r.addEventListener("change", updatePreview));
+
+    function tampilkanNotif(pesan, sukses = true) {
+      if (!notifBox) return;
+      notifBox.className = `p-4 rounded-xl text-[15px] font-medium ${
+        sukses ? "bg-emerald-50 text-emerald-900 border border-emerald-300" : "bg-red-50 text-red-900 border border-red-300"
+      }`;
+      notifBox.textContent = pesan;
+      notifBox.classList.remove("hidden");
+      notifBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        // Validasi tanggal di klien
+        if (errTanggal) errTanggal.classList.add("hidden");
+        const mulaiVal = inputMulai?.value || "";
+        const selesaiVal = inputSelesai?.value || "";
+
+        if (mulaiVal && selesaiVal && selesaiVal < mulaiVal) {
+          if (errTanggal) {
+            errTanggal.textContent = "Tanggal selesai tidak boleh sebelum tanggal mulai.";
+            errTanggal.classList.remove("hidden");
+          }
+          return;
+        }
+
+        if (btnSimpan) {
+          btnSimpan.disabled = true;
+          btnSimpan.textContent = "Menyimpan...";
+        }
+
+        let statusBuka = "ya";
+        inputBuka.forEach((r) => {
+          if (r.checked) statusBuka = r.value;
+        });
+
+        const payload = {
+          pendaftaran_buka: statusBuka,
+          mulai: mulaiVal,
+          selesai: selesaiVal,
+          pengumuman_judul: inputJudul?.value || "",
+          pengumuman_isi: inputIsi?.value || "",
+          pesan_tutup: inputPesanTutup?.value || "",
+          csrf_token: csrfToken,
+        };
+
+        try {
+          const res = await fetch("/api/admin/pengaturan", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRF-Token": csrfToken,
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            tampilkanNotif(data.pesan || "Pengaturan berhasil disimpan.", true);
+          } else {
+            tampilkanNotif(data.pesan || "Gagal menyimpan pengaturan.", false);
+          }
+        } catch {
+          tampilkanNotif("Terjadi kesalahan jaringan saat menyimpan.", false);
+        } finally {
+          if (btnSimpan) {
+            btnSimpan.disabled = false;
+            btnSimpan.textContent = "Simpan Pengaturan";
+          }
+        }
+      });
+    }
+  </script>
+</AdminLayout>

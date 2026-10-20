@@ -3,6 +3,13 @@ import {
   type PendaftaranDataInput,
   type PendaftaranDataNormalized,
 } from "./validasi-pendaftaran.ts";
+import { getDb } from "../lib/konten";
+import {
+  getPengaturanPendaftaran,
+  isJendelaPendaftaranBuka,
+  insertPendaftar,
+  markPendaftarEmailSent,
+} from "../lib/pendaftar";
 
 const SECURITY_HEADERS = {
   "Content-Type": "application/json",
@@ -331,6 +338,25 @@ export async function handleDaftarRequest(request: Request, env?: HandlerEnv): P
 
   const normalized = validasiRes.normalizedData;
 
+  // 8.5 Cek Jendela Pendaftaran dari D1
+  const db = (env as any)?.DB || (await getDb());
+  const pengaturan = await getPengaturanPendaftaran(db);
+  const jendelaCheck = isJendelaPendaftaranBuka(pengaturan);
+
+  if (!jendelaCheck.buka) {
+    return new Response(
+      JSON.stringify({
+        ok: false,
+        kode: "DITUTUP",
+        pesan: jendelaCheck.alasan,
+      }),
+      {
+        status: 403,
+        headers: SECURITY_HEADERS,
+      }
+    );
+  }
+
   // 9. Pemeriksaan Konfigurasi Server
   if (!config.apiKey || !config.penerima) {
     console.error("[api/daftar] Error: konfigurasi_belum_lengkap");
@@ -346,11 +372,34 @@ export async function handleDaftarRequest(request: Request, env?: HandlerEnv): P
     );
   }
 
-  // 10. Susun Konten Email (WITA)
+  // 10. Simpan Pendaftar ke Basis Data D1
+  let dbOk = false;
+  let pendaftarId: string | undefined = undefined;
+
+  if (db) {
+    const insertRes = await insertPendaftar(db, {
+      namaAnak: normalized.namaAnak,
+      tanggalLahir: normalized.tanggalLahir,
+      jenjang: normalized.jenjang,
+      namaOrtu: normalized.namaOrtu,
+      whatsapp: normalized.whatsapp,
+      email: normalized.email,
+      catatan: normalized.catatan,
+    });
+    if (insertRes.ok && insertRes.id) {
+      dbOk = true;
+      pendaftarId = insertRes.id;
+    } else {
+      console.error("[api/daftar] Error: db_insert_gagal");
+    }
+  } else {
+    console.error("[api/daftar] Error: db_tidak_tersedia");
+  }
+
+  // 11. Susun Konten Email (WITA)
   const waktuWita = formatWita(new Date());
   const { subject, text, html } = renderEmailContent(normalized, waktuWita);
 
-  // Penerima HANYA dari config.EMAIL_PENERIMA, tidak pernah dari input
   const resendPayload: Record<string, unknown> = {
     from: config.pengirim,
     to: [config.penerima],
@@ -363,7 +412,8 @@ export async function handleDaftarRequest(request: Request, env?: HandlerEnv): P
     resendPayload.reply_to = sanitizeHeader(normalized.email);
   }
 
-  // 11. Pengiriman ke Resend REST API (Timeout 10 detik)
+  // 12. Pengiriman Arsip ke Resend REST API (Timeout 10 detik)
+  let emailOk = false;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 10000);
 
@@ -382,51 +432,59 @@ export async function handleDaftarRequest(request: Request, env?: HandlerEnv): P
     clearTimeout(timeoutId);
 
     if (resendRes.ok) {
-      return new Response(JSON.stringify({ ok: true }), {
-        status: 200,
-        headers: SECURITY_HEADERS,
-      });
-    }
-
-    // Tangani penolakan dari Resend (Status 4xx/5xx)
-    if (resendRes.status === 403) {
-      console.error("[api/daftar] Error: resend_403");
-    } else if (resendRes.status === 429) {
-      console.error("[api/daftar] Error: resend_429");
-    } else if (resendRes.status >= 500) {
-      console.error("[api/daftar] Error: resend_500");
+      emailOk = true;
     } else {
-      console.error("[api/daftar] Error: resend_gagal");
+      if (resendRes.status === 403) console.error("[api/daftar] Error: resend_403");
+      else if (resendRes.status === 429) console.error("[api/daftar] Error: resend_429");
+      else if (resendRes.status >= 500) console.error("[api/daftar] Error: resend_500");
+      else console.error("[api/daftar] Error: resend_gagal");
     }
-
-    return new Response(
-      JSON.stringify({
-        ok: false,
-        kode: "GAGAL_KIRIM",
-      }),
-      {
-        status: 502,
-        headers: SECURITY_HEADERS,
-      }
-    );
   } catch (err: unknown) {
     clearTimeout(timeoutId);
-
     if (err instanceof Error && err.name === "AbortError") {
       console.error("[api/daftar] Error: resend_timeout");
     } else {
       console.error("[api/daftar] Error: resend_network_error");
     }
-
-    return new Response(
-      JSON.stringify({
-        ok: false,
-        kode: "GAGAL_KIRIM",
-      }),
-      {
-        status: 502,
-        headers: SECURITY_HEADERS,
-      }
-    );
   }
+
+  // 13. Penentuan Status Akhir Respons:
+  // (a) DB dan email berhasil: 200, tandai email_terkirim = 1
+  if (dbOk && emailOk) {
+    if (pendaftarId && db) {
+      await markPendaftarEmailSent(db, pendaftarId);
+    }
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: SECURITY_HEADERS,
+    });
+  }
+
+  // (b) DB berhasil, email gagal: 200 (email_terkirim = 0, pengunjung tidak melihat galat)
+  if (dbOk && !emailOk) {
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: SECURITY_HEADERS,
+    });
+  }
+
+  // (c) DB gagal, email berhasil: 200 (arsip email ada tanpa simpan D1)
+  if (!dbOk && emailOk) {
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: SECURITY_HEADERS,
+    });
+  }
+
+  // (d) Keduanya gagal: 502 {"kode": "GAGAL_KIRIM"}
+  return new Response(
+    JSON.stringify({
+      ok: false,
+      kode: "GAGAL_KIRIM",
+    }),
+    {
+      status: 502,
+      headers: SECURITY_HEADERS,
+    }
+  );
 }

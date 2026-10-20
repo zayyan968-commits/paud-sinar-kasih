@@ -215,6 +215,13 @@ function buatWebpBuffer(panjangData = 32) {
 
 async function runTestSuite() {
   const PORT_UTAMA = 8794;
+  try {
+    execSync('npx wrangler d1 execute DB --local --command="DELETE FROM login_gagal;"', {
+      stdio: "ignore",
+      cwd: rootDir,
+    });
+  } catch {}
+
   console.log(`[1/2] Menyalakan emulator Cloudflare Workers (SSR + D1) di port ${PORT_UTAMA}...`);
   const emulator = await spawnWrangler(PORT_UTAMA);
   console.log(`[OK] Emulator aktif di port ${PORT_UTAMA}\n`);
