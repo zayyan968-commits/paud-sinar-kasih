@@ -6,7 +6,7 @@
     {
       "binding": "DB",
       "database_name": "paud_sinar_kasih_db",
-      "database_id": "ISI_DENGAN_DATABASE_ID_D1_PRODUKSI",
+      "database_id": "37eaffa1-f5c0-4e92-827b-f7455b7ecd3c",
       "migrations_dir": "migrations"
     }
   ]
