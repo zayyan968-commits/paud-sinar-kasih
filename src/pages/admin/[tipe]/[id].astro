@@ -86,6 +86,9 @@ const berkasStatisList = [
   "/images/galeri/senam-pagi-cfd.jpg",
 ];
 
+const session = (Astro.locals as any)?.session;
+const csrfToken = session?.csrf_token || "";
+
 const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`;
 ---
 
@@ -139,7 +142,7 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
 
     <!-- FORMULIR UTAMA GENERATOR DARI SKEMA -->
     <form id="form-konten" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm space-y-6" data-tipe={tipe} data-id={entryId} novalidate>
-      <input type="hidden" name="_csrf" id="form-csrf" value="" />
+      <input type="hidden" name="_csrf" id="form-csrf" value={csrfToken} />
 
       {definisi.fields.map((field) => {
         // Ambil nilai saat ini berdasarkan path key
@@ -615,12 +618,12 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
       const galatAlertUmum = document.getElementById("galat-alert-umum");
       const galatPesanList = document.getElementById("galat-pesan-list");
 
-      // 1. Ambil Token CSRF dari cookie sesi atau meta
-      let csrfToken = "";
-      const cookieMatches = document.cookie.match(/(?:^|;\s*)admin_sesi=([^;]+)/);
-      // Gunakan token dari header / session layout jika ada
-      const csrfMeta = document.querySelector("meta[name='csrf-token']");
-      if (csrfMeta) csrfToken = csrfMeta.getAttribute("content") || "";
+      // 1. Ambil Token CSRF dari input hidden atau meta tag
+      let csrfToken = document.getElementById("form-csrf")?.value || "";
+      if (!csrfToken) {
+        const csrfMeta = document.querySelector("meta[name='csrf-token']");
+        if (csrfMeta) csrfToken = csrfMeta.getAttribute("content") || "";
+      }
 
       // 2. Fungsi Kompresi Foto di Browser lewat Canvas (Otomatis Menghapus EXIF)
       async function compressImageInBrowser(file, maxWidth, qualityTargetKb) {
@@ -718,6 +721,8 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
             }
 
             const formData = new FormData();
+            formData.append("_csrf", csrfToken);
+            formData.append("csrf_token", csrfToken);
             formData.append("besar", besar.blob, "besar.webp");
             formData.append("kecil", kecil.blob, "kecil.webp");
             formData.append("lebarBesar", String(besar.width));
@@ -749,9 +754,8 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
               throw new Error(data.pesan || "Gagal mengunggah foto ke server.");
             }
           } catch (err) {
-            alert(err.message || "Gagal memproses gambar.");
             if (progressText) {
-              progressText.innerText = err.message;
+              progressText.innerText = `✗ ${err.message || "Gagal memproses gambar."}`;
               progressText.className = "upload-progress-text text-xs text-red-600 font-medium mt-1";
             }
           }
@@ -941,6 +945,8 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
               "X-CSRF-Token": csrfToken,
             },
             body: JSON.stringify({
+              _csrf: csrfToken,
+              csrf_token: csrfToken,
               tipe,
               id: entryId,
               data: payload,
@@ -958,6 +964,7 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
               tautanLihatSitus.classList.remove("hidden");
             }
             suksesAlert.classList.remove("hidden");
+            galatAlertUmum.classList.add("hidden");
             window.scrollTo({ top: 0, behavior: "smooth" });
           } else if (data.galat) {
             // Tampilkan galat per kolom
@@ -973,13 +980,24 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
                 fieldErr.classList.remove("hidden");
               }
             }
+            suksesAlert.classList.add("hidden");
             galatAlertUmum.classList.remove("hidden");
             window.scrollTo({ top: 0, behavior: "smooth" });
           } else {
-            alert(data.pesan || "Terjadi kesalahan saat menyimpan.");
+            const galatJudul = document.getElementById("galat-judul");
+            if (galatJudul) galatJudul.innerText = data.pesan || "Terjadi kesalahan saat menyimpan.";
+            galatPesanList.innerHTML = "";
+            suksesAlert.classList.add("hidden");
+            galatAlertUmum.classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
           }
         } catch {
-          alert("Gangguan jaringan saat menghubungi server.");
+          const galatJudul = document.getElementById("galat-judul");
+          if (galatJudul) galatJudul.innerText = "Gangguan jaringan saat menghubungi server.";
+          galatPesanList.innerHTML = "";
+          suksesAlert.classList.add("hidden");
+          galatAlertUmum.classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
         } finally {
           btnSimpan.disabled = false;
           btnSimpan.innerText = "Simpan Perubahan";

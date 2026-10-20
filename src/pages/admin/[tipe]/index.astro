@@ -196,14 +196,16 @@ const items = ((rows?.results as any[]) || []).map((r) => {
           const id = target.getAttribute("data-id");
           const tampilkan = target.checked;
 
+          const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribute("content") || "";
+
           try {
             const res = await fetch("/api/admin/konten", {
               method: "PATCH",
               headers: {
                 "Content-Type": "application/json",
-                "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.getAttribute("content") || "",
+                "X-CSRF-Token": csrfToken,
               },
-              body: JSON.stringify({ id, tampilkan }),
+              body: JSON.stringify({ id, tampilkan, _csrf: csrfToken, csrf_token: csrfToken }),
             });
             const data = await res.json();
             if (res.ok && data.ok) {
@@ -245,14 +247,16 @@ const items = ((rows?.results as any[]) || []).map((r) => {
           btn.disabled = true;
           btn.innerText = "...";
 
+          const csrfToken = document.querySelector("meta[name='csrf-token']")?.getAttribute("content") || "";
+
           try {
             const res = await fetch("/api/admin/konten", {
               method: "DELETE",
               headers: {
                 "Content-Type": "application/json",
-                "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.getAttribute("content") || "",
+                "X-CSRF-Token": csrfToken,
               },
-              body: JSON.stringify({ id, konfirmasi: true }),
+              body: JSON.stringify({ id, konfirmasi: true, _csrf: csrfToken, csrf_token: csrfToken }),
             });
             const data = await res.json();
             if (res.ok && data.ok) {
