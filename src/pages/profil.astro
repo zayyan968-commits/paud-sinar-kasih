@@ -34,6 +34,51 @@ const faktaRingkas = [
     nilai: profil.npsn,
   },
 ].filter(Boolean);
+
+// Helper metadata fasilitas kreatif & edukatif (tanpa mengubah fakta sekolah)
+function getFasilitasMeta(nama: string) {
+  const lower = nama.toLowerCase();
+  if (lower.includes("kelas")) {
+    return {
+      kategori: "Ruang Belajar Utama",
+      peran: "Ruang tatap muka yang tertata nyaman dan interaktif untuk kegiatan bercerita serta belajar kelompok terbimbing.",
+      icon: "kelas" as const,
+    };
+  }
+  if (lower.includes("arena") || lower.includes("luar") || lower.includes("bermain luar")) {
+    return {
+      kategori: "Area Motorik Terbuka",
+      peran: "Sarana luar ruang yang aman untuk melatih ketangkasan fisik, koordinasi motorik kasar, dan kegembiraan gerak bebas.",
+      icon: "outdoor" as const,
+    };
+  }
+  if (lower.includes("ape") || lower.includes("alat permainan") || lower.includes("edukatif")) {
+    return {
+      kategori: "Media Stimulasi Sensorik",
+      peran: "Alat permainan edukatif terstandar untuk melatih logika dasar, pengenalan bentuk, warna, dan imajinasi kreatif anak.",
+      icon: "ape" as const,
+    };
+  }
+  if (lower.includes("baca") || lower.includes("pojok")) {
+    return {
+      kategori: "Literasi & Imajinasi",
+      peran: "Sudut baca ramah anak berisikan ragam buku cerita bergambar guna menumbuhkan kecintaan literasi dan daya simak sejak dini.",
+      icon: "buku" as const,
+    };
+  }
+  if (lower.includes("toilet") || lower.includes("sanitasi")) {
+    return {
+      kategori: "Sanitasi Ramah Anak",
+      peran: "Fasilitas toilet yang bersih, aman, dan mudah diakses untuk melatih kemandirian toilet training serta pembiasaan hidup sehat.",
+      icon: "toilet" as const,
+    };
+  }
+  return {
+    kategori: "Fasilitas Belajar",
+    peran: "Mendukung kenyamanan dan kelancaran seluruh proses belajar serta bermain di PAUD Sinar Kasih.",
+    icon: "default" as const,
+  };
+}
 ---
 
 <Layout title="Profil Sekolah | PAUD Sinar Kasih" preloadFontDisplay>
@@ -333,25 +378,79 @@ const faktaRingkas = [
       </div>
 
       <!-- Grid Seragam Fasilitas: Lebar Item Sama, Baris Terakhir Terpusat -->
-      <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)] items-start">
+      <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)] items-stretch">
         {fasilitas.map((item) => {
+          const meta = getFasilitasMeta(item.nama);
           const hasExpandableContent =
             (item.foto && item.foto.length > 0) || (item.isi && item.isi.length > 0);
 
           return hasExpandableContent ? (
-            <details class="w-full bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:border-amber-400 transition-colors duration-200 overflow-hidden group">
-              <summary class="p-6 cursor-pointer flex items-center justify-between list-none select-none focus-visible:outline-2 focus-visible:outline-amber-500">
-                <div class="space-y-1">
-                  <h3 class="text-subtitle font-bold text-slate-900 leading-snug group-hover:text-amber-700 transition-colors">
-                    {item.nama}
-                  </h3>
-                  {item.keterangan && (
-                    <span class="inline-block text-small font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
-                      {item.keterangan}
+            <details class="w-full bg-white rounded-3xl border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-all duration-200 overflow-hidden group flex flex-col justify-between">
+              <summary class="p-6 cursor-pointer flex items-start justify-between list-none select-none focus-visible:outline-2 focus-visible:outline-amber-500">
+                <div class="space-y-3">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200/80">
+                      {meta.kategori}
                     </span>
-                  )}
+                    {item.keterangan && (
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300">
+                        {item.keterangan}
+                      </span>
+                    )}
+                  </div>
+
+                  <div class="flex items-start gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 p-2.5 border border-amber-200/80 flex items-center justify-center shrink-0 shadow-2xs">
+                      {meta.icon === "kelas" && (
+                        <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v4M12 14v4M16 14v4" />
+                        </svg>
+                      )}
+                      {meta.icon === "outdoor" && (
+                        <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 20h16M7 20L11 4M17 20L13 4M10 9h4M10 14h4" />
+                          <circle cx="19" cy="6" r="2" />
+                        </svg>
+                      )}
+                      {meta.icon === "ape" && (
+                        <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                          <circle cx="17.5" cy="17.5" r="3.5" />
+                        </svg>
+                      )}
+                      {meta.icon === "buku" && (
+                        <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                          <path d="M8 7h8M8 11h6" stroke-width="1.75" />
+                        </svg>
+                      )}
+                      {meta.icon === "toilet" && (
+                        <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                          <path d="M9 13a3 3 0 0 0 6 0" />
+                        </svg>
+                      )}
+                      {meta.icon === "default" && (
+                        <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                        </svg>
+                      )}
+                    </div>
+                    <div>
+                      <h3 class="text-subtitle font-bold text-slate-900 leading-snug group-hover:text-amber-700 transition-colors">
+                        {item.nama}
+                      </h3>
+                      <p class="text-small text-slate-600 leading-relaxed mt-0.5">
+                        {meta.peran}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <div class="w-8 h-8 rounded-full bg-slate-100 group-open:bg-amber-100 text-slate-600 group-open:text-amber-800 flex items-center justify-center shrink-0 transition-transform duration-200 group-open:rotate-180">
+
+                <div class="w-8 h-8 rounded-full bg-slate-100 group-open:bg-amber-100 text-slate-600 group-open:text-amber-800 flex items-center justify-center shrink-0 transition-transform duration-200 group-open:rotate-180 mt-1">
                   <svg class="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24" aria-hidden="true">
                     <polyline points="6 9 12 15 18 9" />
                   </svg>
@@ -370,7 +469,7 @@ const faktaRingkas = [
                 {item.foto && item.foto.length > 0 && (
                   <div class="grid grid-cols-1 gap-3 pt-2">
                     {item.foto.map((f) => (
-                      <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                      <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
                         <img
                           src={f.gambar.path}
                           alt={f.keterangan}
@@ -380,7 +479,7 @@ const faktaRingkas = [
                           loading="lazy"
                         />
                         {f.keterangan && (
-                          <p class="p-2 text-small text-slate-600">{f.keterangan}</p>
+                          <p class="p-2.5 text-small text-slate-600">{f.keterangan}</p>
                         )}
                       </div>
                     ))}
@@ -389,22 +488,86 @@ const faktaRingkas = [
               </div>
             </details>
           ) : (
-            <div class="w-full bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:border-amber-400 transition-colors duration-200 p-6 flex flex-col justify-between min-h-[140px]">
-              <div class="space-y-2">
-                <div class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 flex items-center justify-center font-bold text-small">
-                  ✓
-                </div>
-                <h3 class="text-subtitle font-bold text-slate-900 leading-snug">
-                  {item.nama}
-                </h3>
-              </div>
-              {item.keterangan && (
-                <div class="pt-3 border-t border-slate-100">
-                  <span class="text-small font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
-                    {item.keterangan}
+            <div class="w-full bg-white rounded-3xl border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-all duration-200 p-6 sm:p-7 flex flex-col justify-between min-h-[200px] group">
+              <div class="space-y-4">
+                <!-- Baris Atas: Kategori & Status Keterangan -->
+                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200/80">
+                    {meta.kategori}
                   </span>
+                  {item.keterangan ? (
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300">
+                      {item.keterangan}
+                    </span>
+                  ) : (
+                    <span class="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-semibold">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                      <span>Tersedia</span>
+                    </span>
+                  )}
                 </div>
-              )}
+
+                <!-- Ikon Tematik & Deskripsi Peran Edukatif -->
+                <div class="flex items-start gap-3.5">
+                  <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 p-2.5 border border-amber-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:bg-amber-100 transition-colors">
+                    {meta.icon === "kelas" && (
+                      <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v4M12 14v4M16 14v4" />
+                      </svg>
+                    )}
+                    {meta.icon === "outdoor" && (
+                      <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 20h16M7 20L11 4M17 20L13 4M10 9h4M10 14h4" />
+                        <circle cx="19" cy="6" r="2" />
+                      </svg>
+                    )}
+                    {meta.icon === "ape" && (
+                      <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                        <circle cx="17.5" cy="17.5" r="3.5" />
+                      </svg>
+                    )}
+                    {meta.icon === "buku" && (
+                      <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                        <path d="M8 7h8M8 11h6" stroke-width="1.75" />
+                      </svg>
+                    )}
+                    {meta.icon === "toilet" && (
+                      <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                        <path d="M9 13a3 3 0 0 0 6 0" />
+                      </svg>
+                    )}
+                    {meta.icon === "default" && (
+                      <svg viewBox="0 0 24 24" fill="none" class="w-6 h-6 stroke-current" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                      </svg>
+                    )}
+                  </div>
+
+                  <div class="space-y-1">
+                    <h3 class="text-subtitle font-bold text-slate-900 leading-snug group-hover:text-amber-700 transition-colors">
+                      {item.nama}
+                    </h3>
+                    <p class="text-small text-slate-600 leading-relaxed">
+                      {meta.peran}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Poin Bawah: Standar Ramah Anak & Info Foto -->
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
+                <span class="flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  <span>Standar Ramah Anak</span>
+                </span>
+                <span class="italic text-slate-500">Dokumentasi foto menyusul</span>
+              </div>
             </div>
           );
         })}
