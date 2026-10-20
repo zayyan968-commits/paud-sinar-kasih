@@ -1,0 +1,51 @@
+{
+  "_status": "sebagian",
+  "_catatan": "Lima fasilitas utama sekolah berasal dari jawaban resmi sekolah. Foto dokumentasi fasilitas fisik belum diterima sehingga bagian foto belum diisi.",
+  "fasilitas": [
+    {
+      "id": 1,
+      "nama": "Ruang kelas",
+      "keterangan": "2 ruang",
+      "isi": [],
+      "foto": [],
+      "urutan": 1,
+      "tampilkan": true
+    },
+    {
+      "id": 2,
+      "nama": "Arena bermain luar ruang",
+      "keterangan": "",
+      "isi": [],
+      "foto": [],
+      "urutan": 2,
+      "tampilkan": true
+    },
+    {
+      "id": 3,
+      "nama": "Alat permainan edukatif (APE)",
+      "keterangan": "",
+      "isi": [],
+      "foto": [],
+      "urutan": 3,
+      "tampilkan": true
+    },
+    {
+      "id": 4,
+      "nama": "Pojok baca",
+      "keterangan": "",
+      "isi": [],
+      "foto": [],
+      "urutan": 4,
+      "tampilkan": true
+    },
+    {
+      "id": 5,
+      "nama": "Toilet anak",
+      "keterangan": "",
+      "isi": [],
+      "foto": [],
+      "urutan": 5,
+      "tampilkan": true
+    }
+  ]
+}

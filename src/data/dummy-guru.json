@@ -1,33 +1,58 @@
 {
   "_status": "sebagian",
   "_catatan": "Nama pendidik dan kepala sekolah berasal dari jawaban resmi sekolah. Jabatan selain Kepala Sekolah ('Pengajar') belum dikonfirmasi spesifik. Foto resmi belum diterima sehingga menggunakan ilustrasi siluet representatif. Persetujuan tiap pendidik untuk penampilan nama dan foto di website belum dikonfirmasi.",
-  "daftarGuru": [
+  "guruStaf": [
     {
       "id": 1,
       "nama": "Renier More Lenda, S.Pd.",
       "jabatan": "Kepala Sekolah",
       "pendidikan": "S1 Pendidikan",
-      "foto": "/placeholders/placeholder-kepala-sekolah.svg"
+      "foto": {
+        "sumber": "berkas",
+        "path": "/placeholders/placeholder-kepala-sekolah.svg"
+      },
+      "sosialMedia": [],
+      "urutan": 1,
+      "tampilkan": true
     },
     {
       "id": 2,
       "nama": "Meilida Wulan Sari Naat, S.Pd.",
       "jabatan": "Pengajar",
       "pendidikan": "S1 Pendidikan",
-      "foto": "/placeholders/placeholder-foto-guru.svg"
+      "foto": {
+        "sumber": "berkas",
+        "path": "/placeholders/placeholder-foto-guru.svg"
+      },
+      "sosialMedia": [],
+      "urutan": 2,
+      "tampilkan": true
     },
     {
       "id": 3,
       "nama": "Neli Salom Udju Wadu",
       "jabatan": "Pengajar",
-      "foto": "/placeholders/placeholder-foto-guru.svg"
+      "pendidikan": "",
+      "foto": {
+        "sumber": "berkas",
+        "path": "/placeholders/placeholder-foto-guru.svg"
+      },
+      "sosialMedia": [],
+      "urutan": 3,
+      "tampilkan": true
     },
     {
       "id": 4,
       "nama": "Ester Melani Taneo, S.Pd.",
       "jabatan": "Pengajar",
       "pendidikan": "S1 Pendidikan",
-      "foto": "/placeholders/placeholder-foto-guru.svg"
+      "foto": {
+        "sumber": "berkas",
+        "path": "/placeholders/placeholder-foto-guru.svg"
+      },
+      "sosialMedia": [],
+      "urutan": 4,
+      "tampilkan": true
     }
   ]
 }

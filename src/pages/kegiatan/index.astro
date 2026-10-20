@@ -1,0 +1,39 @@
+---
+/**
+ * Halaman: Indeks Kegiatan (/kegiatan)
+ * Menampilkan seluruh kegiatan terdokumentasi dalam tata letak grid seragam.
+ */
+import Layout from "../../layouts/Layout.astro";
+import KegiatanCard from "../../components/cards/KegiatanCard.astro";
+import { getKegiatan } from "../../lib/konten";
+
+const daftarKegiatan = await getKegiatan();
+---
+
+<Layout title="Dokumentasi Kegiatan | PAUD Sinar Kasih" preloadFontDisplay>
+  <!-- Header Halaman -->
+  <div class="bg-gradient-to-b from-amber-50/80 via-amber-50/40 to-white py-10 sm:py-12 border-b border-amber-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 reveal">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-small font-bold bg-amber-100 text-amber-950 border border-amber-300/80 mb-3 shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+        <span>Dokumentasi Pembelajaran &amp; Aktivitas</span>
+      </div>
+      <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight">
+        Kegiatan Sekolah
+      </h1>
+      <p class="text-slate-600 text-copy mt-2 max-w-2xl leading-relaxed">
+        Dokumentasi nyata kegiatan edukatif luar kelas, kebugaran fisik, kreativitas, dan perayaan hari besar peserta didik PAUD Sinar Kasih.
+      </p>
+    </div>
+  </div>
+
+  <!-- Konten Utama: Grid Seragam Kegiatan -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+    <!-- Grid Seragam: Lebar Sama, Baris Terakhir Terpusat -->
+    <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)]">
+      {daftarKegiatan.map((kegiatan) => (
+        <KegiatanCard kegiatan={kegiatan} />
+      ))}
+    </div>
+  </main>
+</Layout>

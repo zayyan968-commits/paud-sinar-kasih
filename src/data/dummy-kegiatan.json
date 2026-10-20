@@ -1,0 +1,188 @@
+{
+  "_status": "asli",
+  "_catatan": "Seluruh dokumentasi kegiatan (6 aktivitas nyata, total 15 foto) lengkap menggunakan foto asli resmi dari sekolah. Berfungsi sebagai single source of truth untuk halaman Kegiatan dan Galeri.",
+  "kegiatan": [
+    {
+      "slug": "kunjungan-rumah-ibadah",
+      "judul": "Kunjungan Edukasi ke Rumah-Rumah Ibadah Lintas Agama",
+      "kategoriProgram": "Outing",
+      "ringkasan": "Kunjungan luar kelas untuk mengenal berbagai rumah ibadah, menanamkan sikap toleransi, serta menghormati keragaman sejak usia dini.",
+      "deskripsi": "Mengenalkan keberagaman agama serta menanamkan nilai toleransi, kerukunan, dan sikap saling menghormati sejak usia dini melalui kunjungan langsung ke berbagai tempat ibadah.",
+      "foto": [
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/kunjungan-rumah-ibadah-masjid.jpg"
+          },
+          "keterangan": "Pengenalan lingkungan rumah ibadah Masjid bersama guru dan peserta didik.",
+          "alt": "Peserta didik dan guru PAUD Sinar Kasih berfoto bersama di depan Masjid"
+        },
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/kunjungan-rumah-ibadah-vihara.jpg"
+          },
+          "keterangan": "Anak-anak duduk tertib mendengarkan pengenalan tempat ibadah di dalam Vihara.",
+          "alt": "Anak-anak PAUD Sinar Kasih mendengarkan penjelasan di dalam Vihara"
+        },
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/kunjungan-gereja-katolik.jpg"
+          },
+          "keterangan": "Kunjungan kasih dan pengenalan tata krama di rumah ibadah Gereja Katolik.",
+          "alt": "Foto bersama peserta didik dan guru di dalam Gereja Katolik"
+        },
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/kunjungan-tempat-ibadah-konghucu.jpg"
+          },
+          "keterangan": "Mengenal budaya dan tempat ibadah umat Konghucu secara langsung.",
+          "alt": "Kunjungan edukasi peserta didik PAUD Sinar Kasih ke tempat ibadah Konghucu"
+        }
+      ],
+      "tampilkan": true
+    },
+    {
+      "slug": "field-school-profesi",
+      "judul": "Kegiatan Field School & Pengenalan Profesi",
+      "kategoriProgram": "Outing",
+      "ringkasan": "Pembelajaran luar kelas (field school) yang menyenangkan untuk mengenalkan beragam profesi dan cita-cita sejak dini.",
+      "deskripsi": "Pembelajaran luar kelas (field school) yang menyenangkan untuk memperluas wawasan anak terhadap lingkungan sekitar sekaligus mengenalkan beragam profesi dan cita-cita sejak dini.",
+      "foto": [
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/field-school-pengenalan-profesi-1.jpg"
+          },
+          "keterangan": "Peserta didik tampil percaya diri mengenakan kostum berbagai profesi dan busana adat.",
+          "alt": "Anak-anak PAUD Sinar Kasih mengenakan kostum astronot, TNI, Polwan, dan kebaya"
+        },
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/field-school-pengenalan-profesi-2.jpg"
+          },
+          "keterangan": "Momen keceriaan peserta didik bersama pendamping dalam kegiatan field school.",
+          "alt": "Foto bersama anak-anak berkostum profesi dengan pendamping saat field school"
+        }
+      ],
+      "tampilkan": true
+    },
+    {
+      "slug": "kesehatan-gigi",
+      "judul": "Pemeriksaan & Edukasi Kesehatan Gigi",
+      "kategoriProgram": "",
+      "ringkasan": "Kunjungan edukatif ke UPTD Puskesmas Bakunase Kota Kupang untuk membiasakan pola hidup bersih dan sehat.",
+      "deskripsi": "Kunjungan edukatif ke UPTD Puskesmas Bakunase Kota Kupang untuk membiasakan pola hidup bersih dan sehat serta mengajarkan cara merawat kesehatan gigi dan mulut sejak dini.",
+      "lokasi": "UPTD Puskesmas Bakunase Kota Kupang",
+      "foto": [
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/edukasi-cara-menyikat-gigi.jpg"
+          },
+          "keterangan": "Anak-anak menyimak peragaan cara menyikat gigi yang benar bersama tenaga kesehatan.",
+          "alt": "Petugas kesehatan Puskesmas memperagakan cara menyikat gigi kepada murid PAUD"
+        },
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/pemeriksaan-gigi-antre-puskesmas.jpg"
+          },
+          "keterangan": "Peserta didik duduk tertib menunggu giliran pemeriksaan kesehatan gigi di Puskesmas.",
+          "alt": "Anak-anak PAUD Sinar Kasih duduk tertib bersama guru di koridor Puskesmas"
+        },
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/foto-bersama-puskesmas-bakunase.jpg"
+          },
+          "keterangan": "Foto bersama peserta didik, guru, dan petugas medis di UPTD Puskesmas Bakunase.",
+          "alt": "Foto bersama di depan UPTD Puskesmas Bakunase Kota Kupang"
+        }
+      ],
+      "tampilkan": true
+    },
+    {
+      "slug": "olahraga-cfd",
+      "judul": "Kegiatan Olahraga & Senam Pagi Bersama (CFD)",
+      "kategoriProgram": "Kegiatan CFD sekali per bulan bersama orang tua",
+      "ringkasan": "Kegiatan olahraga dan jalan sehat di arena Car Free Day untuk melatih motorik kasar anak serta mempererat keakraban.",
+      "deskripsi": "Kegiatan olahraga dan jalan sehat di ruang terbuka saat Car Free Day (CFD) untuk melatih motorik kasar anak serta mempererat keakraban antara murid, guru, dan orang tua.",
+      "lokasi": "Area Car Free Day (Depan Gedung Sasando Kupang)",
+      "foto": [
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/senam-pagi-cfd.jpg"
+          },
+          "keterangan": "Antusiasme anak-anak mengikuti gerakan senam pagi ceria di ruang terbuka.",
+          "alt": "Anak-anak PAUD Sinar Kasih mengikuti senam pagi saat Car Free Day"
+        },
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/kebersamaan-cfd-gedung-sasando.jpg"
+          },
+          "keterangan": "Kebersamaan keluarga besar PAUD Sinar Kasih di depan Gedung Sasando seusai olahraga pagi.",
+          "alt": "Foto bersama murid, guru, dan orang tua di depan Gedung Sasando Kupang"
+        }
+      ],
+      "tampilkan": true
+    },
+    {
+      "slug": "cooking-class",
+      "judul": "Kegiatan Cooking Class (Kelas Memasak Ceria)",
+      "kategoriProgram": "Belajar sambil bermain",
+      "ringkasan": "Praktik langsung menyiapkan makanan secara higienis untuk melatih motorik halus dan kemandirian peserta didik.",
+      "deskripsi": "Praktik langsung menyiapkan makanan secara higienis untuk melatih koordinasi motorik halus, kemandirian, rasa percaya diri, serta kreativitas peserta didik.",
+      "foto": [
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/kegiatan-cooking-class-anak.jpg"
+          },
+          "keterangan": "Keseruan anak-anak mengenakan sarung tangan plastik dan menunjukkan hasil kreasi makanan mereka.",
+          "alt": "Peserta didik PAUD Sinar Kasih mengikuti kegiatan cooking class"
+        }
+      ],
+      "tampilkan": true
+    },
+    {
+      "slug": "perayaan-hari-besar",
+      "judul": "Perayaan Hari Besar Keagamaan & Kemerdekaan RI",
+      "kategoriProgram": "Pentas seni",
+      "ringkasan": "Penyelenggaraan perayaan hari besar dan pentas seni untuk memupuk rasa syukur, keberanian tampil, serta cinta tanah air.",
+      "deskripsi": "Penyelenggaraan perayaan hari besar keagamaan dan nasional untuk memupuk rasa syukur, keberanian tampil di depan umum, serta semangat cinta tanah air.",
+      "foto": [
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/ibadah-perayaan-natal-keluarga.jpg"
+          },
+          "keterangan": "Sukacita ibadah dan perayaan Natal bersama orang tua, guru, dan pelayan gereja.",
+          "alt": "Foto bersama perayaan Natal keluarga besar PAUD Sinar Kasih"
+        },
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/pentas-seni-syukur-natal.jpg"
+          },
+          "keterangan": "Penampilan vokal grup dan kostum tematik peserta didik di atas panggung perayaan Natal dan Tahun Baru.",
+          "alt": "Pentas seni vokal grup anak-anak PAUD Sinar Kasih saat acara Natal"
+        },
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/galeri/semarak-kemerdekaan-17-agustus.jpg"
+          },
+          "keterangan": "Semarak memperingati HUT Kemerdekaan Republik Indonesia tanggal 17 Agustus.",
+          "alt": "Keluarga besar PAUD Sinar Kasih merayakan HUT Kemerdekaan RI"
+        }
+      ],
+      "tampilkan": true
+    }
+  ]
+}

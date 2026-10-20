@@ -1,0 +1,62 @@
+---
+/**
+ * Komponen Reusable: KegiatanCard
+ * Menampilkan kartu kegiatan sekolah dengan tata letak seragam:
+ * - Foto sampul
+ * - Judul kegiatan
+ * - Ringkasan satu baris jika ada
+ * - Tautan menuju detail /kegiatan/[slug]
+ */
+import type { Kegiatan } from "../../konten/skema";
+
+interface Props {
+  kegiatan: Kegiatan;
+}
+
+const { kegiatan } = Astro.props;
+const sampul = kegiatan.foto?.[0];
+const fotoSrc = sampul?.gambar?.path || "/images/logo-paud.png";
+const fotoAlt = sampul?.alt || sampul?.keterangan || kegiatan.judul;
+---
+
+<a
+  href={`/kegiatan/${kegiatan.slug}`}
+  class="bg-white rounded-3xl border border-slate-200/90 hover:border-amber-400 hover:shadow-md transition-colors duration-200 shadow-2xs flex flex-col overflow-hidden reveal w-full group focus-visible:outline-2 focus-visible:outline-amber-500"
+>
+  <!-- Foto Sampul Kegiatan -->
+  <div class="aspect-[16/10] bg-slate-100 relative overflow-hidden border-b border-slate-100">
+    <img
+      src={fotoSrc}
+      alt={fotoAlt}
+      width="600"
+      height="375"
+      class="w-full h-full object-cover object-center"
+      loading="lazy"
+      decoding="async"
+    />
+    {kegiatan.kategoriProgram && (
+      <span class="absolute top-3 left-3 px-3 py-1 bg-white/95 backdrop-blur-xs text-amber-900 border border-amber-200/80 rounded-full text-[13px] font-bold shadow-2xs">
+        {kegiatan.kategoriProgram}
+      </span>
+    )}
+  </div>
+
+  <!-- Konten Judul & Ringkasan -->
+  <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-3">
+    <div class="space-y-2">
+      <h3 class="text-subtitle font-bold text-slate-900 leading-snug group-hover:text-amber-700 transition-colors">
+        {kegiatan.judul}
+      </h3>
+      {kegiatan.ringkasan && (
+        <p class="text-small text-slate-600 leading-relaxed line-clamp-2">
+          {kegiatan.ringkasan}
+        </p>
+      )}
+    </div>
+
+    <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-small font-bold text-amber-600 group-hover:text-amber-700">
+      <span>Lihat Dokumentasi</span>
+      <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+    </div>
+  </div>
+</a>

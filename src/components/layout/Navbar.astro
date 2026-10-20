@@ -11,6 +11,7 @@ const navLinks = [
   { href: "/profil", label: "Profil" },
   { href: "/visi-misi", label: "Visi & Misi" },
   { href: "/program", label: "Program" },
+  { href: "/kegiatan", label: "Kegiatan" },
   { href: "/guru", label: "Guru & Staf" },
   { href: "/galeri", label: "Galeri" },
   { href: "/kontak", label: "Kontak" },
@@ -29,7 +30,7 @@ const currentPath = normalizePath(Astro.url.pathname);
       
       <!-- Brand / Logo PAUD -->
       <a href="/" class="flex items-center gap-3 group focus-visible:outline-2 focus-visible:outline-amber-500 rounded-xl">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-50 p-1 flex items-center justify-center shadow-xs border border-amber-200/70 group-hover:border-amber-400 group-hover:scale-105 transition duration-300 shrink-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-amber-50 p-1 flex items-center justify-center shadow-xs border border-amber-200/70 group-hover:border-amber-400 transition duration-300 shrink-0">
           <img
             src="/images/logo-paud.png"
             alt="Logo PAUD Sinar Kasih"
@@ -51,7 +52,7 @@ const currentPath = normalizePath(Astro.url.pathname);
       <!-- Navigasi Desktop dengan Sliding Pill & Gliding Underline -->
       <nav
         id="desktop-nav"
-        class="hidden lg:flex items-center gap-1 relative py-1"
+        class="hidden lg:flex items-center gap-0.5 xl:gap-1 relative py-1"
         aria-label="Navigasi Utama"
       >
         <!-- Elemen Latar Pill Mengambang (Bergeser Mulus Mengikuti Kursor) -->
@@ -75,10 +76,10 @@ const currentPath = normalizePath(Astro.url.pathname);
               data-nav-item
               data-active={isActive ? "true" : "false"}
               aria-current={isActive ? "page" : undefined}
-              class={`relative z-10 px-3.5 py-2 rounded-xl text-small transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-amber-500 ${
+              class={`relative z-10 px-2 xl:px-3 py-1.5 rounded-xl text-small transition-all duration-200 hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-amber-500 ${
                 isActive
                   ? "text-amber-700 font-bold data-[ssr-fallback]:bg-amber-50"
-                  : "text-slate-600 font-medium hover:text-amber-700"
+                  : "text-slate-600 font-medium"
               }`}
               data-ssr-fallback={isActive ? "" : undefined}
             >
@@ -90,7 +91,7 @@ const currentPath = normalizePath(Astro.url.pathname);
         <!-- Tombol Aksi Kontak (Amber Interaktif) -->
         <a
           href="/kontak"
-          class="relative z-10 ml-3 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-small font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-xl shadow-xs hover:shadow-md hover:shadow-amber-500/25 btn-interactive focus-visible:outline-2 focus-visible:outline-amber-500 group"
+          class="relative z-10 ml-1.5 xl:ml-3 inline-flex items-center justify-center gap-1.5 px-3 xl:px-4 py-2 text-small font-semibold text-white bg-amber-500 hover:bg-amber-600 rounded-xl shadow-xs hover:shadow-md hover:shadow-amber-500/25 btn-interactive focus-visible:outline-2 focus-visible:outline-amber-500 group"
         >
           <span>Hubungi Sekolah</span>
           <span class="transition-transform duration-200 group-hover:translate-x-0.5">→</span>

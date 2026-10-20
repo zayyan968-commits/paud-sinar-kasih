@@ -4,11 +4,13 @@
  * Menampilkan nama sekolah, kota, moto, menu navigasi,
  * kontak resmi (WhatsApp dan email), dan tombol WhatsApp.
  */
-import dummySekolah from "../../data/dummy-sekolah.json";
-import dummyKontak from "../../data/dummy-kontak.json";
-import dummyPendaftaran from "../../data/dummy-pendaftaran.json";
+import { getProfil, getKontak, getPendaftaran } from "../../lib/konten";
 import { isPendaftaranAktif } from "../../utils/pendaftaran";
 import { getWhatsAppLink } from "../../utils/whatsapp";
+
+const profil = await getProfil();
+const kontak = await getKontak();
+const pendaftaran = await getPendaftaran();
 
 const currentYear = new Date().getFullYear();
 const whatsappUrl = getWhatsAppLink();
@@ -23,21 +25,21 @@ const whatsappUrl = getWhatsAppLink();
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-2xl bg-white/10 p-1 flex items-center justify-center shadow-xs border border-white/20 shrink-0">
             <img
-              src="/images/logo-paud.png"
-              alt="Logo PAUD Sinar Kasih"
+              src={profil.logo.path}
+              alt={profil.logoAlt || "Logo PAUD Sinar Kasih"}
               width="44"
               height="44"
               class="w-full h-full object-contain"
             />
           </div>
           <div>
-            <h3 class="text-white font-bold text-subtitle">{dummySekolah.namaSekolah}</h3>
+            <h3 class="text-white font-bold text-subtitle">{profil.namaSekolah}</h3>
             <p class="text-small text-slate-400">Kota Kupang, Nusa Tenggara Timur</p>
           </div>
         </div>
         <!-- Moto Lembaga -->
         <p class="text-small text-amber-300/90 font-medium italic leading-relaxed">
-          "{dummySekolah.moto}"
+          "{profil.moto}"
         </p>
       </div>
 
@@ -49,11 +51,12 @@ const whatsappUrl = getWhatsAppLink();
           <li><a href="/profil" class="hover:text-amber-400 transition">Profil</a></li>
           <li><a href="/visi-misi" class="hover:text-amber-400 transition">Visi &amp; Misi</a></li>
           <li><a href="/program" class="hover:text-amber-400 transition">Program</a></li>
+          <li><a href="/kegiatan" class="hover:text-amber-400 transition">Kegiatan</a></li>
           <li><a href="/guru" class="hover:text-amber-400 transition">Guru &amp; Staf</a></li>
           <li><a href="/galeri" class="hover:text-amber-400 transition">Galeri</a></li>
           <li><a href="/kontak" class="hover:text-amber-400 transition">Kontak</a></li>
           {isPendaftaranAktif() && (
-            <li><a href="/daftar" class="hover:text-amber-400 transition">{dummyPendaftaran.navigasi.labelFooter}</a></li>
+            <li><a href="/daftar" class="hover:text-amber-400 transition">{pendaftaran.navigasi.labelFooter}</a></li>
           )}
         </ul>
       </div>
@@ -64,15 +67,15 @@ const whatsappUrl = getWhatsAppLink();
         <div class="space-y-3 text-small text-slate-300">
           <div>
             <span class="text-slate-400 block text-small font-medium">Alamat</span>
-            <span>{dummyKontak.alamat.jalan}, {dummyKontak.alamat.kota}</span>
+            <span>{kontak.alamat.jalan}, {kontak.alamat.kota}</span>
           </div>
           <div>
             <span class="text-slate-400 block text-small font-medium">WhatsApp</span>
-            <span>{dummyKontak.kontak.whatsapp}</span>
+            <span>{kontak.whatsapp}</span>
           </div>
           <div>
             <span class="text-slate-400 block text-small font-medium">Email</span>
-            <span>{dummyKontak.kontak.email}</span>
+            <span>{kontak.email}</span>
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import dummyPendaftaran from "../../data/dummy-pendaftaran.json";
+import { getPendaftaran } from "../../lib/konten";
 import { isPendaftaranAktif } from "../../utils/pendaftaran";
 import { getWhatsAppLink } from "../../utils/whatsapp";
 
@@ -8,6 +8,8 @@ export async function getStaticPaths() {
   if (!isPendaftaranAktif()) return [];
   return [{ params: { privasi: undefined } }];
 }
+
+const dummyPendaftaran = await getPendaftaran();
 
 const { halamanPrivasi } = dummyPendaftaran;
 const whatsappUrl = getWhatsAppLink();

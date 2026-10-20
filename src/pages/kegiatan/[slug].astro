@@ -1,0 +1,160 @@
+---
+/**
+ * Halaman: Detail Kegiatan (/kegiatan/[slug])
+ * Halaman detail biasa (bukan modal):
+ * - Judul kegiatan
+ * - Kategori program (tautan ke /program jika ada)
+ * - Tanggal dan lokasi HANYA jika ada
+ * - Deskripsi HANYA jika ada
+ * - SEMUA foto tampil langsung di halaman dalam grid seragam dengan keterangan
+ */
+import Layout from "../../layouts/Layout.astro";
+import { getKegiatan, getKegiatanBySlug } from "../../lib/konten";
+import type { Kegiatan } from "../../konten/skema";
+
+export async function getStaticPaths() {
+  const list = await getKegiatan();
+  return list.map((k) => ({
+    params: { slug: k.slug },
+    props: { kegiatan: k },
+  }));
+}
+
+interface Props {
+  kegiatan: Kegiatan;
+}
+
+const { kegiatan } = Astro.props;
+---
+
+<Layout title={`${kegiatan.judul} | PAUD Sinar Kasih`} preloadFontDisplay>
+  <!-- Header & Navigasi Breadcrumb -->
+  <div class="bg-gradient-to-b from-amber-50/80 via-amber-50/40 to-white py-8 sm:py-12 border-b border-amber-200/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-4 reveal">
+      <!-- Breadcrumb Navigasi -->
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-small text-slate-500 font-medium">
+        <a href="/" class="hover:text-amber-700 transition">Beranda</a>
+        <span>/</span>
+        <a href="/kegiatan" class="hover:text-amber-700 transition">Kegiatan</a>
+        <span>/</span>
+        <span class="text-slate-800 font-semibold truncate max-w-[200px] sm:max-w-md">{kegiatan.judul}</span>
+      </nav>
+
+      <div class="space-y-3">
+        <!-- Kategori Program jika ada (Tautan ke /program) -->
+        {kegiatan.kategoriProgram && (
+          <div>
+            <a
+              href="/program"
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-small font-bold bg-amber-100 text-amber-950 border border-amber-300/80 shadow-2xs hover:bg-amber-200/80 transition"
+            >
+              <span>Program:</span>
+              <span class="underline">{kegiatan.kategoriProgram}</span>
+              <span>→</span>
+            </a>
+          </div>
+        )}
+
+        <h1 class="text-page-title font-extrabold text-slate-900 tracking-tight leading-tight">
+          {kegiatan.judul}
+        </h1>
+
+        <!-- Metadata Tanggal & Lokasi (HANYA jika ada data resmi) -->
+        {(kegiatan.tanggal || kegiatan.lokasi) && (
+          <div class="flex flex-wrap items-center gap-4 text-small text-slate-600 pt-1">
+            {kegiatan.tanggal && (
+              <div class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>{kegiatan.tanggal}</span>
+              </div>
+            )}
+            {kegiatan.lokasi && (
+              <div class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span class="font-medium text-slate-800">{kegiatan.lokasi}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        <!-- Deskripsi Kegiatan HANYA jika ada -->
+        {kegiatan.deskripsi && (
+          <div class="pt-2 max-w-3xl">
+            <p class="text-copy text-slate-700 leading-relaxed">
+              {kegiatan.deskripsi}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+
+  <!-- Konten Foto: Tampil Langsung di Halaman dalam Grid Seragam -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+    <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+      <h2 class="text-subtitle font-bold text-slate-900">
+        Dokumentasi Foto ({kegiatan.foto.length} Foto)
+      </h2>
+      <a
+        href="/galeri"
+        class="text-small font-bold text-amber-600 hover:text-amber-700 underline"
+      >
+        Lihat Semua di Galeri &rarr;
+      </a>
+    </div>
+
+    <!-- Grid Seragam Foto Kegiatan Langsung di Halaman (Tanpa Lightbox/Modal) -->
+    <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)]">
+      {kegiatan.foto.map((f, index) => (
+        <article
+          id={`foto-${index}`}
+          class="bg-white rounded-3xl border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-colors duration-200 overflow-hidden flex flex-col justify-between scroll-mt-24"
+        >
+          <!-- Frame Foto -->
+          <div class="aspect-[4/3] bg-slate-100 overflow-hidden relative border-b border-slate-100">
+            <img
+              src={f.gambar.path}
+              alt={f.alt || f.keterangan}
+              width="600"
+              height="450"
+              class="w-full h-full object-cover object-center"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+
+          <!-- Keterangan Foto -->
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <p class="text-small text-slate-700 leading-relaxed font-medium">
+              {f.keterangan}
+            </p>
+            <div class="pt-3 mt-3 border-t border-slate-100 text-small text-slate-400 font-mono">
+              Foto {index + 1} dari {kegiatan.foto.length}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- Tombol Navigasi Kembali -->
+    <div class="pt-8 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+      <a
+        href="/kegiatan"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-small transition"
+      >
+        <span>&larr; Kembali ke Daftar Kegiatan</span>
+      </a>
+      <a
+        href="/kontak"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-small transition"
+      >
+        <span>Tanya Seputar Kegiatan Sekolah &rarr;</span>
+      </a>
+    </div>
+  </main>
+</Layout>

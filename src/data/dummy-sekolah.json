@@ -1,71 +1,49 @@
 {
   "_status": "sebagian",
   "_catatan": "Identitas resmi (NPSN 69888219, akreditasi B tahun 2025, berdiri 2006, naungan GMIT, Kepala Sekolah Renier More Lenda, S.Pd., moto, ayat pendamping Markus 10:45, sejarah, keunggulan, fasilitas, dan logo resmi) berasal dari jawaban resmi sekolah. Teks sejarah memakai 'KB Sinar Kasih' sedangkan nama resmi lembaga 'PAUD Sinar Kasih'. Teks sambutan kepala sekolah belum dikonfirmasi persetujuannya oleh kepala sekolah. Foto fasilitas belum diterima sehingga belum berstatus asli penuh.",
-  "namaSekolah": "PAUD Sinar Kasih",
   "namaResmi": "PAUD SINAR KASIH",
-  "logo": "/images/logo-paud.png",
-  "logoAlt": "Logo Resmi PAUD Sinar Kasih",
+  "namaSekolah": "PAUD Sinar Kasih",
   "naungan": "GMIT",
-  "kepalaSekolah": "Renier More Lenda, S.Pd.",
+  "tautanNaungan": "",
   "npsn": "69888219",
+  "tautanDapodik": "",
   "akreditasi": "B",
   "tahunAkreditasi": "2025",
+  "tautanAkreditasi": "",
   "tahunBerdiri": "2006",
   "moto": "Melayani dengan Kasih, Meneladani Kristus",
-  "ayatPendamping": {
+  "ayat": {
     "rujukan": "Markus 10:45",
     "teks": "Karena Anak Manusia juga datang bukan untuk dilayani, melainkan untuk melayani dan untuk memberikan nyawa-Nya menjadi tebusan bagi banyak orang."
   },
-  "sejarah": "KB Sinar Kasih merupakan lembaga pendidikan anak usia dini berstatus swasta yang berlokasi di Kecamatan Kota Raja, Kota Kupang, Nusa Tenggara Timur, dan didirikan pada 1 Agustus 2006 berdasarkan SK Pendirian Nomor 06. Pada tahun ajaran 2025/2026, KB Sinar Kasih bergabung di bawah naungan GMIT, khususnya Gereja Yarden Labat. Saat ini, KB Sinar Kasih dipimpin oleh Ibu Renier More Lenda, S.Pd., dengan harapan dapat berkontribusi dalam mendukung pendidikan dan perkembangan anak usia dini di wilayah Kota Kupang.",
+  "sejarah": [
+    "KB Sinar Kasih merupakan lembaga pendidikan anak usia dini berstatus swasta yang berlokasi di Kecamatan Kota Raja, Kota Kupang, Nusa Tenggara Timur, dan didirikan pada 1 Agustus 2006 berdasarkan SK Pendirian Nomor 06.",
+    "Pada tahun ajaran 2025/2026, KB Sinar Kasih bergabung di bawah naungan GMIT, khususnya Gereja Yarden Labat. Saat ini, KB Sinar Kasih dipimpin oleh Ibu Renier More Lenda, S.Pd., dengan harapan dapat berkontribusi dalam mendukung pendidikan dan perkembangan anak usia dini di wilayah Kota Kupang."
+  ],
   "sejarahPembuka": "KB Sinar Kasih merupakan lembaga pendidikan anak usia dini berstatus swasta yang berlokasi di Kecamatan Kota Raja, Kota Kupang, Nusa Tenggara Timur, dan didirikan pada 1 Agustus 2006 berdasarkan SK Pendirian Nomor 06.",
   "sejarahLanjutan": "Pada tahun ajaran 2025/2026, KB Sinar Kasih bergabung di bawah naungan GMIT, khususnya Gereja Yarden Labat. Saat ini, KB Sinar Kasih dipimpin oleh Ibu Renier More Lenda, S.Pd., dengan harapan dapat berkontribusi dalam mendukung pendidikan dan perkembangan anak usia dini di wilayah Kota Kupang.",
-  "fotoSekolah": null,
-  "fotoSekolahAlt": "Gedung dan lingkungan belajar PAUD Sinar Kasih",
-  "deskripsiSingkat": "Pembelajaran sambil bermain di Kecamatan Kota Raja, Kota Kupang untuk membantu anak mengembangkan kemampuan berpikir, bersosialisasi, dan mandiri sejak dini.",
-  "sambutanKepalaSekolah": {
+  "logo": {
+    "sumber": "berkas",
+    "path": "/images/logo-paud.png"
+  },
+  "logoAlt": "Logo Resmi PAUD Sinar Kasih",
+  "kepalaSekolah": {
+    "nama": "Renier More Lenda, S.Pd.",
+    "foto": {
+      "sumber": "berkas",
+      "path": "/placeholders/placeholder-kepala-sekolah.svg"
+    }
+  },
+  "sambutan": {
     "status": "Sambutan Kepala Sekolah",
     "nama": "Renier More Lenda, S.Pd.",
-    "foto": "/placeholders/placeholder-kepala-sekolah.svg",
+    "foto": {
+      "sumber": "berkas",
+      "path": "/placeholders/placeholder-kepala-sekolah.svg"
+    },
     "isi": "Selamat datang. Di PAUD Sinar Kasih, setiap anak kami sambut dengan hangat dan kami dampingi bertumbuh dengan langkahnya sendiri."
   },
-  "keunggulan": [
-    {
-      "id": 1,
-      "judul": "English Fun Learning",
-      "deskripsi": "Mengenalkan Bahasa Inggris sejak dini melalui lagu, permainan, dan aktivitas menyenangkan agar anak lebih percaya diri."
-    },
-    {
-      "id": 2,
-      "judul": "Creative Extracurricular Activities",
-      "deskripsi": "Menyediakan kegiatan ekstrakurikuler yang menarik untuk mengembangkan bakat, kreativitas, dan keterampilan anak."
-    },
-    {
-      "id": 3,
-      "judul": "Learning Through Play",
-      "deskripsi": "Pembelajaran sambil bermain untuk membantu anak mengembangkan kemampuan berpikir, bersosialisasi, dan mandiri sejak dini."
-    }
-  ],
-  "fasilitas": [
-    {
-      "id": 1,
-      "nama": "Ruang kelas",
-      "keterangan": "2 ruang"
-    },
-    {
-      "id": 2,
-      "nama": "Arena bermain luar ruang"
-    },
-    {
-      "id": 3,
-      "nama": "Alat permainan edukatif (APE)"
-    },
-    {
-      "id": 4,
-      "nama": "Pojok baca"
-    },
-    {
-      "id": 5,
-      "nama": "Toilet anak"
-    }
-  ]
+  "fotoSekolah": null,
+  "fotoSekolahAlt": "Gedung dan lingkungan belajar PAUD Sinar Kasih",
+  "deskripsiSingkat": "Pembelajaran sambil bermain di Kecamatan Kota Raja, Kota Kupang untuk membantu anak mengembangkan kemampuan berpikir, bersosialisasi, dan mandiri sejak dini."
 }

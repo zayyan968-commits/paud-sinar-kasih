@@ -1,8 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import SectionHeading from "../../components/common/SectionHeading.astro";
-import dummyPendaftaran from "../../data/dummy-pendaftaran.json";
-import dummyProgram from "../../data/dummy-program.json";
+import { getPendaftaran, getProgram } from "../../lib/konten";
 import { isPendaftaranAktif } from "../../utils/pendaftaran";
 import { getWhatsAppLink } from "../../utils/whatsapp";
 
@@ -11,8 +10,10 @@ export async function getStaticPaths() {
   return [{ params: { pendaftaran: undefined } }];
 }
 
+const dummyPendaftaran = await getPendaftaran();
+const program = await getProgram();
 const { halamanDaftar } = dummyPendaftaran;
-const jenjangList = dummyProgram.kelompokBelajar.map((item) => item.nama);
+const jenjangList = program.kelompok.map((item) => item.nama);
 const whatsappUrl = getWhatsAppLink();
 ---
 
@@ -695,7 +696,7 @@ const whatsappUrl = getWhatsAppLink();
 </Layout>
 
 <script>
-  import dummyPendaftaran from "../../data/dummy-pendaftaran.json";
+  import { rawPendaftaranData as dummyPendaftaran } from "../../lib/konten";
   import {
     validasiNamaAnak,
     validasiTanggalLahir,

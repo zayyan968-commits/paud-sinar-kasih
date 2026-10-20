@@ -1,8 +1,11 @@
 {
   "_status": "sebagian",
   "_catatan": "Alamat, Google Maps, WhatsApp kepala sekolah (0813-3854-7525), dan email (kbsinarkasih683@gmail.com) telah dikonfirmasi asli dari sekolah (asli: true). Telepon kantor tidak ada, media sosial tidak diisi, dan jam operasional belum diisi sehingga disembunyikan dari tampilan.",
+  "whatsapp": "0813-3854-7525",
+  "whatsappLink": "https://wa.me/6281338547525?text=Halo%20PAUD%20Sinar%20Kasih,%20saya%20ingin%20bertanya%20informasi%20sekolah.",
+  "email": "kbsinarkasih683@gmail.com",
+  "telepon": "",
   "alamat": {
-    "asli": true,
     "jalan": "Jalan Cermelek RT007/RW002",
     "kelurahan": "Bakunase",
     "kecamatan": "Kota Raja",
@@ -10,32 +13,8 @@
     "provinsi": "Nusa Tenggara Timur",
     "kodePos": "85215"
   },
-  "peta": {
-    "asli": true,
-    "googleMapsUrl": "https://maps.app.goo.gl/41GcyVgwdxLuJuq67",
-    "embedUrl": "https://maps.google.com/maps?q=PAUD+Sinar+Kasih,+Jalan+Cermelek+RT007%2FRW002,+Bakunase,+Kota+Raja,+Kupang&t=&z=16&ie=UTF8&iwloc=&output=embed"
-  },
-  "telepon": {
-    "asli": false,
-    "nomor": ""
-  },
-  "whatsapp": {
-    "asli": true,
-    "nomor": "0813-3854-7525",
-    "link": "https://wa.me/6281338547525?text=Halo%20PAUD%20Sinar%20Kasih,%20saya%20ingin%20bertanya%20informasi%20sekolah."
-  },
-  "email": {
-    "asli": true,
-    "alamat": "kbsinarkasih683@gmail.com"
-  },
-  "sosialMedia": {
-    "asli": false,
-    "daftar": []
-  },
-  "kontak": {
-    "whatsapp": "0813-3854-7525",
-    "email": "kbsinarkasih683@gmail.com",
-    "whatsappLink": "https://wa.me/6281338547525?text=Halo%20PAUD%20Sinar%20Kasih,%20saya%20ingin%20bertanya%20informasi%20sekolah."
-  },
-  "jamOperasional": []
+  "tautanPeta": "https://maps.app.goo.gl/41GcyVgwdxLuJuq67",
+  "embedPeta": "https://maps.google.com/maps?q=PAUD+Sinar+Kasih,+Jalan+Cermelek+RT007%2FRW002,+Bakunase,+Kota+Raja,+Kupang&t=&z=16&ie=UTF8&iwloc=&output=embed",
+  "jamLayanan": [],
+  "sosialMedia": []
 }

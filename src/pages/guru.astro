@@ -1,27 +1,20 @@
 ---
 /**
  * Halaman: Guru & Tenaga Pendidik
- * Memuat profil Pendidik & Staf Pengajar di PAUD Sinar Kasih dengan tata letak editorial majalah yang hangat, berbobot, dan ramah anak.
+ * Memuat profil Pendidik & Staf Pengajar di PAUD Sinar Kasih dengan tata letak seragam.
  */
 import Layout from "../layouts/Layout.astro";
 import GuruCard from "../components/cards/GuruCard.astro";
-import dummyGuru from "../data/dummy-guru.json";
-import { getWhatsAppLink } from "../utils/whatsapp.ts";
+import { getGuru } from "../lib/konten";
+import { getWhatsAppLink } from "../utils/whatsapp";
 
+const daftarGuru = await getGuru();
 const waGuruUrl = getWhatsAppLink("Halo PAUD Sinar Kasih, saya ingin bertanya seputar pendidik dan suasana belajar di sekolah.");
 ---
 
 <Layout title="Guru & Tenaga Pendidik | PAUD Sinar Kasih" preloadFontDisplay>
-  <!-- 1. Header Hero (Gradien Hangat & Ornamen Sinar Matahari) -->
+  <!-- 1. Header Hero -->
   <section class="relative overflow-hidden bg-gradient-to-b from-amber-50/90 via-amber-50/50 to-white py-10 sm:py-16 border-b border-amber-200/70">
-    <!-- Ornamen Matahari Halus di Sudut Kanan Atas -->
-    <div class="absolute -top-10 -right-10 w-48 h-48 pointer-events-none select-none text-amber-400/20" aria-hidden="true">
-      <svg viewBox="0 0 100 100" fill="currentColor" class="w-full h-full">
-        <circle cx="50" cy="50" r="26"></circle>
-        <path d="M50 6 L50 18 M50 82 L50 94 M6 50 L18 50 M82 50 L94 50 M19 19 L28 28 M72 72 L81 81 M19 81 L28 72 M72 28 L81 19" stroke="currentColor" stroke-width="5" stroke-linecap="round"></path>
-      </svg>
-    </div>
-
     <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10 space-y-5 reveal">
       <div>
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-small font-bold bg-amber-100 text-amber-950 border border-amber-300/80 mb-3.5 shadow-2xs">
@@ -36,7 +29,7 @@ const waGuruUrl = getWhatsAppLink("Halo PAUD Sinar Kasih, saya ingin bertanya se
         </p>
       </div>
 
-      <!-- Ringkasan Fakta & Nilai Pendidik (Chips dengan Ikon Vektor Bersih, Bebas Emoji) -->
+      <!-- Ringkasan Fakta & Nilai Pendidik -->
       <div class="flex flex-wrap items-center gap-2.5 pt-1.5">
         <div class="inline-flex items-center gap-2 bg-white/95 px-3.5 py-2 rounded-2xl border border-amber-200/80 shadow-2xs text-small font-bold text-slate-800">
           <span class="w-7 h-7 rounded-xl bg-amber-100/90 flex items-center justify-center text-amber-800 shrink-0">
@@ -44,7 +37,7 @@ const waGuruUrl = getWhatsAppLink("Halo PAUD Sinar Kasih, saya ingin bertanya se
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
           </span>
-          <span>4 Pendidik Berdedikasi</span>
+          <span>{daftarGuru.length} Pendidik Berdedikasi</span>
         </div>
         <div class="inline-flex items-center gap-2 bg-white/95 px-3.5 py-2 rounded-2xl border border-amber-200/80 shadow-2xs text-small font-bold text-slate-800">
           <span class="w-7 h-7 rounded-xl bg-amber-100/90 flex items-center justify-center text-amber-800 shrink-0">
@@ -74,7 +67,7 @@ const waGuruUrl = getWhatsAppLink("Halo PAUD Sinar Kasih, saya ingin bertanya se
     </div>
   </section>
 
-  <!-- 2. Grid Kartu Profil Guru -->
+  <!-- 2. Grid Kartu Profil Guru (Tata Letak Seragam) -->
   <section class="py-10 sm:py-16 bg-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
       <!-- Judul Seksi -->
@@ -92,21 +85,22 @@ const waGuruUrl = getWhatsAppLink("Halo PAUD Sinar Kasih, saya ingin bertanya se
         </p>
       </div>
 
-      <!-- Grid 4 Kolom di Layar Lebar, 2x2 di Tablet, 1 Kolom di HP -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7">
-        {dummyGuru.daftarGuru.map((guru) => (
+      <!-- Grid Seragam: Baris Terakhir Terpusat -->
+      <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(25%-18px)]">
+        {daftarGuru.map((guru) => (
           <GuruCard
             nama={guru.nama}
             jabatan={guru.jabatan}
             pendidikan={guru.pendidikan}
             foto={guru.foto}
+            sosialMedia={guru.sosialMedia}
           />
         ))}
       </div>
     </div>
   </section>
 
-  <!-- 3. Filosofi & Komitmen Pendampingan Pendidik (Tata Letak Editorial 2-Kolom) -->
+  <!-- 3. Nilai & Dedikasi Pengajar -->
   <section class="py-12 sm:py-20 bg-gradient-to-b from-amber-50/60 via-amber-50/20 to-white border-y border-amber-200/70">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10 sm:space-y-12">
       <!-- Header Seksi Editorial -->
@@ -125,13 +119,12 @@ const waGuruUrl = getWhatsAppLink("Halo PAUD Sinar Kasih, saya ingin bertanya se
         </p>
       </div>
 
-      <!-- Tata Letak Editorial Terpadu (Menggantikan Kotak Identik & Emoji Monoton) -->
+      <!-- Tata Letak Editorial Terpadu -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         
-        <!-- Kolom Kiri (~5/12): Kutipan Refleksi Kepala Sekolah (Sticky & Terintegrasi) -->
-        <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4 reveal">
+        <!-- Kolom Kiri: Prinsip Pendidik -->
+        <div class="lg:col-span-5 space-y-4 reveal">
           <div class="relative overflow-hidden bg-gradient-to-br from-amber-50 via-amber-100/40 to-orange-50/50 rounded-3xl p-7 sm:p-9 border-2 border-amber-200/90 shadow-sm space-y-6">
-            <!-- Ornamen Tanda Kutip & Label Pimpinan -->
             <div class="flex items-center justify-between">
               <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-xs" aria-hidden="true">
                 <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
@@ -163,20 +156,20 @@ const waGuruUrl = getWhatsAppLink("Halo PAUD Sinar Kasih, saya ingin bertanya se
           </div>
         </div>
 
-        <!-- Kolom Kanan (~7/12): Tiga Panel Cerita Pendampingan Bernomor & Berbobot -->
+        <!-- Kolom Kanan: Tiga Panel Cerita Pendampingan -->
         <div class="lg:col-span-7 space-y-4 sm:space-y-5 reveal">
           
-          <!-- Panel 01: Learning Through Play -->
-          <div class="group bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/90 hover:border-amber-300 shadow-2xs hover:shadow-md transition-all duration-300 relative overflow-hidden">
+          <!-- Panel 01 -->
+          <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/90 hover:border-amber-400 shadow-2xs transition-colors duration-200">
             <div class="flex items-start gap-4 sm:gap-5">
-              <div class="w-12 h-12 rounded-2xl bg-amber-100/80 group-hover:bg-amber-100 border border-amber-200/70 flex items-center justify-center shrink-0 text-amber-800 transition-colors">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100/80 border border-amber-200/70 flex items-center justify-center shrink-0 text-amber-800">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
               <div class="flex-1 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <h3 class="font-bold text-subtitle text-slate-900 group-hover:text-amber-950 transition-colors">
+                  <h3 class="font-bold text-subtitle text-slate-900">
                     Pembelajaran Sambil Bermain
                   </h3>
                   <span class="font-display font-extrabold text-amber-400/80 text-subtitle sm:text-2xl select-none">
@@ -198,17 +191,17 @@ const waGuruUrl = getWhatsAppLink("Halo PAUD Sinar Kasih, saya ingin bertanya se
             </div>
           </div>
 
-          <!-- Panel 02: Kasih & Keteladanan -->
-          <div class="group bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/90 hover:border-amber-300 shadow-2xs hover:shadow-md transition-all duration-300 relative overflow-hidden">
+          <!-- Panel 02 -->
+          <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/90 hover:border-amber-400 shadow-2xs transition-colors duration-200">
             <div class="flex items-start gap-4 sm:gap-5">
-              <div class="w-12 h-12 rounded-2xl bg-amber-100/80 group-hover:bg-amber-100 border border-amber-200/70 flex items-center justify-center shrink-0 text-amber-800 transition-colors">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100/80 border border-amber-200/70 flex items-center justify-center shrink-0 text-amber-800">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                 </svg>
               </div>
               <div class="flex-1 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <h3 class="font-bold text-subtitle text-slate-900 group-hover:text-amber-950 transition-colors">
+                  <h3 class="font-bold text-subtitle text-slate-900">
                     Pendampingan Penuh Kasih &amp; Kesabaran
                   </h3>
                   <span class="font-display font-extrabold text-amber-400/80 text-subtitle sm:text-2xl select-none">
@@ -230,17 +223,17 @@ const waGuruUrl = getWhatsAppLink("Halo PAUD Sinar Kasih, saya ingin bertanya se
             </div>
           </div>
 
-          <!-- Panel 03: Karakter & Kemitraan Orang Tua -->
-          <div class="group bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/90 hover:border-amber-300 shadow-2xs hover:shadow-md transition-all duration-300 relative overflow-hidden">
+          <!-- Panel 03 -->
+          <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/90 hover:border-amber-400 shadow-2xs transition-colors duration-200">
             <div class="flex items-start gap-4 sm:gap-5">
-              <div class="w-12 h-12 rounded-2xl bg-amber-100/80 group-hover:bg-amber-100 border border-amber-200/70 flex items-center justify-center shrink-0 text-amber-800 transition-colors">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100/80 border border-amber-200/70 flex items-center justify-center shrink-0 text-amber-800">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
               </div>
               <div class="flex-1 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <h3 class="font-bold text-subtitle text-slate-900 group-hover:text-amber-950 transition-colors">
+                  <h3 class="font-bold text-subtitle text-slate-900">
                     Pembiasaan Karakter &amp; Kemitraan Orang Tua
                   </h3>
                   <span class="font-display font-extrabold text-amber-400/80 text-subtitle sm:text-2xl select-none">
@@ -267,13 +260,10 @@ const waGuruUrl = getWhatsAppLink("Halo PAUD Sinar Kasih, saya ingin bertanya se
     </div>
   </section>
 
-  <!-- 4. Banner Silaturahmi & Kunjungan Sekolah (CTA Card) -->
+  <!-- 4. Banner Silaturahmi & Kunjungan Sekolah -->
   <section class="py-10 sm:py-16 bg-gradient-to-b from-white to-amber-50/70 border-t border-slate-200/80">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 reveal">
       <div class="bg-slate-900 text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8">
-        <!-- Ornamen Aksen Amber Glow -->
-        <div class="absolute -top-16 -right-16 w-52 h-52 rounded-full bg-amber-500/15 blur-2xl pointer-events-none" aria-hidden="true"></div>
-
         <div class="space-y-3 text-center md:text-left relative z-10">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-small font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
             <span>Kunjungan &amp; Konsultasi</span>
@@ -291,7 +281,7 @@ const waGuruUrl = getWhatsAppLink("Halo PAUD Sinar Kasih, saya ingin bertanya se
             href={waGuruUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-copy shadow-lg shadow-emerald-600/30 transition-all btn-interactive"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-copy shadow-lg shadow-emerald-600/30 transition-colors"
           >
             <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z"></path>
@@ -300,7 +290,7 @@ const waGuruUrl = getWhatsAppLink("Halo PAUD Sinar Kasih, saya ingin bertanya se
           </a>
           <a
             href="/kontak"
-            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-copy border border-slate-700 transition-all btn-interactive"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-copy border border-slate-700 transition-colors"
           >
             <span>Informasi Kontak &amp; Lokasi &rarr;</span>
           </a>

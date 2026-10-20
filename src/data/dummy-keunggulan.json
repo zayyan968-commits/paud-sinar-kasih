@@ -1,0 +1,24 @@
+{
+  "_status": "sebagian",
+  "_catatan": "Tiga butir keunggulan resmi dari sekolah (English Fun Learning, Creative Extracurricular Activities, dan Learning Through Play).",
+  "keunggulan": [
+    {
+      "id": 1,
+      "judul": "English Fun Learning",
+      "deskripsi": "Mengenalkan Bahasa Inggris sejak dini melalui lagu, permainan, dan aktivitas menyenangkan agar anak lebih percaya diri.",
+      "urutan": 1
+    },
+    {
+      "id": 2,
+      "judul": "Creative Extracurricular Activities",
+      "deskripsi": "Menyediakan kegiatan ekstrakurikuler yang menarik untuk mengembangkan bakat, kreativitas, dan keterampilan anak.",
+      "urutan": 2
+    },
+    {
+      "id": 3,
+      "judul": "Learning Through Play",
+      "deskripsi": "Pembelajaran sambil bermain untuk membantu anak mengembangkan kemampuan berpikir, bersosialisasi, dan mandiri sejak dini.",
+      "urutan": 3
+    }
+  ]
+}

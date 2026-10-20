@@ -139,7 +139,7 @@ console.log("         Teks draf kebijakan privasi wajib ditinjau dan disetujui o
 console.log("  [ ] 5. Foto guru, konfirmasi jabatan, dan persetujuan tampil tiap guru:");
 console.log("         Lengkapi foto resmi pendidik, konfirmasi spesifik jabatan pengajar, serta pastikan izin tampil nama dan foto disetujui.");
 console.log("  [ ] 6. Dokumentasi Foto Asli Kegiatan & Fasilitas (Menyusul):");
-console.log("         Tambahkan foto asli di dummy-galeri.json setelah mendapat izin orang tua (Logo resmi PAUD sudah terpasang).");
+console.log("         Tambahkan foto asli di dummy-kegiatan.json setelah mendapat izin orang tua (Logo resmi PAUD sudah terpasang).");
 console.log("  [ ] 7. Pencabutan Noindex:");
 console.log("         Cabut meta noindex dan header X-Robots-Tag hanya ketika situs siap dipublikasikan.\n");
 console.log("============================================================\n");

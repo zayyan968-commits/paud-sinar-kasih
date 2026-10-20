@@ -1,6 +1,6 @@
 {
   "_status": "sebagian",
-  "_catatan": "Teks visi dan lima butir misi adalah asli sesuai dokumen jawaban sekolah. Tujuan pembelajaran tidak diisi oleh pihak sekolah sehingga bagian tujuan ditiadakan dari data dan tampilan.",
+  "_catatan": "Teks visi dan lima butir misi adalah asli sesuai dokumen jawaban sekolah. Bagian tujuan pembelajaran belum diisi oleh pihak sekolah sehingga daftar tujuan dikosongkan.",
   "visi": "Mewujudkan generasi yang beriman, berkarakter, cerdas dan harmonis, kreatif berbasis digital abad 21 serta Cinta Budaya Nusantara",
   "misi": [
     "Mengembangkan nilai-nilai keagamaan melalui pembiasaan dalam kehidupan sehari-hari.",
@@ -8,5 +8,6 @@
     "Mewujudkan sikap cinta lingkungan dan menjaga kebersihan serta hidup bersih dan sehat.",
     "Mengembangkan pendekatan pembelajaran yang cerdas, kreatif dan harmonis berlandaskan kekeluargaan.",
     "Meningkatkan kreatifitas dan sikap mandiri melalui literasi dan numerasi sesuai minat dan bakat berlandaskan digitalisasi."
-  ]
+  ],
+  "tujuan": []
 }

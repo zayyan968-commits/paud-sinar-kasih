@@ -1,25 +1,78 @@
 {
   "_status": "sebagian",
-  "_catatan": "Satu kelompok belajar 'KB Sinar Kasih' (usia 3-6 tahun, jadwal Senin - Jumat pukul 08.00 - 11.00 WITA), 7 kegiatan rutin (termasuk kegiatan CFD sekali per bulan bersama orang tua), dan 2 kegiatan tahunan berasal dari jawaban sekolah. Baris fokus belajar tidak diisi sekolah. Konfirmasi lanjutan masih diperlukan untuk rincian hari lagu daerah, frekuensi upacara bendera, dan penjelasan istilah 'kunci usbu'.",
+  "_catatan": "Satu kelompok belajar 'KB Sinar Kasih' (usia 3-6 tahun, jadwal Senin - Jumat pukul 08.00 - 11.00 WITA), 7 kegiatan rutin (termasuk kegiatan CFD sekali per bulan bersama orang tua), dan 2 kegiatan tahunan berasal dari jawaban sekolah. Baris fokus belajar tidak diisi sekolah.",
+  "kelompok": [
+    {
+      "id": "kb-sinar-kasih",
+      "nama": "KB Sinar Kasih",
+      "rentangUsia": "3 - 6 Tahun",
+      "jadwal": "Senin - Jumat, 08.00 - 11.00 WITA",
+      "fokus": []
+    }
+  ],
   "kelompokBelajar": [
     {
       "id": "kb-sinar-kasih",
       "nama": "KB Sinar Kasih",
       "rentangUsia": "3 - 6 Tahun",
-      "jadwal": "Senin - Jumat, 08.00 - 11.00 WITA"
+      "jadwal": "Senin - Jumat, 08.00 - 11.00 WITA",
+      "fokus": []
     }
   ],
-  "kegiatanRutin": [
-    "Belajar sambil bermain",
-    "Senam ceria",
-    "Kegiatan ekstrakurikuler",
-    "Pemeriksaan kuku",
-    "Pengenalan lagu daerah dan lagu kebangsaan",
-    "Upacara bendera",
-    "Kegiatan CFD sekali per bulan bersama orang tua"
-  ],
-  "kegiatanTahunan": [
-    "Outing",
-    "Pentas seni"
+  "kegiatan": [
+    {
+      "id": "belajar-sambil-bermain",
+      "nama": "Belajar sambil bermain",
+      "jenis": "rutin",
+      "urutan": 1
+    },
+    {
+      "id": "senam-ceria",
+      "nama": "Senam ceria",
+      "jenis": "rutin",
+      "urutan": 2
+    },
+    {
+      "id": "ekstrakurikuler",
+      "nama": "Kegiatan ekstrakurikuler",
+      "jenis": "rutin",
+      "urutan": 3
+    },
+    {
+      "id": "pemeriksaan-kuku",
+      "nama": "Pemeriksaan kuku",
+      "jenis": "rutin",
+      "urutan": 4
+    },
+    {
+      "id": "lagu-daerah",
+      "nama": "Pengenalan lagu daerah dan lagu kebangsaan",
+      "jenis": "rutin",
+      "urutan": 5
+    },
+    {
+      "id": "upacara-bendera",
+      "nama": "Upacara bendera",
+      "jenis": "rutin",
+      "urutan": 6
+    },
+    {
+      "id": "cfd",
+      "nama": "Kegiatan CFD sekali per bulan bersama orang tua",
+      "jenis": "rutin",
+      "urutan": 7
+    },
+    {
+      "id": "outing",
+      "nama": "Outing",
+      "jenis": "tahunan",
+      "urutan": 8
+    },
+    {
+      "id": "pentas-seni",
+      "nama": "Pentas seni",
+      "jenis": "tahunan",
+      "urutan": 9
+    }
   ]
 }

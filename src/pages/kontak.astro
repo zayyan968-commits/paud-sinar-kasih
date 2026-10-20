@@ -6,11 +6,13 @@
  */
 import Layout from "../layouts/Layout.astro";
 import SectionHeading from "../components/common/SectionHeading.astro";
-import dummyKontak from "../data/dummy-kontak.json";
-import dummyPendaftaran from "../data/dummy-pendaftaran.json";
+import { getKontak, getPendaftaran } from "../lib/konten";
+import PetaSekolah from "../components/common/PetaSekolah.astro";
 import { isPendaftaranAktif } from "../utils/pendaftaran";
 import { getWhatsAppLink } from "../utils/whatsapp";
 
+const kontak = await getKontak();
+const pendaftaran = await getPendaftaran();
 const whatsappUrl = getWhatsAppLink();
 ---
 
@@ -41,20 +43,21 @@ const whatsappUrl = getWhatsAppLink();
             Alamat Sekolah
           </h2>
           <p class="text-copy text-slate-800 leading-relaxed font-semibold">
-            {dummyKontak.alamat.jalan}
+            {kontak.alamat.jalan}
           </p>
           <p class="text-small text-slate-500 leading-relaxed">
-            Kelurahan {dummyKontak.alamat.kelurahan}, Kecamatan {dummyKontak.alamat.kecamatan}, {dummyKontak.alamat.kota}, {dummyKontak.alamat.provinsi} ({dummyKontak.alamat.kodePos})
+            Kelurahan {kontak.alamat.kelurahan}, Kecamatan {kontak.alamat.kecamatan}, {kontak.alamat.kota}, {kontak.alamat.provinsi} ({kontak.alamat.kodePos})
           </p>
           <div class="pt-1">
             <a
-              href={dummyKontak.peta.googleMapsUrl}
+              href={kontak.tautanPeta}
               target="_blank"
               rel="noopener noreferrer"
               class="group inline-flex items-center gap-1.5 text-small font-bold text-amber-600 hover:text-amber-700 underline"
             >
               <span>Buka di Google Maps</span>
               <span class="transition-transform duration-200 group-hover:translate-x-0.5">↗</span>
+              <span class="sr-only">(membuka tab baru)</span>
             </a>
           </div>
         </div>
@@ -70,11 +73,11 @@ const whatsappUrl = getWhatsAppLink();
           <div class="space-y-2.5 text-small text-slate-700">
             <div class="flex items-baseline justify-between gap-2">
               <span class="text-slate-500">WhatsApp</span>
-              <span class="font-medium text-slate-900">{dummyKontak.kontak.whatsapp}</span>
+              <span class="font-medium text-slate-900">{kontak.whatsapp}</span>
             </div>
             <div class="flex items-baseline justify-between gap-2">
               <span class="text-slate-500">Email</span>
-              <span class="font-medium text-slate-900">{dummyKontak.kontak.email}</span>
+              <span class="font-medium text-slate-900">{kontak.email}</span>
             </div>
           </div>
 
@@ -95,45 +98,13 @@ const whatsappUrl = getWhatsAppLink();
 
       </div>
 
-      <!-- Kolom Kanan: Peta Google Maps Embed -->
+      <!-- Kolom Kanan: Peta Google Maps Embed (Komponen Bersama) -->
       <div class="lg:col-span-7 flex flex-col reveal delay-150">
-        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/90 shadow-2xs h-full flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="font-bold text-subtitle text-slate-900">
-                Peta Lokasi PAUD Sinar Kasih (Kupang)
-              </h2>
-              <span class="text-small font-medium bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200">
-                Bakunase, Kota Kupang
-              </span>
-            </div>
-            
-            <!-- Embed Google Maps -->
-            <div class="w-full min-h-[380px] lg:min-h-[460px] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 relative">
-              <iframe
-                title="Peta Lokasi PAUD Sinar Kasih Kupang"
-                src={dummyKontak.peta.embedUrl}
-                width="100%"
-                height="100%"
-                class="border-0 w-full h-full min-h-[380px] lg:min-h-[460px]"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-              ></iframe>
-            </div>
-          </div>
-
-          <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-small text-slate-500">
-            <span>Titik koordinat: PAUD Sinar Kasih, Bakunase, Kota Raja, Kota Kupang.</span>
-            <a
-              href={dummyKontak.peta.googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="font-bold text-amber-600 hover:text-amber-700 underline"
-            >
-              Buka di Aplikasi Google Maps ↗
-            </a>
-          </div>
-        </div>
+        <PetaSekolah
+          embedUrl={kontak.embedPeta || ""}
+          googleMapsUrl={kontak.tautanPeta}
+          tinggiMin="min-h-[380px] lg:min-h-[460px]"
+        />
       </div>
 
     </div>
@@ -143,17 +114,17 @@ const whatsappUrl = getWhatsAppLink();
       <div class="bg-cream border border-amber-200/90 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 reveal">
         <div class="space-y-2 max-w-xl">
           <h2 class="text-subtitle font-bold text-slate-900 tracking-tight">
-            {dummyPendaftaran.navigasi.blokKontak.judul}
+            {pendaftaran.navigasi.blokKontak.judul}
           </h2>
           <p class="text-copy text-slate-700 leading-relaxed">
-            {dummyPendaftaran.navigasi.blokKontak.deskripsi}
+            {pendaftaran.navigasi.blokKontak.deskripsi}
           </p>
         </div>
         <a
           href="/daftar"
           class="shrink-0 inline-flex items-center gap-2 px-6 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-small rounded-xl shadow-xs transition btn-interactive"
         >
-          <span>{dummyPendaftaran.navigasi.blokKontak.tombolTeks}</span>
+          <span>{pendaftaran.navigasi.blokKontak.tombolTeks}</span>
           <span aria-hidden="true">→</span>
         </a>
       </div>

@@ -113,15 +113,13 @@
 }
 
 .card-interactive {
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.3s ease;
+  transition: box-shadow 0.25s ease,
+              border-color 0.25s ease,
+              background-color 0.25s ease;
 }
 
 .card-interactive:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 16px 32px -10px color-mix(in srgb, var(--color-amber-brand) 14%, transparent),
-              0 8px 16px -6px color-mix(in srgb, var(--color-navy) 6%, transparent);
+  box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--color-navy) 8%, transparent);
 }
 
 /* Animasi mengambang halus untuk gambar Hero */
