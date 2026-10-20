@@ -35,6 +35,26 @@ const getKategoriBadge = (kategori?: string) => {
   if (kat.includes("seni") || kat.includes("pentas")) return { label: "Pentas & Seni", color: "bg-purple-50 text-purple-900 border-purple-200" };
   return { label: kategori || "Kegiatan Sekolah", color: "bg-amber-50 text-amber-900 border-amber-200" };
 };
+
+// Nama ringkas terstandar untuk tombol kategori agar rapi dan seragam
+const getKategoriShortLabel = (slug: string, judul: string) => {
+  switch (slug) {
+    case "kunjungan-rumah-ibadah":
+      return "Rumah Ibadah";
+    case "field-school-profesi":
+      return "Field School & Profesi";
+    case "kesehatan-gigi":
+      return "Kesehatan Gigi";
+    case "olahraga-cfd":
+      return "Senam & Olahraga CFD";
+    case "cooking-class":
+      return "Cooking Class";
+    case "perayaan-hari-besar":
+      return "Perayaan & Pentas Seni";
+    default:
+      return judul.length > 24 ? judul.slice(0, 24) + "..." : judul;
+  }
+};
 ---
 
 <Layout title="Kegiatan & Galeri Foto | PAUD Sinar Kasih" preloadFontDisplay>
@@ -72,36 +92,38 @@ const getKategoriBadge = (kategori?: string) => {
 
         <div
           id="kegiatan-tabs-nav"
-          class="relative flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-slate-100/80 border border-slate-200/80"
+          class="flex flex-wrap items-center gap-2.5 pt-1"
           role="tablist"
-          aria-label="Pilihan Kegiatan Sekolah"
+          aria-label="Pilihan Kelompok Kegiatan Sekolah"
         >
-          <span
-            id="category-sliding-pill"
-            class="pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-xl bg-amber-500 shadow-sm opacity-0 transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] z-0"
-          ></span>
-
           <button
             type="button"
             data-filter-slug="semua"
-            class="kegiatan-category-btn relative z-10 px-4 py-2 rounded-xl text-small font-bold transition-all duration-200 cursor-pointer select-none active:scale-95 text-white"
+            class="kegiatan-category-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-small font-bold border-2 border-amber-500 bg-amber-500 text-white shadow-xs ring-2 ring-amber-200/60 transition-all duration-200 cursor-pointer select-none active:scale-95"
             aria-selected="true"
           >
             <span>Semua Kegiatan</span>
-            <span class="ml-1 opacity-90">({daftarKegiatan.length})</span>
+            <span class="count-pill text-xs px-2 py-0.5 rounded-full bg-white/20 text-white font-bold">
+              {daftarKegiatan.length}
+            </span>
           </button>
 
-          {daftarKegiatan.map((keg) => (
-            <button
-              type="button"
-              data-filter-slug={keg.slug}
-              class="kegiatan-category-btn relative z-10 px-3.5 py-2 rounded-xl text-small font-medium transition-all duration-200 cursor-pointer select-none active:scale-95 text-slate-700 hover:text-amber-900"
-              aria-selected="false"
-            >
-              <span>{keg.judul.split("&")[0].trim()}</span>
-              <span class="ml-1 text-slate-500 font-normal">({keg.foto.length})</span>
-            </button>
-          ))}
+          {daftarKegiatan.map((keg) => {
+            const shortLabel = getKategoriShortLabel(keg.slug, keg.judul);
+            return (
+              <button
+                type="button"
+                data-filter-slug={keg.slug}
+                class="kegiatan-category-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-small font-medium border border-slate-200 bg-white text-slate-700 hover:border-amber-400 hover:bg-amber-50/50 hover:text-amber-900 shadow-2xs transition-all duration-200 cursor-pointer select-none active:scale-95"
+                aria-selected="false"
+              >
+                <span>{shortLabel}</span>
+                <span class="count-pill text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">
+                  {keg.foto.length}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -109,7 +131,7 @@ const getKategoriBadge = (kategori?: string) => {
         <div class="relative flex-1 max-w-md">
           <label for="kegiatan-search" class="sr-only">Cari kegiatan atau foto</label>
           <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg class="w-4 h-4 fill-none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
@@ -339,8 +361,6 @@ const getKategoriBadge = (kategori?: string) => {
 <script>
   function initKegiatanInteractions() {
     const searchInput = document.getElementById("kegiatan-search") as HTMLInputElement | null;
-    const tabNav = document.getElementById("kegiatan-tabs-nav");
-    const slidingPill = document.getElementById("category-sliding-pill");
     const categoryBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".kegiatan-category-btn"));
     const groupCards = Array.from(document.querySelectorAll<HTMLElement>(".kegiatan-group-card"));
     const flatPhotos = Array.from(document.querySelectorAll<HTMLElement>("[data-flat-photo]"));
@@ -355,32 +375,6 @@ const getKategoriBadge = (kategori?: string) => {
 
     let currentMode: "kelompok" | "semua" = "kelompok";
     let activeFilterSlug = "semua";
-
-    function moveSlidingPill(btn: HTMLElement) {
-      if (!tabNav || !slidingPill) return;
-      const navRect = tabNav.getBoundingClientRect();
-      const btnRect = btn.getBoundingClientRect();
-
-      const left = btnRect.left - navRect.left;
-      const top = btnRect.top - navRect.top;
-      const width = btnRect.width;
-      const height = btnRect.height;
-
-      slidingPill.style.width = `${width}px`;
-      slidingPill.style.height = `${height}px`;
-      slidingPill.style.transform = `translate(${left}px, ${top}px)`;
-      slidingPill.style.opacity = "1";
-    }
-
-    const initialActiveBtn = categoryBtns.find((b) => b.getAttribute("data-filter-slug") === "semua") || categoryBtns[0];
-    if (initialActiveBtn) {
-      requestAnimationFrame(() => moveSlidingPill(initialActiveBtn));
-    }
-
-    window.addEventListener("resize", () => {
-      const activeBtn = categoryBtns.find((b) => b.getAttribute("aria-selected") === "true") || categoryBtns[0];
-      if (activeBtn) moveSlidingPill(activeBtn);
-    });
 
     function setViewMode(mode: "kelompok" | "semua") {
       currentMode = mode;
@@ -471,15 +465,16 @@ const getKategoriBadge = (kategori?: string) => {
 
         categoryBtns.forEach((b) => {
           b.setAttribute("aria-selected", "false");
-          b.classList.remove("text-white", "font-bold");
-          b.classList.add("text-slate-700", "font-medium");
+          b.className = "kegiatan-category-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-small font-medium border border-slate-200 bg-white text-slate-700 hover:border-amber-400 hover:bg-amber-50/50 hover:text-amber-900 shadow-2xs transition-all duration-200 cursor-pointer select-none active:scale-95";
+          const pill = b.querySelector(".count-pill");
+          if (pill) pill.className = "count-pill text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold";
         });
 
         btn.setAttribute("aria-selected", "true");
-        btn.classList.add("text-white", "font-bold");
-        btn.classList.remove("text-slate-700", "font-medium");
+        btn.className = "kegiatan-category-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-small font-bold border-2 border-amber-500 bg-amber-500 text-white shadow-xs ring-2 ring-amber-200/60 transition-all duration-200 cursor-pointer select-none active:scale-95";
+        const activePill = btn.querySelector(".count-pill");
+        if (activePill) activePill.className = "count-pill text-xs px-2 py-0.5 rounded-full bg-white/20 text-white font-bold";
 
-        moveSlidingPill(btn);
         applyFilterAndSearch();
 
         if (slug !== "semua" && currentMode === "kelompok") {

@@ -254,52 +254,46 @@ function getKeunggulanMeta(judul: string, index: number) {
             </div>
           </div>
 
-          <!-- Action CTA Row -->
-          <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3">
-            {jendelaPendaftaran.buka ? (
-              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
-                <a
-                  href="/daftar"
-                  class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold text-small shadow-xs hover:shadow-md transition"
-                >
-                  <span>Daftar Daring Sekarang</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white hover:bg-slate-50 active:scale-95 text-slate-800 hover:text-amber-700 font-semibold text-small border border-slate-200 hover:border-amber-300 transition"
-                >
-                  <svg class="w-4 h-4 fill-emerald-600 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
-                  </svg>
-                  <span>Konsultasi WhatsApp</span>
-                </a>
-              </div>
-            ) : (
-              <div class="w-full space-y-3">
-                <p class="text-small text-slate-600 italic">
-                  {pengaturan.pesan_tutup}
-                </p>
-                <div>
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-small shadow-xs transition"
-                  >
-                    <span>Hubungi WhatsApp Sekolah</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </a>
-                </div>
-              </div>
+          <!-- Action CTA Row (Tombol Pendaftaran di Kiri Bawah & Hubungi WA di Kanan Bawah) -->
+          <div class="pt-4 border-t border-slate-100 space-y-4">
+            {!jendelaPendaftaran.buka && (
+              <p class="text-small text-slate-600 italic bg-amber-50/70 p-3.5 rounded-xl border border-amber-200/80">
+                {pengaturan.pesan_tutup}
+              </p>
             )}
 
-            <div class="text-xs text-slate-500 flex items-center gap-1.5">
-              <span>Biaya terjangkau & transparan</span>
-              <span>•</span>
-              <span>Penerimaan berkala</span>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
+              <!-- Tombol Pendaftaran di Kiri Bawah -->
+              <a
+                href="/daftar"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold text-small shadow-xs hover:shadow-md transition cursor-pointer text-center"
+              >
+                <span>Formulir Pendaftaran Murid Baru</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+
+              <!-- Tombol Hubungi WhatsApp di Kanan Bawah -->
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-small shadow-xs hover:shadow-md transition cursor-pointer text-center"
+              >
+                <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.126.556 4.122 1.529 5.854l-1.529 5.586 5.717-1.5c1.693.924 3.633 1.46 5.698 1.46 6.627 0 12-5.373 12-12s-5.373-11.4-11.415-11.4z" />
+                </svg>
+                <span>Hubungi WhatsApp Sekolah</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+
+            <div class="text-xs text-slate-500 flex items-center justify-between flex-wrap gap-2 pt-1 border-t border-slate-100">
+              <div class="flex items-center gap-1.5">
+                <span>Biaya terjangkau &amp; transparan</span>
+                <span>•</span>
+                <span>Penerimaan berkala</span>
+              </div>
+              <span>Konsultasi setiap hari kerja</span>
             </div>
           </div>
 
