@@ -1,0 +1,89 @@
+---
+import "../styles/global.css";
+import type { SessionData } from "../lib/auth";
+
+interface Props {
+  title: string;
+  session?: SessionData;
+  activeTipe?: string;
+}
+
+const { title, activeTipe } = Astro.props;
+const session = (Astro.props.session || (Astro.locals as any)?.session) as SessionData | undefined;
+const csrfToken = session?.csrf_token || "";
+---
+
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-[#FAF7F2]">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} | Admin PAUD Sinar Kasih</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-full flex flex-col font-sans text-slate-800 bg-[#FAF7F2] antialiased">
+    <!-- Header Admin Seragam -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <a
+            href="/admin"
+            class="text-[#0F172A] font-bold text-[16px] sm:text-[18px] tracking-tight hover:text-amber-700 flex items-center gap-2 truncate"
+          >
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block flex-shrink-0"></span>
+            <span class="truncate">Admin PAUD Sinar Kasih</span>
+          </a>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-4 flex-shrink-0">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 text-[15px] font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors"
+          >
+            <span>Lihat situs</span>
+            <span aria-hidden="true">&nearr;</span>
+          </a>
+
+          <form action="/api/admin/keluar" method="POST" class="inline m-0">
+            <button
+              type="submit"
+              class="inline-flex items-center text-[15px] font-medium text-red-700 hover:text-red-800 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg border border-red-200 transition-colors cursor-pointer"
+            >
+              Keluar
+            </button>
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigasi Pintas Breadcrumb -->
+    <nav class="bg-slate-50 border-b border-slate-200" aria-label="Breadcrumb">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 text-[15px] overflow-x-auto whitespace-nowrap">
+        <a href="/admin" class={`font-medium ${!activeTipe ? "text-amber-800" : "text-slate-600 hover:text-slate-900"}`}>
+          Dashboard
+        </a>
+        {activeTipe && (
+          <>
+            <span class="text-slate-400">/</span>
+            <span class="text-slate-900 font-medium">{title}</span>
+          </>
+        )}
+      </div>
+    </nav>
+
+    <!-- Konten Utama Admin -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <slot csrfToken={csrfToken} session={session} />
+    </main>
+
+    <!-- Footer Admin -->
+    <footer class="border-t border-slate-200 bg-white py-4 text-center text-[15px] text-slate-500">
+      <div class="max-w-6xl mx-auto px-4">
+        Sistem Kelola Konten &bull; PAUD Sinar Kasih (Kupang)
+      </div>
+    </footer>
+  </body>
+</html>

@@ -43,7 +43,9 @@ function cleanDistSecretsIntegration() {
 
 // https://astro.build/config
 export default defineConfig({
+  session: false,
   adapter: cloudflare({
+    imageService: 'passthrough',
     prerenderEnvironment: 'node',
     platformProxy: {
       enabled: true,

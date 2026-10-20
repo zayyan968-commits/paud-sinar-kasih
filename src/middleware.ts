@@ -1,10 +1,72 @@
 import { defineMiddleware } from "astro:middleware";
-import { requestCache } from "./lib/konten";
+import { requestCache, getDb } from "./lib/konten";
 import { env } from "cloudflare:workers";
+import {
+  isAuthConfigured,
+  getAuthSecrets,
+  getSessionCookieFromRequest,
+  validateSession,
+} from "./lib/auth";
 
 export const onRequest = defineMiddleware(async (context, next) => {
   // Simpan instance env Cloudflare Workers ke global context agar dapat diakses komponen
   (globalThis as any).__CF_ENV__ = env;
+
+  const pathname = context.url.pathname;
+
+  // 1. Pemeriksaan Keamanan Akses Rute Admin di Middleware
+  if (pathname.startsWith("/admin")) {
+    const configured = isAuthConfigured();
+
+    // Jika rahasia admin belum dikonfigurasi
+    if (!configured) {
+      return new Response(
+        `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Layanan Belum Dikonfigurasi | PAUD Sinar Kasih</title>
+</head>
+<body style="font-family: system-ui, sans-serif; background: #FAF7F2; color: #0F172A; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px;">
+  <div style="background: white; border: 1px solid #CBD5E1; border-radius: 12px; padding: 32px; max-width: 480px; text-align: center;">
+    <h1 style="font-size: 20px; margin-bottom: 12px;">Layanan Belum Dikonfigurasi</h1>
+    <p style="font-size: 15px; color: #475569; line-height: 1.6; margin: 0;">
+      Layanan administrasi belum dikonfigurasi. Hubungi administrator sistem untuk mengatur variabel keamanan di server.
+    </p>
+  </div>
+</body>
+</html>`,
+        {
+          status: 503,
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "no-store",
+            "X-Robots-Tag": "noindex, nofollow",
+          },
+        }
+      );
+    }
+
+    const db = await getDb();
+    const { sesiKunci } = getAuthSecrets();
+    const cookie = getSessionCookieFromRequest(context.request);
+    const session = await validateSession(db, cookie, sesiKunci || "");
+
+    if (pathname === "/admin/masuk") {
+      // Jika sudah login dan membuka /admin/masuk, alihkan ke dashboard /admin
+      if (session) {
+        return context.redirect("/admin");
+      }
+    } else {
+      // Halaman admin lainnya memerlukan sesi aktif
+      if (!session) {
+        return context.redirect("/admin/masuk");
+      }
+      (context.locals as any).session = session;
+    }
+  }
 
   // Jalankan siklus permintaan di dalam AsyncLocalStorage requestCache
   return requestCache.run(new Map(), async () => {
@@ -15,9 +77,21 @@ export const onRequest = defineMiddleware(async (context, next) => {
     response.headers.set("X-Content-Type-Options", "nosniff");
     response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
 
-    // Pastikan halaman konten server-rendered tidak di-cache oleh browser/perantara
-    // agar setiap pembaruan D1 langsung tampil tanpa menunggu masa kedaluwarsa
-    if (!response.headers.has("Cache-Control")) {
+    // Header keamanan khusus untuk rute admin
+    if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
+      response.headers.set(
+        "Content-Security-Policy",
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+      );
+      response.headers.set("X-Frame-Options", "DENY");
+    }
+
+    // Pengecualian Cache-Control:
+    // /media/* disimpan publik dan tak berubah (immutable) karena berkas ber-ID statis
+    // Seluruh halaman konten dan API tetap no-store agar pembaruan D1 langsung tampil
+    if (pathname.startsWith("/media/")) {
+      response.headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    } else {
       response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
     }
 

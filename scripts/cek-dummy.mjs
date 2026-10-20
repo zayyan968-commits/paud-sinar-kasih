@@ -93,6 +93,7 @@ console.log("--- [3/4] STATUS PERLINDUNGAN MESIN PENCARI (NOINDEX) ---");
 
 let noindexMeta = false;
 let noindexHeader = false;
+let noindexMiddleware = false;
 
 const layoutPath = path.join(rootDir, "src/layouts/Layout.astro");
 if (fs.existsSync(layoutPath)) {
@@ -110,14 +111,28 @@ if (fs.existsSync(headerPath)) {
   }
 }
 
+const middlewarePath = path.join(rootDir, "src/middleware.ts");
+if (fs.existsSync(middlewarePath)) {
+  const middlewareContent = fs.readFileSync(middlewarePath, "utf-8");
+  if (
+    middlewareContent.includes('"X-Robots-Tag", "noindex, nofollow"') ||
+    middlewareContent.includes("'X-Robots-Tag', 'noindex, nofollow'")
+  ) {
+    noindexMiddleware = true;
+  }
+}
+
 console.log(
   `Meta robots noindex (Layout.astro) : ${noindexMeta ? "AKTIF (Terlindungi)" : "NONAKTIF (Dapat Terindeks)"}`
 );
 console.log(
   `Header X-Robots-Tag (public/_headers) : ${noindexHeader ? "AKTIF (Terlindungi)" : "NONAKTIF (Dapat Terindeks)"}`
 );
+console.log(
+  `Header X-Robots-Tag (src/middleware.ts) : ${noindexMiddleware ? "AKTIF (Terlindungi)" : "NONAKTIF (Dapat Terindeks)"}`
+);
 
-if (noindexMeta && noindexHeader) {
+if (noindexMeta && noindexHeader && noindexMiddleware) {
   console.log(
     "[OK] Situs terlindungi dari perayapan mesin pencari selama proses pengisian data.\n"
   );

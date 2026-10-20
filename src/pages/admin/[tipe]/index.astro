@@ -1,0 +1,276 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { getDb } from "../../../lib/konten";
+import { getKontenDefinisi } from "../../../konten/skema";
+
+export const prerender = false;
+
+const { tipe } = Astro.params;
+const definisi = getKontenDefinisi(tipe || "");
+
+if (!definisi) {
+  return Astro.redirect("/admin");
+}
+
+// Jika tipe konten adalah tunggal (singleton), langsung arahkan ke formulir edit
+if (definisi.tunggal) {
+  return Astro.redirect(`/admin/${tipe}/${tipe}`);
+}
+
+const db = await getDb();
+
+// Ambil seluruh entri untuk tipe koleksi ini
+const rows = await db
+  .prepare(
+    "SELECT id, tipe, data, urutan, tampilkan, diubah_pada FROM konten WHERE tipe = ? ORDER BY urutan ASC, dibuat_pada ASC"
+  )
+  .bind(tipe)
+  .all();
+
+const items = ((rows?.results as any[]) || []).map((r) => {
+  let parsed: any = {};
+  try {
+    parsed = JSON.parse(r.data);
+  } catch {}
+  return {
+    id: r.id,
+    urutan: r.urutan ?? 1,
+    tampilkan: Boolean(r.tampilkan),
+    diubah_pada: r.diubah_pada,
+    judul: parsed.judul || parsed.nama || parsed.namaResmi || r.id,
+    subjudul: parsed.jabatan || parsed.jenis || (parsed.ringkasan ? parsed.ringkasan.slice(0, 60) + '...' : ''),
+    fotoPath: parsed.foto?.path || parsed.foto?.[0]?.gambar?.path || parsed.gambar?.path || "",
+  };
+});
+---
+
+<AdminLayout title={definisi.label} activeTipe={definisi.tipe}>
+  <!-- Header Halaman Daftar -->
+  <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-[20px] sm:text-[24px] font-bold text-[#0F172A] tracking-tight">
+        {definisi.label}
+      </h1>
+      <p class="text-[15px] text-slate-600 mt-0.5">
+        {definisi.deskripsi} ({items.length} entri)
+      </p>
+    </div>
+
+    <a
+      href={`/admin/${tipe}/baru`}
+      class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#0F172A] hover:bg-slate-800 text-white font-semibold text-[15px] rounded-xl shadow-sm transition-colors cursor-pointer self-start sm:self-auto"
+    >
+      <span aria-hidden="true">+</span>
+      <span>Tambah {definisi.label}</span>
+    </a>
+  </div>
+
+  <!-- Pesan Notifikasi Sukses / Galat -->
+  <div id="notif-bar" class="hidden mb-4 p-3.5 rounded-xl text-[15px]" role="alert"></div>
+
+  <!-- Daftar Entri Seragam -->
+  {items.length === 0 ? (
+    <div class="bg-white border border-slate-200 rounded-xl p-8 text-center">
+      <p class="text-[16px] text-slate-600 mb-4">
+        Belum ada entri untuk {definisi.label}.
+      </p>
+      <a
+        href={`/admin/${tipe}/baru`}
+        class="inline-flex items-center text-[15px] font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 px-4 py-2 rounded-lg transition-colors"
+      >
+        + Buat Entri Pertama
+      </a>
+    </div>
+  ) : (
+    <div class="space-y-3">
+      {items.map((item) => (
+        <div
+          class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
+          id={`item-${item.id}`}
+        >
+          <!-- Informasi Item -->
+          <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+            {item.fotoPath ? (
+              <img
+                src={item.fotoPath}
+                alt=""
+                class="w-12 h-12 rounded-lg object-cover border border-slate-200 bg-slate-50 flex-shrink-0"
+                loading="lazy"
+              />
+            ) : (
+              <div class="w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 font-bold text-xs flex-shrink-0">
+                #{item.urutan}
+              </div>
+            )}
+
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 class="text-[16px] font-bold text-slate-900 truncate">
+                  {item.judul}
+                </h3>
+                <span class="text-[13px] text-slate-400 font-medium flex-shrink-0">
+                  (Urut: {item.urutan})
+                </span>
+              </div>
+              {item.subjudul && (
+                <p class="text-[14px] text-slate-500 truncate mt-0.5">
+                  {item.subjudul}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <!-- Aksi Kontrol (Saklar Tampil, Edit, Hapus Dua Langkah) -->
+          <div class="flex items-center gap-2.5 sm:gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100 flex-wrap justify-end">
+            <!-- Saklar Tampilkan di Situs -->
+            <label class="inline-flex items-center gap-1.5 text-[14px] text-slate-600 cursor-pointer mr-2 select-none">
+              <input
+                type="checkbox"
+                checked={item.tampilkan}
+                data-id={item.id}
+                class="toggle-tampilkan w-4 h-4 rounded text-amber-600 focus:ring-amber-500"
+              />
+              <span>Tampil</span>
+            </label>
+
+            <!-- Tombol Edit -->
+            <a
+              href={`/admin/${tipe}/${encodeURIComponent(item.id)}`}
+              class="px-3 py-1.5 text-[14px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+            >
+              Ubah
+            </a>
+
+            <!-- Tombol Hapus Inline 2 Langkah (Tanpa Modal Popup) -->
+            <div class="inline-flex items-center" id={`hapus-box-${item.id}`}>
+              <button
+                type="button"
+                class="btn-trigger-hapus px-3 py-1.5 text-[14px] font-semibold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 rounded-lg border border-red-200 transition-colors cursor-pointer"
+                data-id={item.id}
+              >
+                Hapus
+              </button>
+
+              <div class="confirm-hapus-box hidden items-center gap-1.5 bg-red-50 p-1 rounded-lg border border-red-200" id={`confirm-${item.id}`}>
+                <span class="text-[13px] text-red-700 font-medium px-1">Yakin?</span>
+                <button
+                  type="button"
+                  class="btn-confirm-ya px-2.5 py-1 text-[13px] font-bold text-white bg-red-600 hover:bg-red-700 rounded transition-colors cursor-pointer"
+                  data-id={item.id}
+                >
+                  Ya
+                </button>
+                <button
+                  type="button"
+                  class="btn-confirm-batal px-2.5 py-1 text-[13px] font-medium text-slate-600 bg-white hover:bg-slate-100 rounded border border-slate-200 transition-colors cursor-pointer"
+                  data-id={item.id}
+                >
+                  Batal
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
+
+  <!-- Script Penanganan Aksi Daftar Klien -->
+  <script is:inline>
+    document.addEventListener("DOMContentLoaded", () => {
+      const notifBar = document.getElementById("notif-bar");
+      function showNotif(pesan, isError = false) {
+        if (!notifBar) return;
+        notifBar.className = isError
+          ? "mb-4 p-3.5 rounded-xl text-[15px] bg-red-50 text-red-800 border border-red-200"
+          : "mb-4 p-3.5 rounded-xl text-[15px] bg-emerald-50 text-emerald-800 border border-emerald-200";
+        notifBar.innerText = pesan;
+        notifBar.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // 1. Toggle Tampilkan
+      document.querySelectorAll(".toggle-tampilkan").forEach((chk) => {
+        chk.addEventListener("change", async (e) => {
+          const target = e.target;
+          const id = target.getAttribute("data-id");
+          const tampilkan = target.checked;
+
+          try {
+            const res = await fetch("/api/admin/konten", {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.getAttribute("content") || "",
+              },
+              body: JSON.stringify({ id, tampilkan }),
+            });
+            const data = await res.json();
+            if (res.ok && data.ok) {
+              showNotif(`Status tampilan entri berhasil diubah.`);
+            } else {
+              target.checked = !tampilkan;
+              showNotif(data.pesan || "Gagal mengubah status.", true);
+            }
+          } catch {
+            target.checked = !tampilkan;
+            showNotif("Gangguan jaringan saat menghubungi server.", true);
+          }
+        });
+      });
+
+      // 2. Konfirmasi Dua Langkah Hapus Inline
+      document.querySelectorAll(".btn-trigger-hapus").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          btn.classList.add("hidden");
+          const confirmBox = document.getElementById(`confirm-${id}`);
+          if (confirmBox) confirmBox.classList.remove("hidden");
+        });
+      });
+
+      document.querySelectorAll(".btn-confirm-batal").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          const confirmBox = document.getElementById(`confirm-${id}`);
+          if (confirmBox) confirmBox.classList.add("hidden");
+          const triggerBtn = document.querySelector(`.btn-trigger-hapus[data-id='${id}']`);
+          if (triggerBtn) triggerBtn.classList.remove("hidden");
+        });
+      });
+
+      document.querySelectorAll(".btn-confirm-ya").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-id");
+          btn.disabled = true;
+          btn.innerText = "...";
+
+          try {
+            const res = await fetch("/api/admin/konten", {
+              method: "DELETE",
+              headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.getAttribute("content") || "",
+              },
+              body: JSON.stringify({ id, konfirmasi: true }),
+            });
+            const data = await res.json();
+            if (res.ok && data.ok) {
+              const itemCard = document.getElementById(`item-${id}`);
+              if (itemCard) itemCard.remove();
+              showNotif("Entri berhasil dihapus dari database.");
+            } else {
+              btn.disabled = false;
+              btn.innerText = "Ya";
+              showNotif(data.pesan || "Gagal menghapus entri.", true);
+            }
+          } catch {
+            btn.disabled = false;
+            btn.innerText = "Ya";
+            showNotif("Gangguan jaringan saat menghapus entri.", true);
+          }
+        });
+      });
+    });
+  </script>
+</AdminLayout>

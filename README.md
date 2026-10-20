@@ -86,16 +86,20 @@ Berikut adalah panduan langkah demi langkah berurutan dengan bahasa awam untuk m
    ```
 
 ### Langkah 2: Jalankan Migrasi dan Seed ke D1 Produksi
-1. Terapkan struktur tabel ke basis data produksi Cloudflare D1:
+1. Terapkan struktur tabel skema awal dan autentikasi admin ke basis data produksi Cloudflare D1:
    ```bash
    npx wrangler d1 migrations apply DB --remote
    ```
-   *(Pilih `Yes` saat konfirmasi).*
+   *(Pilih `Yes` saat konfirmasi untuk menerapkan `0001_skema_awal.sql` dan `0002_admin_auth.sql`).*
 2. Masukkan data profil awal sekolah (seed) ke D1 produksi:
    ```bash
    npx wrangler d1 execute DB --remote --file=migrations/seed.sql
    ```
-   *(Perintah ini bersifat idempoten / aman dijalankan ulang tanpa membuat data ganda).*
+   *(Perintah ini bersifat aman / idempoten: menggunakan `INSERT OR IGNORE` sehingga tidak menimpa data yang sudah ada).*
+
+   > [!WARNING]
+   > **Perhatian Mengenai Opsi `--timpa`:**
+   > Skrip seeder memiliki opsi `node scripts/seed-konten.mjs --timpa` yang akan meminta konfirmasi. Menjalankan seed dengan `--timpa` setelah Dashboard Admin digunakan akan **MENGHAPUS / MENIMPA** semua perubahan yang telah disimpan melalui Admin kembali ke data awal. Gunakan hanya jika Anda ingin mereset ulang seluruh data dari nol.
 
 ### Langkah 3: Isi Ulang Rahasia dan Variabel di Cloudflare Worker
 Karena Worker baru tidak mewarisi variabel dari proyek Pages lama, setel variabel lingkungan berikut:
@@ -104,6 +108,14 @@ Karena Worker baru tidak mewarisi variabel dari proyek Pages lama, setel variabe
    npx wrangler secret put EMAIL_API_KEY
    ```
    *(Tempel kunci API Resend Anda `re_...` saat diminta).*
+   ```bash
+   npx wrangler secret put ADMIN_RAHASIA
+   ```
+   *(Masukkan kata sandi login admin Anda minimal 24 karakter).*
+   ```bash
+   npx wrangler secret put SESI_KUNCI
+   ```
+   *(Masukkan kunci acak penandatangan cookie sesi minimal 32 karakter/byte).*
 2. Setel variabel umum melalui Cloudflare Dashboard:
    - Buka dashboard Cloudflare: **Workers & Pages** > Pilih Worker **paud-sinar-kasih** > **Settings** > **Variables and Secrets**.
    - Tambahkan variabel teks berikut:
@@ -181,7 +193,11 @@ Seluruh skrip pengujian berikut wajib dijalankan dan diverifikasi:
    ```bash
    npm run uji-tautan
    ```
-5. **Pemeriksaan Kesiapan Rilis & Audit Konten**:
+5. **Uji Otomatis Dashboard Admin (78 Kasus di Runtime Cloudflare Workerd + D1)**:
+   ```bash
+   npm run uji-admin
+   ```
+6. **Pemeriksaan Kesiapan Rilis & Audit Konten**:
    ```bash
    npm run cek-dummy
    ```
@@ -193,7 +209,8 @@ Seluruh skrip pengujian berikut wajib dijalankan dan diverifikasi:
 ```text
 paud-sinar-kasih/
 ├── migrations/
-│   ├── 0001_skema_awal.sql       <-- Skema tabel D1 (konten & media)
+│   ├── 0001_skema_awal.sql       <-- Skema tabel D1 awal (konten & media)
+│   ├── 0002_admin_auth.sql       <-- Skema tabel autentikasi D1 (sesi & login_gagal)
 │   └── seed.sql                  <-- Seed data idempoten dari data resmi
 ├── public/
 │   ├── _headers                  <-- Header aset statis (X-Robots-Tag: noindex)
@@ -207,16 +224,32 @@ paud-sinar-kasih/
 │   │   └── layout/               <-- Navbar & Footer
 │   ├── data/                     <-- Data cadangan JSON hasil Prompt A (Fallback offline)
 │   ├── konten/
-│   │   └── skema.ts              <-- Single Source of Truth tipe data & validator
+│   │   └── skema.ts              <-- Single Source of Truth tipe data, validator, & definisi form
 │   ├── layouts/
-│   │   └── Layout.astro          <-- Induk layout (Meta noindex, font, header)
+│   │   ├── AdminLayout.astro     <-- Layout dashboard admin (Breadcrumb, logout, CSP, noindex)
+│   │   └── Layout.astro          <-- Induk layout publik (Meta noindex, font, header)
 │   ├── lib/
-│   │   └── konten.ts             <-- Data Access Layer (D1 runtime + Request Memoization)
-│   ├── middleware.ts             <-- Astro middleware (Security headers + Cache-Control)
+│   │   ├── auth.ts               <-- Lapisan autentikasi constant-time, sesi D1, & rate limiter
+│   │   ├── konten.ts             <-- Data Access Layer (D1 runtime + Request Memoization)
+│   │   └── media.ts              <-- Penyimpanan foto D1 BLOB (WebP magic bytes & EXIF cleaner)
+│   ├── middleware.ts             <-- Astro middleware (Security headers, guard admin, Cache-Control)
 │   ├── pages/
+│   │   ├── admin/
+│   │   │   ├── [tipe]/
+│   │   │   │   ├── [id].astro    <-- Formulir edit / buat konten dinamis (Canvas WebP generator)
+│   │   │   │   └── index.astro   <-- Daftar entri koleksi admin & toggle tampilkan
+│   │   │   ├── index.astro       <-- Dashboard admin (Ringkasan 9 tipe konten & statistik media)
+│   │   │   └── masuk.astro       <-- Halaman login admin (Responsive, form ramah pengguna)
 │   │   ├── api/
+│   │   │   ├── admin/
+│   │   │   │   ├── keluar.ts     <-- Endpoint logout admin (Hapus sesi D1 & bersihkan cookie)
+│   │   │   │   ├── konten.ts     <-- Endpoint CRUD konten terlindungi CSRF
+│   │   │   │   ├── masuk.ts      <-- Endpoint login admin (Rate limit + SHA-256 session)
+│   │   │   │   └── media.ts      <-- Endpoint upload & kelola foto WebP D1
 │   │   │   ├── daftar.ts         <-- Endpoint pendaftaran murid (SSR)
 │   │   │   └── kontak.ts         <-- Endpoint kirim pesan kontak (SSR)
+│   │   ├── media/
+│   │   │   └── [id].ts           <-- Penyajian media foto D1 publik (Immutable Cache-Control)
 │   │   ├── daftar.astro          <-- Halaman pendaftaran (SSR + runtime 404 gate)
 │   │   ├── galeri.astro          <-- Galeri foto (SSR)
 │   │   ├── guru.astro            <-- Guru & Tenaga Kependidikan (SSR)
@@ -233,9 +266,12 @@ paud-sinar-kasih/
 │   │   └── global.css            <-- Tailwind CSS v4 & skala huruf (min 15px)
 │   └── utils/                    <-- Helper validasi, whatsapp, & pendaftaran
 ├── scripts/
+│   ├── capture-task-b-screenshots.mjs <-- Pengambil tangkapan layar publik 8 halaman
+│   ├── capture-task-c-screenshots.mjs <-- Pengambil tangkapan layar admin 4 tampilan
 │   ├── cek-dummy.mjs             <-- Audit kesiapan data & status rilis
 │   ├── deploy-demo.ps1           <-- Skrip build & deploy Worker
 │   ├── seed-konten.mjs           <-- Generator seed SQL idempoten
+│   ├── uji-admin.mjs             <-- Uji 78 kasus dashboard admin di emulator
 │   ├── uji-kontak.mjs            <-- Uji 44 kasus kontak di emulator
 │   ├── uji-pendaftaran.mjs       <-- Uji 41 kasus pendaftaran di emulator
 │   └── uji-tautan.mjs            <-- Crawler 529 tautan & scanner kata terlarang

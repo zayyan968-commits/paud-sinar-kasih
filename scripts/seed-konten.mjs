@@ -23,10 +23,15 @@ function escapeSql(str) {
   return str.replace(/'/g, "''");
 }
 
-function generateSeedSql() {
+function generateSeedSql(timpa = false) {
   const statements = [];
   statements.push("-- Seed Konten Awal PAUD Sinar Kasih (Idempoten)");
   statements.push("-- Dibuat otomatis oleh scripts/seed-konten.mjs");
+  if (timpa) {
+    statements.push("-- MODE: TIMPA (ON CONFLICT DO UPDATE)");
+  } else {
+    statements.push("-- MODE: AMAN (INSERT OR IGNORE - tidak menimpa data yang ada)");
+  }
   statements.push("");
 
   function addRow(id, tipe, dataObj, urutan = null, tampilkan = 1) {
@@ -35,7 +40,9 @@ function generateSeedSql() {
     const urutanVal = urutan !== null && urutan !== undefined ? urutan : "NULL";
     const tampilkanVal = tampilkan ? 1 : 0;
 
-    const sql = `INSERT INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
+    let sql = "";
+    if (timpa) {
+      sql = `INSERT INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
 VALUES ('${escapeSql(id)}', '${escapeSql(tipe)}', '${escapedData}', ${urutanVal}, ${tampilkanVal}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
 ON CONFLICT(id) DO UPDATE SET
   tipe = excluded.tipe,
@@ -43,6 +50,10 @@ ON CONFLICT(id) DO UPDATE SET
   urutan = excluded.urutan,
   tampilkan = excluded.tampilkan,
   diubah_pada = CURRENT_TIMESTAMP;`;
+    } else {
+      sql = `INSERT OR IGNORE INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
+VALUES ('${escapeSql(id)}', '${escapeSql(tipe)}', '${escapedData}', ${urutanVal}, ${tampilkanVal}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder');`;
+    }
     statements.push(sql);
   }
 
@@ -124,18 +135,51 @@ ON CONFLICT(id) DO UPDATE SET
   return outPath;
 }
 
-const outPath = generateSeedSql();
+import readline from "node:readline";
 
-if (process.argv.includes("--apply-local")) {
-  console.log("[seed-konten] Menjalankan seed ke D1 lokal...");
-  try {
-    execSync("npx wrangler d1 execute DB --local --file=migrations/seed.sql", {
-      stdio: "inherit",
-      cwd: rootDir,
+async function main() {
+  const isTimpa = process.argv.includes("--timpa");
+  const isYes = process.argv.includes("-y") || process.argv.includes("--yes");
+
+  if (isTimpa && !isYes) {
+    const rl = readline.createInterface({
+      input: process.stdin,
+      output: process.stdout,
     });
-    console.log("[seed-konten] Berhasil mengeksekusi seed ke D1 lokal.");
-  } catch (err) {
-    console.error("[seed-konten] Gagal mengeksekusi seed lokal:", err.message);
-    process.exit(1);
+    const answer = await new Promise((resolve) => {
+      rl.question(
+        "\n[PERINGATAN] Menjalankan seed dengan opsi --timpa akan MENGHAPUS / MENIMPA perubahan konten yang telah diedit melalui Dashboard Admin.\nApakah Anda yakin ingin melanjutkan? (y/N): ",
+        (ans) => {
+          rl.close();
+          resolve(ans.trim().toLowerCase());
+        }
+      );
+    });
+
+    if (answer !== "y" && answer !== "ya" && answer !== "yes") {
+      console.log("[seed-konten] Operasi dibatalkan oleh pengguna.");
+      process.exit(0);
+    }
+  }
+
+  const outPath = generateSeedSql(isTimpa);
+
+  if (process.argv.includes("--apply-local")) {
+    console.log("[seed-konten] Menjalankan seed ke D1 lokal...");
+    try {
+      execSync("npx wrangler d1 execute DB --local --file=migrations/seed.sql", {
+        stdio: "inherit",
+        cwd: rootDir,
+      });
+      console.log("[seed-konten] Berhasil mengeksekusi seed ke D1 lokal.");
+    } catch (err) {
+      console.error("[seed-konten] Gagal mengeksekusi seed lokal:", err.message);
+      process.exit(1);
+    }
   }
 }
+
+main().catch((err) => {
+  console.error("[seed-konten] Terjadi kesalahan:", err);
+  process.exit(1);
+});

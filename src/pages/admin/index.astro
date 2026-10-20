@@ -1,0 +1,135 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { getDb } from "../../lib/konten";
+import { getMediaStorageStats } from "../../lib/media";
+import { KONTEN_DEFINISI } from "../../konten/skema";
+
+export const prerender = false;
+
+const db = await getDb();
+
+// Ambil jumlah entri tiap jenis konten
+const countsQuery = await db
+  .prepare("SELECT tipe, COUNT(*) as count FROM konten GROUP BY tipe")
+  .all();
+
+const countMap: Record<string, number> = {};
+for (const row of (countsQuery?.results as any[]) || []) {
+  countMap[row.tipe] = Number(row.count || 0);
+}
+
+// Ambil statistik media D1
+const mediaStats = await getMediaStorageStats(db);
+
+function getTautanAdmin(tipe: string, tunggal: boolean): string {
+  if (tunggal) {
+    return `/admin/${tipe}/${tipe}`;
+  }
+  return `/admin/${tipe}`;
+}
+
+function getTautanSitus(tipe: string): string {
+  switch (tipe) {
+    case "visiMisi":
+      return "/visi-misi";
+    case "guru":
+      return "/guru";
+    case "profilSekolah":
+      return "/profil";
+    case "fasilitas":
+      return "/profil#fasilitas";
+    case "programBelajar":
+    case "programKegiatan":
+      return "/program";
+    case "keunggulan":
+      return "/#keunggulan";
+    case "kontak":
+      return "/kontak";
+    case "kegiatan":
+      return "/kegiatan";
+    default:
+      return "/";
+  }
+}
+---
+
+<AdminLayout title="Dashboard">
+  <!-- Ringkasan Sambutan -->
+  <div class="mb-8 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 class="text-[20px] sm:text-[24px] font-bold text-[#0F172A] tracking-tight">
+          Pusat Pengelolaan Konten
+        </h1>
+        <p class="text-[15px] text-slate-600 mt-1">
+          Setiap perubahan yang Anda simpan di sini akan langsung tampil pada website secara langsung tanpa build ulang.
+        </p>
+      </div>
+
+      <!-- Info Penyimpanan Foto di D1 -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4 text-left sm:text-right flex-shrink-0">
+        <div class="text-[13px] font-semibold text-slate-500 uppercase tracking-wider">
+          Penyimpanan Media D1
+        </div>
+        <div class="text-[16px] font-bold text-slate-900 mt-0.5">
+          {mediaStats.formattedSize} <span class="text-slate-400 font-normal">({mediaStats.totalFoto} foto)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid Menu Kelola Konten Seragam -->
+  <section aria-labelledby="heading-konten">
+    <h2 id="heading-konten" class="text-[18px] font-bold text-[#0F172A] mb-4">
+      Jenis Konten Website
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      {KONTEN_DEFINISI.map((item, index) => {
+        const jumlah = countMap[item.tipe] || 0;
+        const targetUrl = getTautanAdmin(item.tipe, item.tunggal);
+        const situsUrl = getTautanSitus(item.tipe);
+
+        return (
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-col justify-between h-full">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[13px] font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">
+                  Prioritas {index + 1}
+                </span>
+                <span class="text-[14px] text-slate-500 font-medium">
+                  {item.tunggal ? "Data Tunggal" : `${jumlah} entri`}
+                </span>
+              </div>
+
+              <h3 class="text-[17px] font-bold text-slate-900 mb-1.5">
+                {item.label}
+              </h3>
+              <p class="text-[15px] text-slate-600 leading-relaxed mb-4">
+                {item.deskripsi}
+              </p>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
+              <a
+                href={situsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[14px] text-slate-500 hover:text-slate-800 underline underline-offset-2"
+              >
+                Lihat di situs &nearr;
+              </a>
+
+              <a
+                href={targetUrl}
+                class="inline-flex items-center text-[15px] font-semibold text-white bg-[#0F172A] hover:bg-slate-800 px-4 py-2 rounded-lg transition-colors"
+              >
+                {item.tunggal ? "Ubah Data" : "Buka Daftar"}
+              </a>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+</AdminLayout>

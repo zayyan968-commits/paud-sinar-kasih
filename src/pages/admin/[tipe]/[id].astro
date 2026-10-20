@@ -1,0 +1,990 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { getDb } from "../../../lib/konten";
+import { getKontenDefinisi } from "../../../konten/skema";
+
+export const prerender = false;
+
+const { tipe, id } = Astro.params;
+const definisi = getKontenDefinisi(tipe || "");
+
+if (!definisi) {
+  return Astro.redirect("/admin");
+}
+
+const isBaru = id === "baru";
+const entryId = isBaru ? (definisi.defaultId || `${tipe}-${Date.now().toString(36)}`) : id!;
+
+const db = await getDb();
+
+let currentData: any = {};
+let currentUrutan = 1;
+let currentTampilkan = true;
+
+if (!isBaru) {
+  const row = await db
+    .prepare("SELECT data, urutan, tampilkan FROM konten WHERE id = ?")
+    .bind(entryId)
+    .first();
+
+  if (row) {
+    try {
+      currentData = JSON.parse(row.data);
+    } catch {}
+    currentUrutan = row.urutan ?? 1;
+    currentTampilkan = Boolean(row.tampilkan);
+  } else if (!definisi.tunggal) {
+    return Astro.redirect(`/admin/${tipe}`);
+  }
+}
+
+// Ambil data referensi jika ada field bertipe 'referensi' (misal kategoriProgram)
+const referensiMap: Record<string, Array<{ nilai: string; label: string }>> = {};
+for (const field of definisi.fields) {
+  if (field.tipe === "referensi" && field.referensiTipe) {
+    try {
+      const refRows = await db
+        .prepare("SELECT id, data FROM konten WHERE tipe = ? ORDER BY urutan ASC")
+        .bind(field.referensiTipe)
+        .all();
+      referensiMap[field.referensiTipe] = ((refRows?.results as any[]) || []).map((r) => {
+        let parsed: any = {};
+        try {
+          parsed = JSON.parse(r.data);
+        } catch {}
+        return {
+          nilai: parsed.id || r.id,
+          label: parsed.nama || parsed.judul || r.id,
+        };
+      });
+    } catch {}
+  }
+}
+
+// Daftar berkas statis yang ada di situs untuk pemilih gambar
+const berkasStatisList = [
+  "/images/logo-paud.png",
+  "/placeholders/placeholder-foto-sekolah.svg",
+  "/placeholders/placeholder-kepala-sekolah.svg",
+  "/placeholders/placeholder-foto-guru.svg",
+  "/placeholders/placeholder-fasilitas.svg",
+  "/placeholders/placeholder-kegiatan.svg",
+  "/images/galeri/edukasi-cara-menyikat-gigi.jpg",
+  "/images/galeri/field-school-pengenalan-profesi-1.jpg",
+  "/images/galeri/field-school-pengenalan-profesi-2.jpg",
+  "/images/galeri/foto-bersama-puskesmas-bakunase.jpg",
+  "/images/galeri/ibadah-perayaan-natal-keluarga.jpg",
+  "/images/galeri/kebersamaan-cfd-gedung-sasando.jpg",
+  "/images/galeri/kegiatan-cooking-class-anak.jpg",
+  "/images/galeri/kunjungan-gereja-katolik.jpg",
+  "/images/galeri/kunjungan-rumah-ibadah-masjid.jpg",
+  "/images/galeri/kunjungan-rumah-ibadah-vihara.jpg",
+  "/images/galeri/kunjungan-tempat-ibadah-konghucu.jpg",
+  "/images/galeri/pemeriksaan-gigi-antre-puskesmas.jpg",
+  "/images/galeri/pentas-seni-syukur-natal.jpg",
+  "/images/galeri/semarak-kemerdekaan-17-agustus.jpg",
+  "/images/galeri/senam-pagi-cfd.jpg",
+];
+
+const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`;
+---
+
+<AdminLayout title={pageTitle} activeTipe={definisi.tipe}>
+  <div class="max-w-4xl mx-auto">
+    <!-- Header Formulir -->
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
+      <div>
+        <h1 class="text-[20px] sm:text-[24px] font-bold text-[#0F172A] tracking-tight">
+          {pageTitle}
+        </h1>
+        <p class="text-[15px] text-slate-600 mt-0.5">
+          {definisi.deskripsi}
+        </p>
+      </div>
+
+      <a
+        href={definisi.tunggal ? "/admin" : `/admin/${tipe}`}
+        class="inline-flex items-center text-[15px] font-medium text-slate-600 hover:text-slate-900 bg-slate-100 px-3 py-1.5 rounded-lg transition-colors self-start sm:self-auto"
+      >
+        &larr; Kembali ke {definisi.tunggal ? "Dashboard" : "Daftar"}
+      </a>
+    </div>
+
+    <!-- Alert Sukses Tersimpan dengan Tautan ke Situs -->
+    <div id="sukses-alert" class="hidden mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl" role="alert">
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span class="text-emerald-700 font-bold text-lg">&check;</span>
+          <span class="text-[15px] font-semibold text-emerald-900" id="sukses-pesan">
+            Tersimpan
+          </span>
+        </div>
+        <a
+          href="#"
+          id="tautan-lihat-situs"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[14px] font-bold text-emerald-800 hover:text-emerald-950 underline underline-offset-2 flex-shrink-0"
+        >
+          Lihat di situs &nearr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Alert Galat Validasi Umum -->
+    <div id="galat-alert-umum" class="hidden mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-[15px] text-red-800" role="alert">
+      <div class="font-semibold mb-1" id="galat-judul">Data belum dapat disimpan.</div>
+      <div id="galat-pesan-list" class="text-[14px] list-disc pl-5 space-y-1"></div>
+    </div>
+
+    <!-- FORMULIR UTAMA GENERATOR DARI SKEMA -->
+    <form id="form-konten" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-sm space-y-6" data-tipe={tipe} data-id={entryId} novalidate>
+      <input type="hidden" name="_csrf" id="form-csrf" value="" />
+
+      {definisi.fields.map((field) => {
+        // Ambil nilai saat ini berdasarkan path key
+        let val = currentData[field.key];
+        if (field.key.includes(".")) {
+          const parts = field.key.split(".");
+          val = currentData[parts[0]]?.[parts[1]];
+        }
+
+        return (
+          <div class="field-group border-b border-slate-100 pb-5 last:border-b-0 last:pb-0" data-key={field.key} data-tipe={field.tipe}>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for={`field-${field.key}`} class="block text-[15px] font-semibold text-slate-800">
+                {field.label} {field.wajib && <span class="text-red-500">*</span>}
+              </label>
+              {field.maks && (
+                <span class="text-[13px] text-slate-400">
+                  Maks: {field.maks} kar.
+                </span>
+              )}
+            </div>
+
+            {/* Input Teks Pendek */}
+            {field.tipe === "teks" && (
+              <input
+                type="text"
+                id={`field-${field.key}`}
+                name={field.key}
+                value={val || ""}
+                maxlength={field.maks}
+                placeholder={field.placeholder || `Ketik ${field.label.toLowerCase()}...`}
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              />
+            )}
+
+            {/* Input Teks Panjang (Textarea) */}
+            {field.tipe === "teks_panjang" && (
+              <textarea
+                id={`field-${field.key}`}
+                name={field.key}
+                rows="4"
+                maxlength={field.maks}
+                placeholder={field.placeholder || `Tulis ${field.label.toLowerCase()}...`}
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 leading-relaxed"
+              >{val || ""}</textarea>
+            )}
+
+            {/* Input Angka */}
+            {field.tipe === "angka" && (
+              <input
+                type="number"
+                id={`field-${field.key}`}
+                name={field.key}
+                value={typeof val === "number" ? val : (field.key === "urutan" ? currentUrutan : 1)}
+                min={field.min ?? 1}
+                class="w-36 px-3.5 py-2 rounded-xl border border-slate-300 text-slate-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              />
+            )}
+
+            {/* Input Tautan HTTPS */}
+            {field.tipe === "tautan_https" && (
+              <input
+                type="url"
+                id={`field-${field.key}`}
+                name={field.key}
+                value={val || ""}
+                placeholder="https://..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 font-mono text-[14px]"
+              />
+            )}
+
+            {/* Input Saklar Boolean */}
+            {field.tipe === "saklar" && (
+              <label class="inline-flex items-center gap-2 cursor-pointer mt-1">
+                <input
+                  type="checkbox"
+                  id={`field-${field.key}`}
+                  name={field.key}
+                  checked={val !== false}
+                  class="w-5 h-5 rounded text-amber-600 focus:ring-amber-500 cursor-pointer"
+                />
+                <span class="text-[15px] text-slate-700">Aktif dan tampil di website</span>
+              </label>
+            )}
+
+            {/* Input Pilihan Dropdown */}
+            {field.tipe === "pilihan" && (
+              <select
+                id={`field-${field.key}`}
+                name={field.key}
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              >
+                {field.pilihan?.map((opt) => (
+                  <option value={opt.nilai} selected={val === opt.nilai}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {/* Input Referensi Koleksi Lain */}
+            {field.tipe === "referensi" && (
+              <select
+                id={`field-${field.key}`}
+                name={field.key}
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+              >
+                <option value="">-- Tidak Terhubung / Kosong --</option>
+                {(referensiMap[field.referensiTipe || ""] || []).map((ref) => (
+                  <option value={ref.nilai} selected={val === ref.nilai}>
+                    {ref.label}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {/* Input Daftar Teks Dinamis */}
+            {field.tipe === "daftar_teks" && (
+              <div class="dynamic-string-list space-y-2 mt-2" data-key={field.key}>
+                <div class="string-items-container space-y-2">
+                  {(Array.isArray(val) && val.length > 0 ? val : [""]).map((textItem: string, idx: number) => (
+                    <div class="string-item-row flex items-center gap-2">
+                      <span class="text-slate-400 text-xs w-5 text-right font-mono flex-shrink-0">{idx + 1}.</span>
+                      <input
+                        type="text"
+                        value={textItem || ""}
+                        placeholder={`Butir teks #${idx + 1}...`}
+                        class="string-item-input flex-grow px-3.5 py-2 rounded-xl border border-slate-300 text-slate-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-amber-500"
+                      />
+                      <button
+                        type="button"
+                        class="btn-hapus-string-row text-red-500 hover:text-red-700 p-2 text-sm font-bold flex-shrink-0 cursor-pointer"
+                        title="Hapus baris ini"
+                      >
+                        &times;
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  class="btn-tambah-string-row mt-2 inline-flex items-center text-[14px] font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                >
+                  + Tambah Baris
+                </button>
+              </div>
+            )}
+
+            {/* Input Pemilih Gambar Komprehensif */}
+            {field.tipe === "gambar" && (
+              <div class="image-picker-box border border-slate-200 rounded-xl p-4 bg-slate-50 mt-2" data-key={field.key}>
+                <!-- Pratinjau Gambar Saat Ini -->
+                <div class="flex items-center gap-4 mb-3">
+                  <img
+                    src={val?.path || val?.url || "/placeholders/placeholder-foto-sekolah.svg"}
+                    alt="Pratinjau"
+                    class="img-preview w-16 h-16 rounded-lg object-cover border border-slate-200 bg-white flex-shrink-0"
+                  />
+                  <div class="text-[14px] min-w-0">
+                    <div class="font-semibold text-slate-800 truncate">
+                      {val?.sumber === "media" ? `Media D1 (ID: ${val.id})` : val?.path || val?.url || "Belum ada gambar"}
+                    </div>
+                    <div class="text-xs text-slate-500 mt-0.5">
+                      Pilih metode pembaruan gambar di bawah:
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Pilihan Mode Sumber Gambar -->
+                <div class="space-y-3 pt-3 border-t border-slate-200">
+                  <!-- Mode 1: Unggah Gambar Baru dengan Kompresi WebP Canvas di Browser -->
+                  <div>
+                    <label class="block text-[13px] font-semibold text-slate-700 mb-1">
+                      1. Unggah Foto Baru (JPG, PNG, WebP)
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      class="file-upload-input block w-full text-[14px] text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[14px] file:font-semibold file:bg-[#0F172A] file:text-white hover:file:bg-slate-800 cursor-pointer"
+                    />
+                    <div class="upload-progress-text text-xs text-amber-800 font-medium mt-1 hidden"></div>
+                  </div>
+
+                  <!-- Mode 2: Pilih Foto Statis yang Sudah Ada di Situs -->
+                  <div>
+                    <label class="block text-[13px] font-semibold text-slate-700 mb-1">
+                      2. Atau Pilih Foto Statis yang Tersedia
+                    </label>
+                    <select class="static-picker-select w-full px-3 py-1.5 rounded-lg border border-slate-300 text-slate-800 text-[14px] bg-white">
+                      <option value="">-- Tetap Gunakan Gambar Saat Ini --</option>
+                      {berkasStatisList.map((path) => (
+                        <option value={path} selected={val?.sumber === "berkas" && val?.path === path}>
+                          {path}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <!-- Mode 3: Tautan Gambar Luar (Opsional) -->
+                  <div>
+                    <label class="block text-[13px] font-semibold text-slate-700 mb-1">
+                      3. Atau Tautan Luar (https://)
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://..."
+                      value={val?.sumber === "luar" ? val.url : ""}
+                      class="external-url-input w-full px-3 py-1.5 rounded-lg border border-slate-300 text-slate-800 text-[14px] font-mono"
+                    />
+                    <p class="text-xs text-slate-400 mt-0.5">
+                      Peringatan: Tautan gambar luar bergantung pada server pemilik dan bisa hilang sewaktu-waktu.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Nilai tersembunyi untuk payload -->
+                <input
+                  type="hidden"
+                  class="hidden-gambar-json"
+                  value={JSON.stringify(val || { sumber: "berkas", path: "/placeholders/placeholder-foto-sekolah.svg" })}
+                />
+              </div>
+            )}
+
+            {/* Input Daftar Objek Kompleks (misal foto kegiatan, sosial media, ayat) */}
+            {field.tipe === "daftar_objek" && (
+              <div class="dynamic-object-list space-y-3 mt-2" data-key={field.key}>
+                <div class="object-items-container space-y-3">
+                  {/* Khusus field foto kegiatan */}
+                  {field.key === "foto" && (
+                    (Array.isArray(val) && val.length > 0 ? val : [{ gambar: { sumber: "berkas", path: "/placeholders/placeholder-kegiatan.svg" }, keterangan: "" }]).map((fItem: any, fIdx: number) => (
+                      <div class="object-row border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-xs font-bold text-slate-600">Foto #{fIdx + 1}</span>
+                          <button type="button" class="btn-hapus-obj-row text-xs font-bold text-red-600 hover:text-red-800 cursor-pointer">
+                            Hapus Foto
+                          </button>
+                        </div>
+                        <div>
+                          <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih / Tautan Foto:</label>
+                          <select class="obj-foto-select w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] bg-white">
+                            {berkasStatisList.map((p) => (
+                              <option value={p} selected={fItem.gambar?.path === p}>
+                                {p}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Foto (Wajib):</label>
+                          <input
+                            type="text"
+                            value={fItem.keterangan || ""}
+                            placeholder="Keterangan gambar..."
+                            class="obj-keterangan-input w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]"
+                          />
+                        </div>
+                      </div>
+                    ))
+                  )}
+
+                  {/* Khusus field sosialMedia */}
+                  {field.key === "sosialMedia" && (
+                    (Array.isArray(val) && val.length > 0 ? val : []).map((smItem: any, smIdx: number) => (
+                      <div class="object-row flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={smItem.platform || smItem.nama || ""}
+                          placeholder="Platform (misal: Instagram)"
+                          class="obj-sm-platform w-1/3 px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]"
+                        />
+                        <input
+                          type="url"
+                          value={smItem.url || ""}
+                          placeholder="https://instagram.com/..."
+                          class="obj-sm-url flex-grow px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] font-mono"
+                        />
+                        <button type="button" class="btn-hapus-obj-row text-red-500 font-bold p-1 cursor-pointer">&times;</button>
+                      </div>
+                    ))
+                  )}
+
+                  {/* Khusus subfield ayat pada profilSekolah */}
+                  {field.key === "ayat" && (
+                    <div class="space-y-3">
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Rujukan Ayat:</label>
+                        <input
+                          type="text"
+                          id="field-ayat-rujukan"
+                          value={val?.rujukan || ""}
+                          placeholder="misal: Markus 10:45"
+                          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-[15px]"
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Teks Ayat:</label>
+                        <textarea
+                          id="field-ayat-teks"
+                          rows="2"
+                          placeholder="Tulis firman/ayat..."
+                          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-[15px]"
+                        >{val?.teks || ""}</textarea>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Khusus subfield kepalaSekolah pada profilSekolah */}
+                  {field.key === "kepalaSekolah" && (
+                    <div class="space-y-3">
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kepala Sekolah:</label>
+                        <input
+                          type="text"
+                          id="field-kepala-nama"
+                          value={val?.nama || ""}
+                          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-[15px]"
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Foto Kepala Sekolah:</label>
+                        <select id="field-kepala-foto" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] bg-white">
+                          {berkasStatisList.map((p) => (
+                            <option value={p} selected={val?.foto?.path === p}>
+                              {p}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Khusus subfield sambutan pada profilSekolah */}
+                  {field.key === "sambutan" && (
+                    <div class="space-y-3">
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pemberi Sambutan:</label>
+                        <input
+                          type="text"
+                          id="field-sambutan-nama"
+                          value={val?.nama || ""}
+                          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-[15px]"
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Foto:</label>
+                        <select id="field-sambutan-foto" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] bg-white">
+                          {berkasStatisList.map((p) => (
+                            <option value={p} selected={val?.foto?.path === p}>
+                              {p}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Teks Sambutan:</label>
+                        <textarea
+                          id="field-sambutan-isi"
+                          rows="4"
+                          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-[15px]"
+                        >{val?.isi || ""}</textarea>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Khusus subfield kelompok pada programBelajar */}
+                  {field.key === "kelompok" && (
+                    (Array.isArray(val) && val.length > 0 ? val : [{ nama: "KB Sinar Kasih", rentangUsia: "3 - 6 Tahun", jadwal: "Senin - Jumat 08.00 - 11.00 WITA", fokus: [] }]).map((kItem: any, kIdx: number) => (
+                      <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
+                        <div class="font-bold text-xs text-slate-700">Kelompok #{kIdx + 1}</div>
+                        <div>
+                          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kelompok:</label>
+                          <input type="text" value={kItem.nama || ""} class="kelompok-nama w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]" />
+                        </div>
+                        <div>
+                          <label class="block text-xs font-semibold text-slate-600 mb-1">Rentang Usia:</label>
+                          <input type="text" value={kItem.rentangUsia || ""} class="kelompok-usia w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]" />
+                        </div>
+                        <div>
+                          <label class="block text-xs font-semibold text-slate-600 mb-1">Jadwal:</label>
+                          <input type="text" value={kItem.jadwal || ""} class="kelompok-jadwal w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]" />
+                        </div>
+                      </div>
+                    ))
+                  )}
+
+                  {/* Khusus subfield alamat pada kontak */}
+                  {field.key === "alamat" && (
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Jalan / RT / RW:</label>
+                        <input type="text" id="alamat-jalan" value={val?.jalan || ""} class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kelurahan:</label>
+                        <input type="text" id="alamat-kelurahan" value={val?.kelurahan || ""} class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kecamatan:</label>
+                        <input type="text" id="alamat-kecamatan" value={val?.kecamatan || ""} class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kota:</label>
+                        <input type="text" id="alamat-kota" value={val?.kota || ""} class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Provinsi:</label>
+                        <input type="text" id="alamat-provinsi" value={val?.provinsi || ""} class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Pos:</label>
+                        <input type="text" id="alamat-kodePos" value={val?.kodePos || ""} class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]" />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {field.key === "foto" && (
+                  <button type="button" id="btn-tambah-foto-row" class="text-[14px] font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                    + Tambah Foto Kegiatan
+                  </button>
+                )}
+
+                {field.key === "sosialMedia" && (
+                  <button type="button" id="btn-tambah-sm-row" class="text-[14px] font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                    + Tambah Sosial Media
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Pesan Bantuan */}
+            {field.bantuan && (
+              <p class="text-[13px] text-slate-500 mt-1.5">
+                {field.bantuan}
+              </p>
+            )}
+
+            {/* Wadah Pesan Galat Khusus Kolom Ini */}
+            <div class="field-error-msg text-[13px] text-red-600 font-medium mt-1 hidden" id={`error-${field.key}`}></div>
+          </div>
+        );
+      })}
+
+      <!-- Tombol Aksi Simpan & Batalkan -->
+      <div class="pt-6 border-t border-slate-200 flex items-center justify-between gap-4">
+        <a
+          href={definisi.tunggal ? "/admin" : `/admin/${tipe}`}
+          class="px-4 py-2.5 border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-[15px] rounded-xl transition-colors"
+        >
+          Batal
+        </a>
+
+        <button
+          type="submit"
+          id="btn-simpan-konten"
+          class="px-6 py-2.5 bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-[15px] rounded-xl shadow-sm transition-colors cursor-pointer"
+        >
+          Simpan Perubahan
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- SCRIPT KLIEN: PEMROSESAN FORMULIR, KOMPRESI CANVAS EXIF-CLEAN, & PENGIRIMAN -->
+  <script is:inline>
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("form-konten");
+      const btnSimpan = document.getElementById("btn-simpan-konten");
+      const suksesAlert = document.getElementById("sukses-alert");
+      const suksesPesan = document.getElementById("sukses-pesan");
+      const tautanLihatSitus = document.getElementById("tautan-lihat-situs");
+      const galatAlertUmum = document.getElementById("galat-alert-umum");
+      const galatPesanList = document.getElementById("galat-pesan-list");
+
+      // 1. Ambil Token CSRF dari cookie sesi atau meta
+      let csrfToken = "";
+      const cookieMatches = document.cookie.match(/(?:^|;\s*)admin_sesi=([^;]+)/);
+      // Gunakan token dari header / session layout jika ada
+      const csrfMeta = document.querySelector("meta[name='csrf-token']");
+      if (csrfMeta) csrfToken = csrfMeta.getAttribute("content") || "";
+
+      // 2. Fungsi Kompresi Foto di Browser lewat Canvas (Otomatis Menghapus EXIF)
+      async function compressImageInBrowser(file, maxWidth, qualityTargetKb) {
+        return new Promise((resolve, reject) => {
+          // Tolak format yang tidak didukung (misal HEIC)
+          const validTypes = ["image/jpeg", "image/png", "image/webp"];
+          if (!validTypes.includes(file.type)) {
+            return reject(
+              new Error(
+                `Format file '${file.name}' tidak didukung oleh browser secara langsung. Harap ubah foto ke format JPG atau PNG terlebih dahulu melalui galeri ponsel/komputer Anda.`
+              )
+            );
+          }
+
+          const reader = new FileReader();
+          reader.readAsDataURL(file);
+          reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = async () => {
+              // Hitung rasio dimensi gambar
+              let width = img.width;
+              let height = img.height;
+
+              if (width > maxWidth || height > maxWidth) {
+                if (width > height) {
+                  height = Math.round((height * maxWidth) / width);
+                  width = maxWidth;
+                } else {
+                  width = Math.round((width * maxWidth) / height);
+                  height = maxWidth;
+                }
+              }
+
+              // Gambar ulang ke HTML5 Canvas murni
+              // PROSES INI SECARA ALAMI MENGHAPUS SELURUH METADATA EXIF & GEOLOKASI GPS
+              const canvas = document.createElement("canvas");
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext("2d");
+              if (!ctx) return reject(new Error("Gagal menginisialisasi canvas browser."));
+
+              ctx.drawImage(img, 0, 0, width, height);
+
+              // Turunkan kualitas bertahap sampai mendekati target ukuran file
+              let quality = 0.88;
+              let blob = null;
+
+              for (let i = 0; i < 5; i++) {
+                blob = await new Promise((res) => canvas.toBlob(res, "image/webp", quality));
+                if (!blob) break;
+                if (blob.size / 1024 <= qualityTargetKb || quality <= 0.4) {
+                  break;
+                }
+                quality -= 0.12;
+              }
+
+              if (!blob) return reject(new Error("Gagal menghasilkan berkas WebP dari canvas."));
+              resolve({ blob, width, height });
+            };
+            img.onerror = () => reject(new Error("Berkas gambar rusak atau tidak dapat dibaca."));
+          };
+          reader.onerror = () => reject(new Error("Gagal membaca berkas gambar."));
+        });
+      }
+
+      // 3. Event Listener untuk Komponen Pemilih Gambar
+      document.querySelectorAll(".image-picker-box").forEach((box) => {
+        const fileInput = box.querySelector(".file-upload-input");
+        const staticSelect = box.querySelector(".static-picker-select");
+        const externalInput = box.querySelector(".external-url-input");
+        const previewImg = box.querySelector(".img-preview");
+        const hiddenJson = box.querySelector(".hidden-gambar-json");
+        const progressText = box.querySelector(".upload-progress-text");
+
+        // Mode 1: Unggah Gambar Baru
+        fileInput?.addEventListener("change", async (e) => {
+          const files = e.target.files;
+          if (!files || files.length === 0) return;
+          const file = files[0];
+
+          if (progressText) {
+            progressText.innerText = "Mengompresi gambar dan menghapus metadata EXIF...";
+            progressText.classList.remove("hidden");
+          }
+
+          try {
+            // Kompresi varian BESAR (maks 1600px, target ~450 KB)
+            const besar = await compressImageInBrowser(file, 1600, 450);
+            // Kompresi varian KECIL (maks 480px, target ~80 KB)
+            const kecil = await compressImageInBrowser(file, 480, 80);
+
+            if (progressText) {
+              progressText.innerText = "Mengunggah varian teroptimasi ke D1...";
+            }
+
+            const formData = new FormData();
+            formData.append("besar", besar.blob, "besar.webp");
+            formData.append("kecil", kecil.blob, "kecil.webp");
+            formData.append("lebarBesar", String(besar.width));
+            formData.append("tinggiBesar", String(besar.height));
+            formData.append("lebarKecil", String(kecil.width));
+            formData.append("tinggiKecil", String(kecil.height));
+
+            const res = await fetch("/api/admin/media", {
+              method: "POST",
+              headers: {
+                "X-CSRF-Token": csrfToken,
+              },
+              body: formData,
+            });
+
+            const data = await res.json();
+            if (res.ok && data.ok) {
+              hiddenJson.value = JSON.stringify({
+                sumber: "media",
+                id: data.id,
+                path: data.path,
+              });
+              previewImg.src = data.path;
+              if (progressText) {
+                progressText.innerText = `✓ Foto berhasil diunggah (${Math.round(besar.blob.size / 1024)} KB)!`;
+                progressText.className = "upload-progress-text text-xs text-emerald-700 font-medium mt-1";
+              }
+            } else {
+              throw new Error(data.pesan || "Gagal mengunggah foto ke server.");
+            }
+          } catch (err) {
+            alert(err.message || "Gagal memproses gambar.");
+            if (progressText) {
+              progressText.innerText = err.message;
+              progressText.className = "upload-progress-text text-xs text-red-600 font-medium mt-1";
+            }
+          }
+        });
+
+        // Mode 2: Pilih Gambar Statis
+        staticSelect?.addEventListener("change", () => {
+          const val = staticSelect.value;
+          if (val) {
+            hiddenJson.value = JSON.stringify({ sumber: "berkas", path: val });
+            previewImg.src = val;
+            if (externalInput) externalInput.value = "";
+          }
+        });
+
+        // Mode 3: Tautan Gambar Luar
+        externalInput?.addEventListener("input", () => {
+          const val = externalInput.value.trim();
+          if (val.startsWith("https://")) {
+            hiddenJson.value = JSON.stringify({ sumber: "luar", url: val, path: val });
+            previewImg.src = val;
+            if (staticSelect) staticSelect.value = "";
+          }
+        });
+      });
+
+      // 4. Tambah & Hapus Baris String List Dinamis
+      document.querySelectorAll(".dynamic-string-list").forEach((listContainer) => {
+        const btnTambah = listContainer.querySelector(".btn-tambah-string-row");
+        const container = listContainer.querySelector(".string-items-container");
+
+        btnTambah?.addEventListener("click", () => {
+          const currentCount = container.querySelectorAll(".string-item-row").length;
+          const row = document.createElement("div");
+          row.className = "string-item-row flex items-center gap-2";
+          row.innerHTML = `
+            <span class="text-slate-400 text-xs w-5 text-right font-mono flex-shrink-0">${currentCount + 1}.</span>
+            <input type="text" placeholder="Butir teks #${currentCount + 1}..." class="string-item-input flex-grow px-3.5 py-2 rounded-xl border border-slate-300 text-slate-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="button" class="btn-hapus-string-row text-red-500 hover:text-red-700 p-2 text-sm font-bold flex-shrink-0 cursor-pointer">&times;</button>
+          `;
+          container.appendChild(row);
+        });
+
+        container?.addEventListener("click", (e) => {
+          if (e.target.classList.contains("btn-hapus-string-row")) {
+            e.target.closest(".string-item-row")?.remove();
+          }
+        });
+      });
+
+      // 5. Tambah & Hapus Foto Kegiatan Dinamis
+      const btnTambahFotoKegiatan = document.getElementById("btn-tambah-foto-row");
+      btnTambahFotoKegiatan?.addEventListener("click", () => {
+        const container = btnTambahFotoKegiatan.closest(".dynamic-object-list")?.querySelector(".object-items-container");
+        if (!container) return;
+        const currentCount = container.querySelectorAll(".object-row").length;
+        const row = document.createElement("div");
+        row.className = "object-row border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2";
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-600">Foto #${currentCount + 1}</span>
+            <button type="button" class="btn-hapus-obj-row text-xs font-bold text-red-600 hover:text-red-800 cursor-pointer">Hapus Foto</button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih / Tautan Foto:</label>
+            <select class="obj-foto-select w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] bg-white">
+              <option value="/placeholders/placeholder-kegiatan.svg">/placeholders/placeholder-kegiatan.svg</option>
+              <option value="/images/galeri/edukasi-cara-menyikat-gigi.jpg">/images/galeri/edukasi-cara-menyikat-gigi.jpg</option>
+              <option value="/images/galeri/kegiatan-cooking-class-anak.jpg">/images/galeri/kegiatan-cooking-class-anak.jpg</option>
+              <option value="/images/galeri/semarak-kemerdekaan-17-agustus.jpg">/images/galeri/semarak-kemerdekaan-17-agustus.jpg</option>
+              <option value="/images/galeri/senam-pagi-cfd.jpg">/images/galeri/senam-pagi-cfd.jpg</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Foto (Wajib):</label>
+            <input type="text" placeholder="Keterangan gambar..." class="obj-keterangan-input w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]" />
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (e.target.classList.contains("btn-hapus-obj-row")) {
+          e.target.closest(".object-row")?.remove();
+        }
+      });
+
+      // 6. Pengumpulan Payload Data & Submit ke /api/admin/konten
+      form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        suksesAlert.classList.add("hidden");
+        galatAlertUmum.classList.add("hidden");
+        document.querySelectorAll(".field-error-msg").forEach((el) => {
+          el.innerText = "";
+          el.classList.add("hidden");
+        });
+
+        btnSimpan.disabled = true;
+        btnSimpan.innerText = "Menyimpan...";
+
+        const tipe = form.getAttribute("data-tipe");
+        const entryId = form.getAttribute("data-id");
+
+        const payload = {};
+
+        // Loop setiap elemen field
+        document.querySelectorAll(".field-group").forEach((group) => {
+          const key = group.getAttribute("data-key");
+          const fieldType = group.getAttribute("data-tipe");
+          if (!key) return;
+
+          if (fieldType === "teks" || fieldType === "teks_panjang" || fieldType === "tautan_https") {
+            const input = group.querySelector("input, textarea");
+            if (input) payload[key] = input.value.trim();
+          } else if (fieldType === "angka") {
+            const input = group.querySelector("input");
+            if (input) payload[key] = Number(input.value || 1);
+          } else if (fieldType === "saklar") {
+            const input = group.querySelector("input[type='checkbox']");
+            if (input) payload[key] = input.checked;
+          } else if (fieldType === "pilihan" || fieldType === "referensi") {
+            const select = group.querySelector("select");
+            if (select) payload[key] = select.value;
+          } else if (fieldType === "daftar_teks") {
+            const inputs = group.querySelectorAll(".string-item-input");
+            payload[key] = Array.from(inputs).map((inp) => inp.value.trim()).filter(Boolean);
+          } else if (fieldType === "gambar") {
+            const hidden = group.querySelector(".hidden-gambar-json");
+            try {
+              payload[key] = JSON.parse(hidden.value);
+            } catch {
+              payload[key] = { sumber: "berkas", path: "/placeholders/placeholder-foto-sekolah.svg" };
+            }
+          }
+        });
+
+        // Tangani struktur objek khusus
+        if (tipe === "visiMisi") {
+          payload.tujuan = payload.tujuan || [];
+        } else if (tipe === "kegiatan") {
+          const fotoRows = document.querySelectorAll(".object-row");
+          payload.foto = Array.from(fotoRows).map((row) => {
+            const select = row.querySelector(".obj-foto-select");
+            const ket = row.querySelector(".obj-keterangan-input");
+            return {
+              gambar: { sumber: "berkas", path: select ? select.value : "/placeholders/placeholder-kegiatan.svg" },
+              keterangan: ket ? ket.value.trim() : "",
+            };
+          });
+        } else if (tipe === "profilSekolah") {
+          payload.ayat = {
+            rujukan: document.getElementById("field-ayat-rujukan")?.value.trim() || "",
+            teks: document.getElementById("field-ayat-teks")?.value.trim() || "",
+          };
+          payload.kepalaSekolah = {
+            nama: document.getElementById("field-kepala-nama")?.value.trim() || "",
+            foto: { sumber: "berkas", path: document.getElementById("field-kepala-foto")?.value || "/placeholders/placeholder-kepala-sekolah.svg" },
+          };
+          payload.sambutan = {
+            nama: document.getElementById("field-sambutan-nama")?.value.trim() || "",
+            foto: { sumber: "berkas", path: document.getElementById("field-sambutan-foto")?.value || "/placeholders/placeholder-kepala-sekolah.svg" },
+            isi: document.getElementById("field-sambutan-isi")?.value.trim() || "",
+          };
+        } else if (tipe === "kontak") {
+          payload.alamat = {
+            jalan: document.getElementById("alamat-jalan")?.value.trim() || "",
+            kelurahan: document.getElementById("alamat-kelurahan")?.value.trim() || "",
+            kecamatan: document.getElementById("alamat-kecamatan")?.value.trim() || "",
+            kota: document.getElementById("alamat-kota")?.value.trim() || "",
+            provinsi: document.getElementById("alamat-provinsi")?.value.trim() || "",
+            kodePos: document.getElementById("alamat-kodePos")?.value.trim() || "",
+          };
+        } else if (tipe === "programBelajar") {
+          payload.kelompok = Array.from(document.querySelectorAll(".border.rounded-xl.p-3")).map((row) => ({
+            nama: row.querySelector(".kelompok-nama")?.value.trim() || "",
+            rentangUsia: row.querySelector(".kelompok-usia")?.value.trim() || "",
+            jadwal: row.querySelector(".kelompok-jadwal")?.value.trim() || "",
+            fokus: [],
+          }));
+        }
+
+        try {
+          const res = await fetch("/api/admin/konten", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRF-Token": csrfToken,
+            },
+            body: JSON.stringify({
+              tipe,
+              id: entryId,
+              data: payload,
+              urutan: payload.urutan,
+              tampilkan: payload.tampilkan,
+            }),
+          });
+
+          const data = await res.json();
+
+          if (res.ok && data.ok) {
+            suksesPesan.innerText = "Tersimpan";
+            if (data.tautanSitus) {
+              tautanLihatSitus.href = data.tautanSitus;
+              tautanLihatSitus.classList.remove("hidden");
+            }
+            suksesAlert.classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else if (data.galat) {
+            // Tampilkan galat per kolom
+            galatPesanList.innerHTML = "";
+            for (const [col, msg] of Object.entries(data.galat)) {
+              const li = document.createElement("li");
+              li.innerText = `${col}: ${msg}`;
+              galatPesanList.appendChild(li);
+
+              const fieldErr = document.getElementById(`error-${col}`);
+              if (fieldErr) {
+                fieldErr.innerText = msg;
+                fieldErr.classList.remove("hidden");
+              }
+            }
+            galatAlertUmum.classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            alert(data.pesan || "Terjadi kesalahan saat menyimpan.");
+          }
+        } catch {
+          alert("Gangguan jaringan saat menghubungi server.");
+        } finally {
+          btnSimpan.disabled = false;
+          btnSimpan.innerText = "Simpan Perubahan";
+        }
+      });
+    });
+  </script>
+</AdminLayout>
