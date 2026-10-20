@@ -196,7 +196,7 @@ export async function handleKontakRequest(
     const originUrl = new URL(origin);
     const reqUrl = new URL(request.url);
     const isSameHost = originUrl.host === reqUrl.host;
-    const isDevMode = isDev || Boolean(typeof import.meta !== "undefined" && import.meta.env?.DEV);
+    const isDevMode = isDev || Boolean(import.meta.env.DEV);
     const isLocal = isDevMode && (originUrl.hostname === "localhost" || originUrl.hostname === "127.0.0.1");
 
     if (!isSameHost && !isLocal) {

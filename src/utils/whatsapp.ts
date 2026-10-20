@@ -51,7 +51,7 @@ function resolveTemporaryWhatsAppEnv(): string | undefined {
     return undefined;
   };
 
-  const metaVal = typeof import.meta !== "undefined" ? getVal(import.meta.env as Record<string, unknown>) : undefined;
+  const metaVal = typeof import.meta !== "undefined" && import.meta.env ? (import.meta.env.WHATSAPP_TUJUAN_SEMENTARA as string | undefined) : undefined;
   const procVal = typeof process !== "undefined" ? getVal(process.env as Record<string, unknown>) : undefined;
   const fileVal = readEnvFromFile(".env") || readEnvFromFile(".dev.vars");
 

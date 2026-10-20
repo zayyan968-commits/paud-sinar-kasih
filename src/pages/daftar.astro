@@ -752,9 +752,9 @@ const whatsappUrl = getWhatsAppLink();
   if (import.meta.env.DEV) {
     kirimPendaftaran = async (payload) => {
       const search = new URLSearchParams(window.location.search);
-      const mode = search.get("simulasi");
+      const mode = search.get("mode-uji");
 
-      // Mode simulasi khusus dev via parameter URL (?simulasi=...)
+      // Mode uji khusus dev via parameter URL (?mode-uji=...)
       if (mode) {
         if (mode === "offline" || !navigator.onLine) {
           throw new Error("offline");
