@@ -1039,6 +1039,14 @@ async function runTestSuite() {
   } finally {
     emulatorMissing.stop();
     console.log("[OK] Emulator Suite Konfigurasi Hilang dihentikan.");
+
+    // Bersihkan catatan login_gagal agar tidak memblokir sesi lokal dev
+    try {
+      execSync('npx wrangler d1 execute DB --local --command="DELETE FROM login_gagal;"', {
+        stdio: "ignore",
+        cwd: rootDir,
+      });
+    } catch {}
   }
 
   // ========================================================

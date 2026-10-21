@@ -39,15 +39,43 @@ export const prerender = false;
           <label for="kataSandi" class="block text-[15px] font-semibold text-slate-700 mb-1.5">
             Kata Sandi Pengelola
           </label>
-          <input
-            type="password"
-            id="kataSandi"
-            name="kataSandi"
-            required
-            autocomplete="current-password"
-            placeholder="Ketik kata sandi admin..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors"
-          />
+          <div class="relative">
+            <input
+              type="password"
+              id="kataSandi"
+              name="kataSandi"
+              required
+              autocomplete="current-password"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              placeholder="Ketik kata sandi admin..."
+              class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+            />
+            <button
+              type="button"
+              id="btn-toggle-sandi"
+              class="absolute inset-y-0 right-0 pr-3.5 pl-2 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none transition-colors cursor-pointer select-none"
+              aria-label="Tampilkan atau sembunyikan kata sandi"
+              title="Lihat kata sandi"
+            >
+              <!-- Ikon Mata Terbuka -->
+              <svg id="icon-eye" class="w-5 h-5 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <!-- Ikon Mata Dicoret (Tersembunyi Awalnya) -->
+              <svg id="icon-eye-off" class="w-5 h-5 fill-none stroke-current hidden" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                <line x1="2" y1="2" x2="22" y2="22" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 mt-1.5">
+            Gunakan tombol mata di sebelah kanan untuk memeriksa ejaan sandi sebelum masuk.
+          </p>
         </div>
 
         <button
@@ -72,6 +100,18 @@ export const prerender = false;
       const btn = document.getElementById("btn-masuk") as HTMLButtonElement;
       const galatAlert = document.getElementById("galat-alert") as HTMLDivElement;
       const galatTeks = document.getElementById("galat-teks") as HTMLSpanElement;
+      const inputSandi = document.getElementById("kataSandi") as HTMLInputElement;
+      const btnToggle = document.getElementById("btn-toggle-sandi") as HTMLButtonElement;
+      const iconEye = document.getElementById("icon-eye") as SVGElement;
+      const iconEyeOff = document.getElementById("icon-eye-off") as SVGElement;
+
+      // Fitur Intuitif: Lihat / Sembunyikan Kata Sandi
+      btnToggle?.addEventListener("click", () => {
+        const isPassword = inputSandi.type === "password";
+        inputSandi.type = isPassword ? "text" : "password";
+        iconEye.classList.toggle("hidden", isPassword);
+        iconEyeOff.classList.toggle("hidden", !isPassword);
+      });
 
       form?.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -80,7 +120,7 @@ export const prerender = false;
         btn.innerText = "Memverifikasi...";
 
         const formData = new FormData(form);
-        const kataSandi = (formData.get("kataSandi") as string) || "";
+        const kataSandi = ((formData.get("kataSandi") as string) || "").trim();
 
         try {
           const res = await fetch("/api/admin/masuk", {

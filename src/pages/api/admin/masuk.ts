@@ -20,7 +20,8 @@ const SECURITY_HEADERS = {
   "Cache-Control": "no-store, no-cache, must-revalidate",
 };
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async (context) => {
+  const { request } = context;
   // 1. Verifikasi kelengkapan konfigurasi admin (503 jika belum diatur)
   if (!isAuthConfigured()) {
     return new Response(
@@ -37,9 +38,15 @@ export const POST: APIRoute = async ({ request }) => {
   const db = await getDb();
 
   // 2. Dapatkan IP dan hash pengunjung (tanpa menyimpan IP mentah)
+  let clientIp = "";
+  try {
+    clientIp = context.clientAddress || "";
+  } catch {}
+
   const ip =
     request.headers.get("cf-connecting-ip") ||
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    clientIp ||
     "127.0.0.1";
 
   const pengunjungHash = await hashVisitor(ip, sesiKunci!);
@@ -71,10 +78,10 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     if (contentType.includes("application/json")) {
       const body = await request.json();
-      passwordInput = typeof body.kataSandi === "string" ? body.kataSandi : "";
+      passwordInput = typeof body.kataSandi === "string" ? body.kataSandi.trim() : "";
     } else if (contentType.includes("form")) {
       const formData = await request.formData();
-      passwordInput = (formData.get("kataSandi") as string) || "";
+      passwordInput = ((formData.get("kataSandi") as string) || "").trim();
     }
   } catch {
     await recordFailedLogin(db, pengunjungHash);
