@@ -48,7 +48,7 @@ const pengumumanJudul =
 const pengumumanIsi =
   pengaturan.pengumuman_isi && pengaturan.pengumuman_isi.trim()
     ? pengaturan.pengumuman_isi
-    : "PAUD Sinar Kasih membuka pendaftaran peserta didik baru untuk Kelompok Bermain (KB) dan Taman Kanak-Kanak (TK). Kami siap mendampingi putra-putri Anda bertumbuh ceria dalam kasih.";
+    : "PAUD Sinar Kasih membuka pendaftaran peserta didik baru untuk Kelompok Bermain (KB Sinar Kasih) usia 3–6 tahun. Kami siap mendampingi putra-putri Anda bertumbuh ceria dalam kasih.";
 
 // Helper metadata keunggulan edukatif autentik (anti-AI slop)
 function getKeunggulanMeta(judul: string, index: number) {
@@ -221,35 +221,25 @@ function getKeunggulanMeta(judul: string, index: number) {
             </p>
           </div>
 
-          <!-- Quick Highlight Cards -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <!-- Quick Highlight Cards (1 Kelompok Belajar Resmi: KB Sinar Kasih Usia 3-6 Tahun) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center gap-3">
-              <span class="w-8 h-8 rounded-xl bg-amber-200/70 text-amber-950 font-bold flex items-center justify-center shrink-0 text-small">
+              <span class="w-9 h-9 rounded-xl bg-amber-200/70 text-amber-950 font-bold flex items-center justify-center shrink-0 text-small">
                 KB
               </span>
               <div class="text-left">
-                <span class="text-small font-bold text-slate-900 block leading-tight">Kelompok Bermain</span>
-                <span class="text-xs text-slate-600">Usia 3 – 4 Tahun</span>
+                <span class="text-small font-bold text-slate-900 block leading-tight">KB Sinar Kasih</span>
+                <span class="text-xs text-slate-600">Usia 3 – 6 Tahun</span>
               </div>
             </div>
 
             <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center gap-3">
-              <span class="w-8 h-8 rounded-xl bg-amber-200/70 text-amber-950 font-bold flex items-center justify-center shrink-0 text-small">
-                TK
-              </span>
-              <div class="text-left">
-                <span class="text-small font-bold text-slate-900 block leading-tight">Taman Kanak-Kanak</span>
-                <span class="text-xs text-slate-600">Usia 5 – 6 Tahun</span>
-              </div>
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center gap-3">
-              <span class="w-8 h-8 rounded-xl bg-amber-200/70 text-amber-950 font-bold flex items-center justify-center shrink-0 text-xs">
+              <span class="w-9 h-9 rounded-xl bg-amber-200/70 text-amber-950 font-bold flex items-center justify-center shrink-0 text-xs font-bold">
                 WITA
               </span>
               <div class="text-left">
                 <span class="text-small font-bold text-slate-900 block leading-tight">Waktu Belajar</span>
-                <span class="text-xs text-slate-600">08.00 – 11.00 WITA</span>
+                <span class="text-xs text-slate-600">Senin – Jumat, 08.00 – 11.00 WITA</span>
               </div>
             </div>
           </div>
