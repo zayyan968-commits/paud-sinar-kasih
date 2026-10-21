@@ -178,7 +178,7 @@ ON CONFLICT(id) DO UPDATE SET
   diubah_pada = CURRENT_TIMESTAMP;
 
 INSERT INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
-VALUES ('guru-4', 'guru', '{"id":4,"nama":"Ester Melani Taneo, S.Pd.","jabatan":"Pengajar","pendidikan":"S1 Pendidikan","foto":{"sumber":"berkas","path":"/placeholders/placeholder-foto-guru.svg"},"sosialMedia":[],"urutan":4,"tampilkan":true}', 4, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
+VALUES ('guru-4', 'guru', '{"id":4,"nama":"Ester Melani Taneo, S.Pd.","jabatan":"Pengajar","pendidikan":"S1 Pendidikan","foto":{"sumber":"berkas","path":"/images/guru/ester-melani-taneo.webp"},"sosialMedia":[],"urutan":4,"tampilkan":true}', 4, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
 ON CONFLICT(id) DO UPDATE SET
   tipe = excluded.tipe,
   data = excluded.data,
