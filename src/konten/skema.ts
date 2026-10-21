@@ -101,6 +101,8 @@ export interface ProgramKegiatan {
   nama: string; // wajib, maks 100 karakter
   jenis: "rutin" | "tahunan"; // wajib
   urutan: number; // wajib
+  deskripsi?: string; // penjelasan jelas, ramah & bebas AI slop
+  frekuensi?: string; // frekuensi atau waktu pelaksanaan (misal: Setiap Pagi, Mingguan, 1x per Bulan)
 }
 
 export interface GuruStaf {
@@ -523,6 +525,8 @@ export const KONTEN_DEFINISI: KontenDefinition[] = [
           { nilai: "tahunan", label: "Kegiatan Tahunan / Peringatan Khusus" },
         ],
       },
+      { key: "frekuensi", label: "Waktu / Frekuensi Pelaksanaan", tipe: "teks", wajib: false, maks: 50, bantuan: "Contoh: Setiap Pagi, Setiap Senin, atau 1x per Bulan." },
+      { key: "deskripsi", label: "Penjelasan Aktivitas", tipe: "teks_panjang", wajib: false, maks: 500, bantuan: "Rincian singkat dan jelas mengenai aktivitas nyata anak dalam kegiatan ini." },
       { key: "urutan", label: "Nomor Urut Tampilan", tipe: "angka", wajib: true, min: 1 },
     ],
   },
@@ -925,6 +929,8 @@ export function validateProgramKegiatanDetailed(data: unknown): ValidationResult
       nama: d.nama.trim(),
       jenis: d.jenis,
       urutan: typeof d.urutan === "number" ? d.urutan : 1,
+      deskripsi: typeof d.deskripsi === "string" && d.deskripsi.trim() ? d.deskripsi.trim() : undefined,
+      frekuensi: typeof d.frekuensi === "string" && d.frekuensi.trim() ? d.frekuensi.trim() : undefined,
     },
     galat: {},
   };

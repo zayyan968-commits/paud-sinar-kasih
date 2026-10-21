@@ -43,7 +43,7 @@ ON CONFLICT(id) DO UPDATE SET
   diubah_pada = CURRENT_TIMESTAMP;
 
 INSERT INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
-VALUES ('prog-keg-belajar-sambil-bermain', 'programKegiatan', '{"id":"belajar-sambil-bermain","nama":"Belajar sambil bermain","jenis":"rutin","urutan":1}', 1, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
+VALUES ('prog-keg-belajar-sambil-bermain', 'programKegiatan', '{"id":"belajar-sambil-bermain","nama":"Belajar Tematik Sambil Bermain","jenis":"rutin","urutan":1,"frekuensi":"Setiap Hari Sekolah","deskripsi":"Aktivitas tematik di kelas yang menggabungkan bercerita, menggambar, mengenal huruf & angka, serta bernyanyi secara ceria sesuai tahap usia anak."}', 1, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
 ON CONFLICT(id) DO UPDATE SET
   tipe = excluded.tipe,
   data = excluded.data,
@@ -52,7 +52,7 @@ ON CONFLICT(id) DO UPDATE SET
   diubah_pada = CURRENT_TIMESTAMP;
 
 INSERT INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
-VALUES ('prog-keg-senam-ceria', 'programKegiatan', '{"id":"senam-ceria","nama":"Senam ceria","jenis":"rutin","urutan":2}', 2, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
+VALUES ('prog-keg-senam-ceria', 'programKegiatan', '{"id":"senam-ceria","nama":"Senam Ceria & Gerak Irama","jenis":"rutin","urutan":2,"frekuensi":"Setiap Pagi","deskripsi":"Latihan olah gerak tubuh di halaman sekolah sebelum memulai belajar untuk melatih kelenturan, kesegaran fisik, dan kebersamaan anak."}', 2, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
 ON CONFLICT(id) DO UPDATE SET
   tipe = excluded.tipe,
   data = excluded.data,
@@ -61,7 +61,7 @@ ON CONFLICT(id) DO UPDATE SET
   diubah_pada = CURRENT_TIMESTAMP;
 
 INSERT INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
-VALUES ('prog-keg-ekstrakurikuler', 'programKegiatan', '{"id":"ekstrakurikuler","nama":"Kegiatan ekstrakurikuler","jenis":"rutin","urutan":3}', 3, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
+VALUES ('prog-keg-ekstrakurikuler', 'programKegiatan', '{"id":"ekstrakurikuler","nama":"Ekstrakurikuler Minat & Bakat","jenis":"rutin","urutan":3,"frekuensi":"Kegiatan Mingguan","deskripsi":"Pengembangan bakat seni tari gerak irama, kreasi mewarnai, serta motorik menyenangkan seperti cooking class mini."}', 3, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
 ON CONFLICT(id) DO UPDATE SET
   tipe = excluded.tipe,
   data = excluded.data,
@@ -70,7 +70,7 @@ ON CONFLICT(id) DO UPDATE SET
   diubah_pada = CURRENT_TIMESTAMP;
 
 INSERT INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
-VALUES ('prog-keg-pemeriksaan-kuku', 'programKegiatan', '{"id":"pemeriksaan-kuku","nama":"Pemeriksaan kuku","jenis":"rutin","urutan":4}', 4, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
+VALUES ('prog-keg-pemeriksaan-kuku', 'programKegiatan', '{"id":"pemeriksaan-kuku","nama":"Pemeriksaan Kebersihan Diri & Kesehatan","jenis":"rutin","urutan":4,"frekuensi":"Setiap Minggu","deskripsi":"Pembiasaan hidup bersih dan sehat melalui pemeriksaan rutin kuku tangan, kerapian diri, cuci tangan pakai sabun, serta edukasi kesehatan gigi berkala."}', 4, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
 ON CONFLICT(id) DO UPDATE SET
   tipe = excluded.tipe,
   data = excluded.data,
@@ -79,7 +79,7 @@ ON CONFLICT(id) DO UPDATE SET
   diubah_pada = CURRENT_TIMESTAMP;
 
 INSERT INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
-VALUES ('prog-keg-lagu-daerah', 'programKegiatan', '{"id":"lagu-daerah","nama":"Pengenalan lagu daerah dan lagu kebangsaan","jenis":"rutin","urutan":5}', 5, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
+VALUES ('prog-keg-lagu-daerah', 'programKegiatan', '{"id":"lagu-daerah","nama":"Pengenalan Lagu Daerah & Kebangsaan","jenis":"rutin","urutan":5,"frekuensi":"Berkala","deskripsi":"Bernyanyi lagu anak, lagu daerah NTT, dan lagu wajib nasional untuk menumbuhkan rasa percaya diri serta kecintaan pada tanah air sejak dini."}', 5, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
 ON CONFLICT(id) DO UPDATE SET
   tipe = excluded.tipe,
   data = excluded.data,
@@ -88,7 +88,7 @@ ON CONFLICT(id) DO UPDATE SET
   diubah_pada = CURRENT_TIMESTAMP;
 
 INSERT INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
-VALUES ('prog-keg-upacara-bendera', 'programKegiatan', '{"id":"upacara-bendera","nama":"Upacara bendera","jenis":"rutin","urutan":6}', 6, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
+VALUES ('prog-keg-upacara-bendera', 'programKegiatan', '{"id":"upacara-bendera","nama":"Upacara Bendera Sederhana","jenis":"rutin","urutan":6,"frekuensi":"Setiap Senin Pagi","deskripsi":"Latihan berbaris tertib dan penghormatan bendera secara sederhana untuk melatih sikap disiplin, kesabaran, dan rasa cinta tanah air."}', 6, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
 ON CONFLICT(id) DO UPDATE SET
   tipe = excluded.tipe,
   data = excluded.data,
@@ -97,7 +97,7 @@ ON CONFLICT(id) DO UPDATE SET
   diubah_pada = CURRENT_TIMESTAMP;
 
 INSERT INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
-VALUES ('prog-keg-cfd', 'programKegiatan', '{"id":"cfd","nama":"Kegiatan CFD sekali per bulan bersama orang tua","jenis":"rutin","urutan":7}', 7, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
+VALUES ('prog-keg-cfd', 'programKegiatan', '{"id":"cfd","nama":"Jalan Sehat & Senam CFD Bersama Orang Tua","jenis":"rutin","urutan":7,"frekuensi":"1x per Bulan","deskripsi":"Olahraga jalan santai dan senam ceria di arena Car Free Day Kupang bersama ayah, ibu, dan guru untuk mempererat kehangatan keluarga besar sekolah."}', 7, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
 ON CONFLICT(id) DO UPDATE SET
   tipe = excluded.tipe,
   data = excluded.data,
@@ -106,7 +106,7 @@ ON CONFLICT(id) DO UPDATE SET
   diubah_pada = CURRENT_TIMESTAMP;
 
 INSERT INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
-VALUES ('prog-keg-outing', 'programKegiatan', '{"id":"outing","nama":"Outing","jenis":"tahunan","urutan":8}', 8, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
+VALUES ('prog-keg-outing', 'programKegiatan', '{"id":"outing","nama":"Outing & Field School Edukatif","jenis":"tahunan","urutan":8,"frekuensi":"Agenda Tahunan","deskripsi":"Kunjungan edukasi luar kelas mengenal rumah-rumah ibadah lintas agama serta pengenalan aneka profesi untuk menumbuhkan rasa toleransi dan wawasan anak."}', 8, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
 ON CONFLICT(id) DO UPDATE SET
   tipe = excluded.tipe,
   data = excluded.data,
@@ -115,7 +115,7 @@ ON CONFLICT(id) DO UPDATE SET
   diubah_pada = CURRENT_TIMESTAMP;
 
 INSERT INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
-VALUES ('prog-keg-pentas-seni', 'programKegiatan', '{"id":"pentas-seni","nama":"Pentas seni","jenis":"tahunan","urutan":9}', 9, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
+VALUES ('prog-keg-pentas-seni', 'programKegiatan', '{"id":"pentas-seni","nama":"Pentas Seni & Perayaan Hari Besar","jenis":"tahunan","urutan":9,"frekuensi":"Agenda Tahunan","deskripsi":"Panggung apresiasi ekspresi dan kreativitas seni anak saat perayaan HUT Kemerdekaan RI, Natal bersama keluarga, dan momen penutupan tahun ajaran."}', 9, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder')
 ON CONFLICT(id) DO UPDATE SET
   tipe = excluded.tipe,
   data = excluded.data,
