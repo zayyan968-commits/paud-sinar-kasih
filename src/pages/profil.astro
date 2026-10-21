@@ -62,13 +62,13 @@ function getFasilitasMeta(nama: string) {
   if (lower.includes("baca") || lower.includes("pojok")) {
     return {
       kategori: "Literasi & Imajinasi",
-      peran: "Sudut baca ramah anak berisikan ragam buku cerita bergambar guna menumbuhkan kecintaan literasi dan daya simak sejak dini.",
+      peran: "Sudut baca berisikan ragam buku cerita bergambar guna menumbuhkan kecintaan literasi dan daya simak sejak dini.",
       icon: "buku" as const,
     };
   }
   if (lower.includes("toilet") || lower.includes("sanitasi")) {
     return {
-      kategori: "Sanitasi Ramah Anak",
+      kategori: "Sanitasi & Kebersihan",
       peran: "Fasilitas toilet yang bersih, aman, dan mudah diakses untuk melatih kemandirian toilet training serta pembiasaan hidup sehat.",
       icon: "toilet" as const,
     };
@@ -496,21 +496,16 @@ function getFasilitasMeta(nama: string) {
               </div>
             </details>
           ) : (
-            <div class="w-full bg-white rounded-3xl border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-all duration-200 p-6 sm:p-7 flex flex-col justify-between min-h-[200px] group">
+            <div class="w-full bg-white rounded-3xl border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-all duration-200 p-6 sm:p-7 flex flex-col justify-start group">
               <div class="space-y-4">
                 <!-- Baris Atas: Kategori & Status Keterangan -->
                 <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200/80">
                     {meta.kategori}
                   </span>
-                  {item.keterangan ? (
+                  {item.keterangan && (
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300">
                       {item.keterangan}
-                    </span>
-                  ) : (
-                    <span class="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-semibold">
-                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      <span>Tersedia</span>
                     </span>
                   )}
                 </div>
@@ -566,15 +561,6 @@ function getFasilitasMeta(nama: string) {
                     </p>
                   </div>
                 </div>
-              </div>
-
-              <!-- Poin Bawah: Standar Ramah Anak & Info Foto -->
-              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
-                <span class="flex items-center gap-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                  <span>Standar Ramah Anak</span>
-                </span>
-                <span class="italic text-slate-500">Dokumentasi foto menyusul</span>
               </div>
             </div>
           );
