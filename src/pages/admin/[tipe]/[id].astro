@@ -64,6 +64,10 @@ for (const field of definisi.fields) {
 // Daftar berkas statis yang ada di situs untuk pemilih gambar
 const berkasStatisList = [
   "/images/logo-paud.png",
+  "/images/foto-sambutan-kepala.webp",
+  "/images/fasilitas/ruang-kelas-1.webp",
+  "/images/fasilitas/ruang-kelas-2.webp",
+  "/images/fasilitas/arena-bermain-luar.webp",
   "/placeholders/placeholder-foto-sekolah.svg",
   "/placeholders/placeholder-kepala-sekolah.svg",
   "/placeholders/placeholder-foto-guru.svg",
@@ -371,37 +375,94 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
             {field.tipe === "daftar_objek" && (
               <div class="dynamic-object-list space-y-3 mt-2" data-key={field.key}>
                 <div class="object-items-container space-y-3">
-                  {/* Khusus field foto kegiatan */}
+                  {/* Field foto kegiatan atau fasilitas */}
                   {field.key === "foto" && (
-                    (Array.isArray(val) && val.length > 0 ? val : [{ gambar: { sumber: "berkas", path: "/placeholders/placeholder-kegiatan.svg" }, keterangan: "" }]).map((fItem: any, fIdx: number) => (
-                      <div class="object-row border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                          <span class="text-xs font-bold text-slate-600">Foto #{fIdx + 1}</span>
-                          <button type="button" class="btn-hapus-obj-row text-xs font-bold text-red-600 hover:text-red-800 cursor-pointer">
-                            Hapus Foto
-                          </button>
+                    (Array.isArray(val) && val.length > 0
+                      ? val
+                      : [
+                          {
+                            gambar: {
+                              sumber: "berkas",
+                              path: tipe === "fasilitas" ? "/placeholders/placeholder-fasilitas.svg" : "/placeholders/placeholder-kegiatan.svg",
+                            },
+                            keterangan: "",
+                          },
+                        ]
+                    ).map((fItem: any, fIdx: number) => {
+                      const fotoPath = fItem.gambar?.path || fItem.gambar?.url || (tipe === "fasilitas" ? "/placeholders/placeholder-fasilitas.svg" : "/placeholders/placeholder-kegiatan.svg");
+                      return (
+                        <div class="object-row border border-slate-200 rounded-2xl p-4 bg-slate-50 space-y-3" data-obj-type="foto">
+                          <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
+                            <span class="text-xs font-bold text-slate-700">Foto #{fIdx + 1}</span>
+                            <button
+                              type="button"
+                              class="btn-hapus-obj-row text-xs font-bold text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                              title="Hapus foto ini"
+                            >
+                              &times; Hapus Foto
+                            </button>
+                          </div>
+
+                          <div class="flex flex-col sm:flex-row items-start gap-4">
+                            <!-- Pratinjau Foto -->
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-slate-200 bg-white overflow-hidden shrink-0 flex items-center justify-center">
+                              <img
+                                src={fotoPath}
+                                alt="Pratinjau Foto"
+                                class="obj-foto-preview w-full h-full object-cover"
+                              />
+                            </div>
+
+                            <!-- Kontrol Pemilihan / Unggah -->
+                            <div class="flex-1 space-y-2.5 w-full">
+                              <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                  Pilih Berkas Foto:
+                                </label>
+                                <select class="obj-foto-select w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] bg-white">
+                                  <option value="">-- Tetap Gunakan Gambar Saat Ini --</option>
+                                  {berkasStatisList.map((p) => (
+                                    <option value={p} selected={fItem.gambar?.path === p}>
+                                      {p}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                                  Atau Unggah Foto Baru (JPG, PNG, WebP):
+                                </label>
+                                <input
+                                  type="file"
+                                  accept="image/jpeg,image/png,image/webp"
+                                  class="obj-foto-file-input block w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer"
+                                />
+                                <div class="obj-upload-status text-xs text-amber-800 font-medium mt-0.5 hidden"></div>
+                              </div>
+
+                              <input
+                                type="hidden"
+                                class="hidden-gambar-json"
+                                value={JSON.stringify(fItem.gambar || { sumber: "berkas", path: fotoPath })}
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">
+                              Keterangan Foto:
+                            </label>
+                            <input
+                              type="text"
+                              value={fItem.keterangan || ""}
+                              placeholder="Keterangan gambar..."
+                              class="obj-keterangan-input w-full px-3 py-2 rounded-xl border border-slate-300 text-[14px] text-slate-900"
+                            />
+                          </div>
                         </div>
-                        <div>
-                          <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih / Tautan Foto:</label>
-                          <select class="obj-foto-select w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] bg-white">
-                            {berkasStatisList.map((p) => (
-                              <option value={p} selected={fItem.gambar?.path === p}>
-                                {p}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <div>
-                          <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Foto (Wajib):</label>
-                          <input
-                            type="text"
-                            value={fItem.keterangan || ""}
-                            placeholder="Keterangan gambar..."
-                            class="obj-keterangan-input w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]"
-                          />
-                        </div>
-                      </div>
-                    ))
+                      );
+                    })
                   )}
 
                   {/* Khusus field sosialMedia */}
@@ -561,8 +622,13 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
                 </div>
 
                 {field.key === "foto" && (
-                  <button type="button" id="btn-tambah-foto-row" class="text-[14px] font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
-                    + Tambah Foto Kegiatan
+                  <button
+                    type="button"
+                    id="btn-tambah-foto-row"
+                    data-tipe={tipe}
+                    class="text-[14px] font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 px-3.5 py-2 rounded-xl border border-amber-300 transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    + Tambah Foto Dokumentasi
                   </button>
                 )}
 
@@ -608,6 +674,7 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
   </div>
 
   <!-- SCRIPT KLIEN: PEMROSESAN FORMULIR, KOMPRESI CANVAS EXIF-CLEAN, & PENGIRIMAN -->
+  <script id="berkas-statis-data" type="application/json" set:html={JSON.stringify(berkasStatisList)}></script>
   <script is:inline>
     document.addEventListener("DOMContentLoaded", () => {
       const form = document.getElementById("form-konten");
@@ -617,6 +684,7 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
       const tautanLihatSitus = document.getElementById("tautan-lihat-situs");
       const galatAlertUmum = document.getElementById("galat-alert-umum");
       const galatPesanList = document.getElementById("galat-pesan-list");
+      const berkasStatisList = JSON.parse(document.getElementById("berkas-statis-data")?.textContent || "[]");
 
       // 1. Ambil Token CSRF dari input hidden atau meta tag
       let csrfToken = document.getElementById("form-csrf")?.value || "";
@@ -806,35 +874,164 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
         });
       });
 
-      // 5. Tambah & Hapus Foto Kegiatan Dinamis
-      const btnTambahFotoKegiatan = document.getElementById("btn-tambah-foto-row");
-      btnTambahFotoKegiatan?.addEventListener("click", () => {
-        const container = btnTambahFotoKegiatan.closest(".dynamic-object-list")?.querySelector(".object-items-container");
+      // 5. Tambah, Ubah, & Hapus Foto Dinamis (Kegiatan & Fasilitas)
+      function bindPhotoRowEvents(row) {
+        const select = row.querySelector(".obj-foto-select");
+        const fileInput = row.querySelector(".obj-foto-file-input");
+        const preview = row.querySelector(".obj-foto-preview");
+        const hiddenJson = row.querySelector(".hidden-gambar-json");
+        const uploadStatus = row.querySelector(".obj-upload-status");
+
+        select?.addEventListener("change", () => {
+          const val = select.value;
+          if (val) {
+            hiddenJson.value = JSON.stringify({ sumber: "berkas", path: val });
+            if (preview) preview.src = val;
+            if (uploadStatus) uploadStatus.classList.add("hidden");
+          }
+        });
+
+        fileInput?.addEventListener("change", async (e) => {
+          const files = e.target.files;
+          if (!files || files.length === 0) return;
+          const file = files[0];
+
+          if (uploadStatus) {
+            uploadStatus.innerText = "Mengompresi gambar dan menghapus metadata EXIF...";
+            uploadStatus.className = "obj-upload-status text-xs text-amber-800 font-medium mt-0.5 block";
+          }
+
+          try {
+            const besar = await compressImageInBrowser(file, 1600, 450);
+            const kecil = await compressImageInBrowser(file, 480, 80);
+
+            if (uploadStatus) {
+              uploadStatus.innerText = "Mengunggah varian teroptimasi ke D1...";
+            }
+
+            const formData = new FormData();
+            formData.append("_csrf", csrfToken);
+            formData.append("csrf_token", csrfToken);
+            formData.append("besar", besar.blob, "besar.webp");
+            formData.append("kecil", kecil.blob, "kecil.webp");
+            formData.append("lebarBesar", String(besar.width));
+            formData.append("tinggiBesar", String(besar.height));
+            formData.append("lebarKecil", String(kecil.width));
+            formData.append("tinggiKecil", String(kecil.height));
+
+            const res = await fetch("/api/admin/media", {
+              method: "POST",
+              headers: { "X-CSRF-Token": csrfToken },
+              body: formData,
+            });
+
+            const data = await res.json();
+            if (res.ok && data.ok) {
+              hiddenJson.value = JSON.stringify({
+                sumber: "media",
+                id: data.id,
+                path: data.path,
+              });
+              if (preview) preview.src = data.path;
+              if (select) select.value = "";
+              if (uploadStatus) {
+                uploadStatus.innerText = `✓ Foto berhasil diunggah (${Math.round(besar.blob.size / 1024)} KB)!`;
+                uploadStatus.className = "obj-upload-status text-xs text-emerald-700 font-medium mt-0.5 block";
+              }
+            } else {
+              throw new Error(data.pesan || "Gagal mengunggah foto.");
+            }
+          } catch (err) {
+            if (uploadStatus) {
+              uploadStatus.innerText = `✗ ${err.message || "Gagal unggah foto."}`;
+              uploadStatus.className = "obj-upload-status text-xs text-red-600 font-medium mt-0.5 block";
+            }
+          }
+        });
+      }
+
+      // Bind seluruh baris foto yang sudah dirender di server
+      document.querySelectorAll(".object-row[data-obj-type='foto']").forEach(bindPhotoRowEvents);
+
+      const btnTambahFoto = document.getElementById("btn-tambah-foto-row");
+      btnTambahFoto?.addEventListener("click", () => {
+        const container = btnTambahFoto.closest(".dynamic-object-list")?.querySelector(".object-items-container");
         if (!container) return;
         const currentCount = container.querySelectorAll(".object-row").length;
+        const currentTipe = btnTambahFoto.getAttribute("data-tipe") || "kegiatan";
+        const defaultPlaceholder = currentTipe === "fasilitas" ? "/placeholders/placeholder-fasilitas.svg" : "/placeholders/placeholder-kegiatan.svg";
+
+        const optionsHtml = berkasStatisList.map((p) => `<option value="${p}">${p}</option>`).join("");
+
         const row = document.createElement("div");
-        row.className = "object-row border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-2";
+        row.className = "object-row border border-slate-200 rounded-2xl p-4 bg-slate-50 space-y-3";
+        row.setAttribute("data-obj-type", "foto");
         row.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-600">Foto #${currentCount + 1}</span>
-            <button type="button" class="btn-hapus-obj-row text-xs font-bold text-red-600 hover:text-red-800 cursor-pointer">Hapus Foto</button>
+          <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
+            <span class="text-xs font-bold text-slate-700">Foto #${currentCount + 1}</span>
+            <button
+              type="button"
+              class="btn-hapus-obj-row text-xs font-bold text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+              title="Hapus foto ini"
+            >
+              &times; Hapus Foto
+            </button>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih / Tautan Foto:</label>
-            <select class="obj-foto-select w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] bg-white">
-              <option value="/placeholders/placeholder-kegiatan.svg">/placeholders/placeholder-kegiatan.svg</option>
-              <option value="/images/galeri/edukasi-cara-menyikat-gigi.jpg">/images/galeri/edukasi-cara-menyikat-gigi.jpg</option>
-              <option value="/images/galeri/kegiatan-cooking-class-anak.jpg">/images/galeri/kegiatan-cooking-class-anak.jpg</option>
-              <option value="/images/galeri/semarak-kemerdekaan-17-agustus.jpg">/images/galeri/semarak-kemerdekaan-17-agustus.jpg</option>
-              <option value="/images/galeri/senam-pagi-cfd.jpg">/images/galeri/senam-pagi-cfd.jpg</option>
-            </select>
+
+          <div class="flex flex-col sm:flex-row items-start gap-4">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl border border-slate-200 bg-white overflow-hidden shrink-0 flex items-center justify-center">
+              <img
+                src="${defaultPlaceholder}"
+                alt="Pratinjau Foto"
+                class="obj-foto-preview w-full h-full object-cover"
+              />
+            </div>
+
+            <div class="flex-1 space-y-2.5 w-full">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                  Pilih Berkas Foto:
+                </label>
+                <select class="obj-foto-select w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] bg-white">
+                  <option value="">-- Pilih dari Berkas Sekolah --</option>
+                  ${optionsHtml}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                  Atau Unggah Foto Baru (JPG, PNG, WebP):
+                </label>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="obj-foto-file-input block w-full text-xs text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700 cursor-pointer"
+                />
+                <div class="obj-upload-status text-xs text-amber-800 font-medium mt-0.5 hidden"></div>
+              </div>
+
+              <input
+                type="hidden"
+                class="hidden-gambar-json"
+                value='${JSON.stringify({ sumber: "berkas", path: defaultPlaceholder })}'
+              />
+            </div>
           </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Foto (Wajib):</label>
-            <input type="text" placeholder="Keterangan gambar..." class="obj-keterangan-input w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">
+              Keterangan Foto:
+            </label>
+            <input
+              type="text"
+              value=""
+              placeholder="Keterangan foto..."
+              class="obj-keterangan-input w-full px-3 py-2 rounded-xl border border-slate-300 text-[14px] text-slate-900"
+            />
           </div>
         `;
         container.appendChild(row);
+        bindPhotoRowEvents(row);
       });
 
       document.addEventListener("click", (e) => {
@@ -895,16 +1092,30 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
         // Tangani struktur objek khusus
         if (tipe === "visiMisi") {
           payload.tujuan = payload.tujuan || [];
-        } else if (tipe === "kegiatan") {
-          const fotoRows = document.querySelectorAll(".object-row");
-          payload.foto = Array.from(fotoRows).map((row) => {
-            const select = row.querySelector(".obj-foto-select");
-            const ket = row.querySelector(".obj-keterangan-input");
-            return {
-              gambar: { sumber: "berkas", path: select ? select.value : "/placeholders/placeholder-kegiatan.svg" },
-              keterangan: ket ? ket.value.trim() : "",
-            };
-          });
+        } else if (tipe === "kegiatan" || tipe === "fasilitas") {
+          const fotoContainer = document.querySelector("[data-key='foto'] .object-items-container");
+          if (fotoContainer) {
+            const fotoRows = fotoContainer.querySelectorAll(".object-row");
+            payload.foto = Array.from(fotoRows).map((row) => {
+              const hiddenGbr = row.querySelector(".hidden-gambar-json");
+              const select = row.querySelector(".obj-foto-select");
+              const ket = row.querySelector(".obj-keterangan-input");
+              let gbr = {
+                sumber: "berkas",
+                path: select && select.value ? select.value : (tipe === "fasilitas" ? "/placeholders/placeholder-fasilitas.svg" : "/placeholders/placeholder-kegiatan.svg"),
+              };
+              if (hiddenGbr && hiddenGbr.value) {
+                try {
+                  const parsed = JSON.parse(hiddenGbr.value);
+                  if (parsed && (parsed.path || parsed.url)) gbr = parsed;
+                } catch {}
+              }
+              return {
+                gambar: gbr,
+                keterangan: ket ? ket.value.trim() : "",
+              };
+            }).filter((item) => item.gambar?.path || item.gambar?.url);
+          }
         } else if (tipe === "profilSekolah") {
           payload.ayat = {
             rujukan: document.getElementById("field-ayat-rujukan")?.value.trim() || "",

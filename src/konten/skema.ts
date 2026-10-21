@@ -467,6 +467,17 @@ export const KONTEN_DEFINISI: KontenDefinition[] = [
       { key: "nama", label: "Nama Fasilitas", tipe: "teks", wajib: true, maks: 100 },
       { key: "keterangan", label: "Keterangan", tipe: "teks_panjang", wajib: false, maks: 500 },
       { key: "isi", label: "Rincian Perlengkapan (Opsional)", tipe: "daftar_teks", wajib: false, maksItem: 10, maksPanjang: 200 },
+      {
+        key: "foto",
+        label: "Daftar Foto Dokumentasi",
+        tipe: "daftar_objek",
+        wajib: false,
+        maksItem: 10,
+        subFields: [
+          { key: "gambar", label: "Foto", tipe: "gambar", wajib: true },
+          { key: "keterangan", label: "Keterangan Foto", tipe: "teks", wajib: false, maks: 200 },
+        ],
+      },
       { key: "urutan", label: "Nomor Urut Tampilan", tipe: "angka", wajib: true, min: 1 },
       { key: "tampilkan", label: "Tampilkan di Website", tipe: "saklar", wajib: true },
     ],

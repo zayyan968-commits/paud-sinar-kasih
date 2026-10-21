@@ -1,13 +1,28 @@
 {
   "_status": "sebagian",
-  "_catatan": "Lima fasilitas utama sekolah berasal dari jawaban resmi sekolah. Foto dokumentasi fasilitas fisik belum diterima sehingga bagian foto belum diisi.",
+  "_catatan": "Lima fasilitas utama sekolah berasal dari jawaban resmi sekolah. Foto dokumentasi ruang kelas dan arena bermain luar ruang telah dilengkapi dengan foto fisik sekolah.",
   "fasilitas": [
     {
       "id": 1,
       "nama": "Ruang kelas",
       "keterangan": "2 ruang",
       "isi": [],
-      "foto": [],
+      "foto": [
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/fasilitas/ruang-kelas-1.webp"
+          },
+          "keterangan": "Ruang kelas belajar dengan area karpet dan dekorasi tematik edukatif"
+        },
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/fasilitas/ruang-kelas-2.webp"
+          },
+          "keterangan": "Ruang kelas belajar dengan papan tulis dan perlengkapan meja kursi anak"
+        }
+      ],
       "urutan": 1,
       "tampilkan": true
     },
@@ -16,7 +31,15 @@
       "nama": "Arena bermain luar ruang",
       "keterangan": "",
       "isi": [],
-      "foto": [],
+      "foto": [
+        {
+          "gambar": {
+            "sumber": "berkas",
+            "path": "/images/fasilitas/arena-bermain-luar.webp"
+          },
+          "keterangan": "Arena bermain luar ruang dengan perosotan, ayunan, dan wahana ketangkasan anak"
+        }
+      ],
       "urutan": 2,
       "tampilkan": true
     },
