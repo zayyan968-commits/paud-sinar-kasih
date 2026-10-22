@@ -9,6 +9,36 @@ import Layout from "../layouts/Layout.astro";
 import { getVisiMisi } from "../lib/konten";
 
 const visiMisi = await getVisiMisi();
+
+/**
+ * Menghitung kelas kolom grid adaptif agar kartu selalu memenuhi baris (full kiri ke kanan):
+ * - Desktop (lg: 6 kolom):
+ *   - Standar baris: 3 item per baris (lg:col-span-2)
+ *   - Jika sisa 2 item di baris bawah (misal total 5): dibagi rata 50% & 50% (lg:col-span-3)
+ *   - Jika sisa 1 item di baris bawah (misal total 7): dibuat full 100% dari kiri ke kanan (lg:col-span-6)
+ * - Tablet (sm: 2 kolom):
+ *   - Standar baris: 2 item per baris (sm:col-span-1)
+ *   - Jika total ganjil, item terakhir memenuhi baris secara penuh (sm:col-span-2)
+ * - Mobile: 1 kolom penuh (col-span-1)
+ */
+function getGridItemClass(index: number, total: number): string {
+  const isLast = index === total - 1;
+  const isOdd = total % 2 !== 0;
+  const smSpan = isOdd && isLast ? "sm:col-span-2" : "sm:col-span-1";
+
+  const remainderLg = total % 3;
+  let lgSpan = "lg:col-span-2";
+
+  if (remainderLg === 2 && index >= total - 2) {
+    // 2 butir terakhir dibagi setengah-setengah (masing-masing 50%)
+    lgSpan = "lg:col-span-3";
+  } else if (remainderLg === 1 && isLast) {
+    // 1 butir terakhir dibuat full dari kiri ke kanan (100%)
+    lgSpan = "lg:col-span-6";
+  }
+
+  return `${smSpan} ${lgSpan}`;
+}
 ---
 
 <Layout title="Visi & Misi | PAUD Sinar Kasih" preloadFontDisplay>
@@ -112,7 +142,7 @@ const visiMisi = await getVisiMisi();
       </div>
     </div>
 
-    <!-- 2. Section Misi (Tata Letak Seragam & Baris Terakhir Terpusat) -->
+    <!-- 2. Section Misi (Tata Letak Adaptif Menyesuaikan Jumlah Misi) -->
     <div class="space-y-8 reveal">
       <div>
         <h2 class="text-section-title font-extrabold text-slate-900 tracking-tight">
@@ -123,18 +153,21 @@ const visiMisi = await getVisiMisi();
         </p>
       </div>
 
-      <!-- Grid Seragam: Lebar Item Sama, Baris Terakhir Terpusat -->
-      <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)]">
-        {visiMisi.misi.map((item, idx) => (
-          <div class="p-6 sm:p-7 bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-colors duration-200 flex flex-col justify-start">
-            <span class="text-3xl sm:text-4xl font-black text-amber-500 tabular-nums leading-none mb-3">
-              {String(idx + 1).padStart(2, "0")}
-            </span>
-            <p class="text-copy text-slate-800 leading-relaxed font-medium">
-              {item}
-            </p>
-          </div>
-        ))}
+      <!-- Grid Adaptif: Penuh dari Kiri ke Kanan Sesuai Jumlah Butir Misi -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6">
+        {visiMisi.misi.map((item, idx) => {
+          const gridClass = getGridItemClass(idx, visiMisi.misi.length);
+          return (
+            <div class={`p-6 sm:p-7 bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-colors duration-200 flex flex-col justify-start ${gridClass}`}>
+              <span class="text-3xl sm:text-4xl font-black text-amber-500 tabular-nums leading-none mb-3">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <p class="text-copy text-slate-800 leading-relaxed font-medium">
+                {item}
+              </p>
+            </div>
+          );
+        })}
       </div>
     </div>
 
@@ -146,14 +179,17 @@ const visiMisi = await getVisiMisi();
             Tujuan Lembaga
           </h2>
         </div>
-        <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)]">
-          {visiMisi.tujuan.map((item) => (
-            <div class="p-6 sm:p-7 bg-white rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col justify-start">
-              <p class="text-copy text-slate-800 leading-relaxed font-medium">
-                {item}
-              </p>
-            </div>
-          ))}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6">
+          {visiMisi.tujuan.map((item, idx) => {
+            const gridClass = getGridItemClass(idx, visiMisi.tujuan!.length);
+            return (
+              <div class={`p-6 sm:p-7 bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-colors duration-200 flex flex-col justify-start ${gridClass}`}>
+                <p class="text-copy text-slate-800 leading-relaxed font-medium">
+                  {item}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
     )}
