@@ -68,7 +68,7 @@ function extractText(html) {
 const routes = [
   { path: "/", name: "Beranda", keyPhrase: "Melayani dengan Kasih, Meneladani Kristus" },
   { path: "/profil", name: "Profil", keyPhrase: "Renier More Lenda, S.Pd." },
-  { path: "/visi-misi", name: "Visi & Misi", keyPhrase: "Mewujudkan generasi yang beriman, berkarakter" },
+  { path: "/visi-misi", name: "Visi & Misi", keyPhrase: "Misi" },
   { path: "/program", name: "Program", keyPhrase: "KB Sinar Kasih" },
   { path: "/guru", name: "Guru", keyPhrase: "Renier More Lenda, S.Pd." },
   { path: "/kegiatan", name: "Kegiatan", keyPhrase: "Kunjungan Edukasi" },

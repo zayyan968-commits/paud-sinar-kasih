@@ -13,7 +13,11 @@ if (!definisi) {
 }
 
 const isBaru = id === "baru";
-const entryId = isBaru ? (definisi.defaultId || `${tipe}-${Date.now().toString(36)}`) : id!;
+const entryId = isBaru
+  ? (definisi.tunggal
+      ? (definisi.defaultId || tipe)
+      : `${tipe}-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 7)}`)
+  : id!;
 
 const db = await getDb();
 
@@ -472,20 +476,30 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
                   {/* Khusus field sosialMedia */}
                   {field.key === "sosialMedia" && (
                     (Array.isArray(val) && val.length > 0 ? val : []).map((smItem: any, smIdx: number) => (
-                      <div class="object-row flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={smItem.platform || smItem.nama || ""}
-                          placeholder="Platform (misal: Instagram)"
-                          class="obj-sm-platform w-1/3 px-3 py-1.5 rounded-lg border border-slate-300 text-[14px]"
-                        />
-                        <input
-                          type="url"
-                          value={smItem.url || ""}
-                          placeholder="https://instagram.com/..."
-                          class="obj-sm-url flex-grow px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] font-mono"
-                        />
-                        <button type="button" class="btn-hapus-obj-row text-red-500 font-bold p-1 cursor-pointer">&times;</button>
+                      <div class="object-row flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200" data-obj-type="sosialMedia">
+                        <div class="w-1/3">
+                          <input
+                            type="text"
+                            value={smItem.platform || smItem.nama || ""}
+                            placeholder="Platform (misal: Instagram)"
+                            class="obj-sm-platform w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] bg-white text-slate-900"
+                          />
+                        </div>
+                        <div class="flex-grow">
+                          <input
+                            type="url"
+                            value={smItem.url || ""}
+                            placeholder="https://instagram.com/..."
+                            class="obj-sm-url w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] font-mono bg-white text-slate-900"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          class="btn-hapus-obj-row text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-2 rounded-lg font-bold text-sm cursor-pointer transition-colors"
+                          title="Hapus baris sosial media ini"
+                        >
+                          &times;
+                        </button>
                       </div>
                     ))
                   )}
@@ -705,8 +719,13 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
                 )}
 
                 {field.key === "sosialMedia" && (
-                  <button type="button" id="btn-tambah-sm-row" class="text-[14px] font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
-                    + Tambah Sosial Media
+                  <button
+                    type="button"
+                    id="btn-tambah-sm-row"
+                    class="text-[14px] font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 px-3.5 py-2 rounded-xl border border-amber-300 transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <span>+</span>
+                    <span>Tambah Sosial Media</span>
                   </button>
                 )}
               </div>
@@ -1191,6 +1210,48 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
         }
       });
 
+      // 5b. Tambah Baris Sosial Media Dinamis (Guru)
+      const btnTambahSm = document.getElementById("btn-tambah-sm-row");
+      btnTambahSm?.addEventListener("click", () => {
+        const container = btnTambahSm.closest(".dynamic-object-list")?.querySelector(".object-items-container");
+        if (!container) return;
+        const currentCount = container.querySelectorAll(".object-row").length;
+        if (currentCount >= 5) {
+          alert("Maksimal 5 akun sosial media per guru.");
+          return;
+        }
+
+        const row = document.createElement("div");
+        row.className = "object-row flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200";
+        row.setAttribute("data-obj-type", "sosialMedia");
+        row.innerHTML = `
+          <div class="w-1/3">
+            <input
+              type="text"
+              value=""
+              placeholder="Platform (misal: Instagram)"
+              class="obj-sm-platform w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] bg-white text-slate-900"
+            />
+          </div>
+          <div class="flex-grow">
+            <input
+              type="url"
+              value=""
+              placeholder="https://instagram.com/..."
+              class="obj-sm-url w-full px-3 py-1.5 rounded-lg border border-slate-300 text-[14px] font-mono bg-white text-slate-900"
+            />
+          </div>
+          <button
+            type="button"
+            class="btn-hapus-obj-row text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-2 rounded-lg font-bold text-sm cursor-pointer transition-colors"
+            title="Hapus baris sosial media ini"
+          >
+            &times;
+          </button>
+        `;
+        container.appendChild(row);
+      });
+
       // 6. Pengumpulan Payload Data & Submit ke /api/admin/konten
       form?.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -1310,6 +1371,26 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
             jadwal: row.querySelector(".kelompok-jadwal")?.value.trim() || "",
             fokus: [],
           }));
+        } else if (tipe === "guru") {
+          const smContainer = document.querySelector("[data-key='sosialMedia'] .object-items-container");
+          if (smContainer) {
+            const smRows = smContainer.querySelectorAll(".object-row");
+            payload.sosialMedia = Array.from(smRows).map((row) => {
+              const platformInput = row.querySelector(".obj-sm-platform");
+              const urlInput = row.querySelector(".obj-sm-url");
+              let platform = platformInput ? platformInput.value.trim() : "";
+              let url = urlInput ? urlInput.value.trim() : "";
+              if (url && !/^https?:\/\//i.test(url)) {
+                url = `https://${url}`;
+              }
+              return {
+                platform: platform || "Media Sosial",
+                url,
+              };
+            }).filter((item) => Boolean(item.url));
+          } else {
+            payload.sosialMedia = [];
+          }
         }
 
         try {
@@ -1334,6 +1415,10 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
 
           if (res.ok && data.ok) {
             suksesPesan.innerText = "Tersimpan";
+            if (data.id) {
+              form.setAttribute("data-id", data.id);
+              window.history.replaceState({}, "", `/admin/${tipe}/${data.id}`);
+            }
             if (data.tautanSitus) {
               tautanLihatSitus.href = data.tautanSitus;
               tautanLihatSitus.classList.remove("hidden");

@@ -292,7 +292,6 @@ export const KONTEN_DEFINISI: KontenDefinition[] = [
     label: "Kegiatan Murid",
     deskripsi: "Dokumentasi kegiatan pembelajaran dan acara sekolah.",
     tunggal: false,
-    defaultId: "kegiatan-baru",
     fields: [
       {
         key: "slug",
@@ -373,7 +372,6 @@ export const KONTEN_DEFINISI: KontenDefinition[] = [
     label: "Guru & Tenaga Kependidikan",
     deskripsi: "Profil kepala sekolah, pendidik, dan staf pengajar.",
     tunggal: false,
-    defaultId: "guru-baru",
     fields: [
       { key: "nama", label: "Nama Lengkap & Gelar", tipe: "teks", wajib: true, maks: 100 },
       { key: "jabatan", label: "Jabatan", tipe: "teks", wajib: true, maks: 100 },
@@ -464,7 +462,6 @@ export const KONTEN_DEFINISI: KontenDefinition[] = [
     label: "Fasilitas Sekolah",
     deskripsi: "Sarana dan prasarana penunjang kegiatan belajar mengajar.",
     tunggal: false,
-    defaultId: "fasilitas-baru",
     fields: [
       { key: "nama", label: "Nama Fasilitas", tipe: "teks", wajib: true, maks: 100 },
       { key: "keterangan", label: "Keterangan", tipe: "teks_panjang", wajib: false, maks: 500 },
@@ -512,7 +509,6 @@ export const KONTEN_DEFINISI: KontenDefinition[] = [
     label: "Program Kegiatan",
     deskripsi: "Daftar kegiatan rutin mingguan/bulanan dan acara tahunan.",
     tunggal: false,
-    defaultId: "prog-keg-baru",
     fields: [
       { key: "nama", label: "Nama Program Kegiatan", tipe: "teks", wajib: true, maks: 100 },
       {
@@ -536,7 +532,6 @@ export const KONTEN_DEFINISI: KontenDefinition[] = [
     label: "Keunggulan Sekolah",
     deskripsi: "Nilai pembeda dan fokus utama pembelajaran anak.",
     tunggal: false,
-    defaultId: "keunggulan-baru",
     fields: [
       { key: "judul", label: "Judul Keunggulan", tipe: "teks", wajib: true, maks: 100 },
       { key: "deskripsi", label: "Deskripsi", tipe: "teks_panjang", wajib: true, maks: 500 },
@@ -959,11 +954,23 @@ export function validateGuruStafDetailed(data: unknown): ValidationResult<GuruSt
     galat.foto = "Foto profil wajib diisi dengan gambar yang valid.";
   }
 
+  const normalizedSosialMedia: Array<{ platform: string; url: string }> = [];
   if (Array.isArray(d.sosialMedia)) {
     for (let i = 0; i < d.sosialMedia.length; i++) {
       const sm = d.sosialMedia[i];
-      if (!sm || typeof sm !== "object" || !isHttpsUrl(sm.url)) {
+      if (!sm || typeof sm !== "object") continue;
+      let rawUrl = typeof sm.url === "string" ? sm.url.trim() : "";
+      if (!rawUrl) continue;
+      if (!/^https?:\/\//i.test(rawUrl)) {
+        rawUrl = `https://${rawUrl}`;
+      }
+      if (!isHttpsUrl(rawUrl)) {
         galat[`sosialMedia[${i}]`] = `Tautan sosial media ${sm?.platform || i + 1} wajib diawali https://`;
+      } else {
+        normalizedSosialMedia.push({
+          platform: typeof sm.platform === "string" && sm.platform.trim() ? sm.platform.trim() : "Media Sosial",
+          url: rawUrl,
+        });
       }
     }
   }
@@ -980,7 +987,7 @@ export function validateGuruStafDetailed(data: unknown): ValidationResult<GuruSt
       jabatan: d.jabatan.trim(),
       pendidikan: typeof d.pendidikan === "string" ? d.pendidikan.trim() : "",
       foto: normalizeGambar(d.foto),
-      sosialMedia: Array.isArray(d.sosialMedia) ? d.sosialMedia : [],
+      sosialMedia: normalizedSosialMedia,
       urutan: typeof d.urutan === "number" ? d.urutan : 1,
       tampilkan: d.tampilkan !== false,
     },

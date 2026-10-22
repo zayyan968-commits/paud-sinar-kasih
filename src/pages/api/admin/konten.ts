@@ -253,14 +253,17 @@ export const POST: APIRoute = async ({ request }) => {
 
   // Tentukan ID entri
   let contentId = rawId;
-  if (!contentId) {
-    if (tipe === "visiMisi" || tipe === "profilSekolah" || tipe === "kontak" || tipe === "programBelajar") {
+  const isSingleton = ["visiMisi", "profilSekolah", "kontak", "programBelajar"].includes(tipe);
+  if (!contentId || (!isSingleton && (contentId === `${tipe}-baru` || contentId.endsWith("-baru")))) {
+    if (isSingleton) {
       contentId = tipe;
     } else if (tipe === "kegiatan" && validasi.data.slug) {
       contentId = `kegiatan-${validasi.data.slug}`;
     } else {
-      contentId = `${tipe}-${Date.now().toString(36)}`;
+      contentId = `${tipe}-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 7)}`;
     }
+  } else if (tipe === "kegiatan" && validasi.data.slug && (!contentId || contentId === "kegiatan-baru")) {
+    contentId = `kegiatan-${validasi.data.slug}`;
   }
 
   const cleanJson = JSON.stringify(validasi.data);
