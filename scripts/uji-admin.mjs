@@ -438,6 +438,11 @@ async function runTestSuite() {
     console.log("\n--- Bagian 3: CRUD 9 Tipe Konten & Refleksi Langsung ke Publik ---");
 
     // 3.1 Tipe 1: Visi Misi
+    const resGetVisi = await fetch(`${BASE_URL}/api/admin/konten?id=visiMisi`, {
+      headers: { Cookie: sessionCookie },
+    });
+    const existingVisiData = (await resGetVisi.json())?.entri?.data;
+
     const timestampUji = Date.now();
     const visiUji = `Mewujudkan generasi anak berkarakter Kristus yang cerdas dan ceria (Uji ${timestampUji})`;
     const resVisi = await fetch(`${BASE_URL}/api/admin/konten`, {
@@ -774,6 +779,36 @@ async function runTestSuite() {
       body: JSON.stringify({ id: "kontak", konfirmasi: true }),
     });
     uji("Penghapusan singleton kontak ditolak (HTTP 400)", resDelKontak.status === 400);
+
+    // Pulihkan data singleton ke keadaan awal agar database lokal tetap bersih
+    if (existingVisiData) {
+      await fetch(`${BASE_URL}/api/admin/konten`, {
+        method: "POST",
+        headers: adminHeaders(),
+        body: JSON.stringify({ tipe: "visiMisi", id: "visiMisi", data: existingVisiData }),
+      });
+    }
+    if (existingProfilData && existingProfilData.namaSekolah) {
+      await fetch(`${BASE_URL}/api/admin/konten`, {
+        method: "POST",
+        headers: adminHeaders(),
+        body: JSON.stringify({ tipe: "profilSekolah", id: "profilSekolah", data: existingProfilData }),
+      });
+    }
+    if (existingProgData && existingProgData.kelompok?.length > 0) {
+      await fetch(`${BASE_URL}/api/admin/konten`, {
+        method: "POST",
+        headers: adminHeaders(),
+        body: JSON.stringify({ tipe: "programBelajar", id: "programBelajar", data: existingProgData }),
+      });
+    }
+    if (existingKontakData && existingKontakData.alamat) {
+      await fetch(`${BASE_URL}/api/admin/konten`, {
+        method: "POST",
+        headers: adminHeaders(),
+        body: JSON.stringify({ tipe: "kontak", id: "kontak", data: existingKontakData }),
+      });
+    }
 
     // ========================================================
     // SUITE 4: VALIDASI SKEMA, XSS, DAN SQL INJECTION
