@@ -32,6 +32,36 @@ function getKegiatanTerdokumentasi(prog: { id?: string; nama: string }) {
     return false;
   });
 }
+
+/**
+ * Menghitung kelas kolom grid adaptif agar kartu selalu memenuhi baris (full kiri ke kanan):
+ * - Desktop (lg: 6 kolom):
+ *   - Standar baris: 3 item per baris (lg:col-span-2)
+ *   - Jika sisa 2 item di baris bawah (misal total 5 atau 8): dibagi rata 50% & 50% (lg:col-span-3)
+ *   - Jika sisa 1 item di baris bawah (misal total 7 atau 4): dibuat full 100% dari kiri ke kanan (lg:col-span-6)
+ * - Tablet (sm: 2 kolom):
+ *   - Standar baris: 2 item per baris (sm:col-span-1)
+ *   - Jika total ganjil, item terakhir memenuhi baris secara penuh (sm:col-span-2)
+ * - Mobile: 1 kolom penuh (col-span-1)
+ */
+function getGridItemClass(index: number, total: number): string {
+  const isLast = index === total - 1;
+  const isOdd = total % 2 !== 0;
+  const smSpan = isOdd && isLast ? "sm:col-span-2" : "sm:col-span-1";
+
+  const remainderLg = total % 3;
+  let lgSpan = "lg:col-span-2";
+
+  if (remainderLg === 2 && index >= total - 2) {
+    // 2 butir terakhir dibagi setengah-setengah (masing-masing 50%)
+    lgSpan = "lg:col-span-3";
+  } else if (remainderLg === 1 && isLast) {
+    // 1 butir terakhir dibuat full dari kiri ke kanan (100%)
+    lgSpan = "lg:col-span-6";
+  }
+
+  return `${smSpan} ${lgSpan}`;
+}
 ---
 
 <Layout title="Program & Kegiatan | PAUD Sinar Kasih">
@@ -123,12 +153,13 @@ function getKegiatanTerdokumentasi(prog: { id?: string; nama: string }) {
         </p>
       </div>
 
-      <!-- Grid Seragam: Baris Terakhir Terpusat, Dilengkapi Penjelasan Nyata -->
-      <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)] lg:[&>*]:w-[calc(33.333%-16px)]">
-        {program.kegiatanRutin.map((kegiatan) => {
+      <!-- Grid Adaptif: Penuh dari Kiri ke Kanan Sesuai Jumlah Butir Kegiatan Rutin -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6">
+        {program.kegiatanRutin.map((kegiatan, idx) => {
           const docs = getKegiatanTerdokumentasi(kegiatan);
+          const gridClass = getGridItemClass(idx, program.kegiatanRutin.length);
           return (
-            <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-all duration-200 flex flex-col justify-between group">
+            <div class={`bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-all duration-200 flex flex-col justify-between group ${gridClass}`}>
               <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2">
                   <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200/80 shadow-2xs">
@@ -168,7 +199,7 @@ function getKegiatanTerdokumentasi(prog: { id?: string; nama: string }) {
       </div>
     </section>
 
-    <!-- 3. Kegiatan Tahunan (Tata Letak Seragam & Terhubung ke Kegiatan) -->
+    <!-- 3. Kegiatan Tahunan (Tata Letak Adaptif Menyesuaikan Jumlah Butir) -->
     <section class="space-y-6 reveal">
       <div>
         <div class="flex items-center gap-2.5">
@@ -182,12 +213,13 @@ function getKegiatanTerdokumentasi(prog: { id?: string; nama: string }) {
         </p>
       </div>
 
-      <!-- Grid Seragam 2 Kolom Seimbang -->
-      <div class="flex flex-wrap justify-center gap-6 [&>*]:w-full sm:[&>*]:w-[calc(50%-12px)]">
-        {program.kegiatanTahunan.map((kegiatan) => {
+      <!-- Grid Adaptif Penuh: 2 Kolom atau Fleksibel Sesuai Jumlah Kegiatan Tahunan -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6">
+        {program.kegiatanTahunan.map((kegiatan, idx) => {
           const docs = getKegiatanTerdokumentasi(kegiatan);
+          const gridClass = getGridItemClass(idx, program.kegiatanTahunan.length);
           return (
-            <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-all duration-200 flex flex-col justify-between group">
+            <div class={`bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs hover:border-amber-400 hover:shadow-md transition-all duration-200 flex flex-col justify-between group ${gridClass}`}>
               <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
