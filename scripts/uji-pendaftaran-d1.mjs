@@ -638,6 +638,26 @@ async function runAllTests() {
     });
     uji("Judul pengumuman > 150 karakter ditolak (HTTP 422)", resValidasiPanjang.status === 422);
 
+    // 3.11 Kembalikan teks pengumuman resmi PAUD Sinar Kasih
+    await fetch(`${BASE_URL}/api/admin/pengaturan`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: adminCookie,
+        Origin: BASE_URL,
+        "X-CSRF-Token": csrfToken,
+      },
+      body: JSON.stringify({
+        pendaftaran_buka: "ya",
+        mulai: "",
+        selesai: "",
+        pengumuman_judul: "Penerimaan Murid Baru Tahun Ajaran 2026/2027 Dibuka!",
+        pengumuman_isi: "PAUD Sinar Kasih membuka pendaftaran murid baru untuk Kelompok Bermain (usia 3–6 tahun). Pembelajaran holistik, berbasis budi pekerti kasih, dan lingkungan ramah anak. Segera daftarkan putra-putri Anda melalui formulir online.",
+        pesan_tutup: "Pendaftaran murid baru saat ini sedang ditutup. Silakan hubungi nomor WhatsApp sekolah untuk informasi lebih lanjut.",
+        csrf_token: csrfToken,
+      }),
+    });
+
     // ========================================================
     // BAGIAN 4: CRUD PENDAFTAR, STATUS, CATATAN & 2-STEP DELETE
     // ========================================================

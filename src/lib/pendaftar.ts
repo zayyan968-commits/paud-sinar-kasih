@@ -39,8 +39,9 @@ export const DEFAULT_PENGATURAN: PengaturanPendaftaran = {
   pendaftaran_buka: "ya",
   mulai: "",
   selesai: "",
-  pengumuman_judul: "",
-  pengumuman_isi: "",
+  pengumuman_judul: "Penerimaan Murid Baru Tahun Ajaran 2026/2027 Dibuka!",
+  pengumuman_isi:
+    "PAUD Sinar Kasih membuka pendaftaran murid baru untuk Kelompok Bermain (usia 3–6 tahun). Pembelajaran holistik, berbasis budi pekerti kasih, dan lingkungan ramah anak. Segera daftarkan putra-putri Anda melalui formulir online.",
   pesan_tutup:
     "Pendaftaran murid baru saat ini sedang ditutup. Silakan hubungi nomor WhatsApp sekolah untuk informasi lebih lanjut.",
 };

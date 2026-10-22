@@ -326,23 +326,104 @@ const csrfToken = session?.csrf_token || "";
           </span>
         </div>
 
-        <!-- Wadah Pratinjau Kartu Pengumuman Beranda -->
-        <div id="preview-box" class="bg-white rounded-2xl p-6 border border-amber-300 shadow-sm space-y-3 transition-all duration-300">
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
-              Pengumuman
-            </span>
-            <h3 id="preview-judul" class="text-subtitle font-bold text-slate-900">
-              {pengaturan.pengumuman_judul || "Judul Pengumuman"}
-            </h3>
-          </div>
-          <p id="preview-isi" class="text-copy text-slate-700 leading-relaxed whitespace-pre-line">
-            {pengaturan.pengumuman_isi || "Isi teks pengumuman yang ditulis di atas akan langsung tampil di bagian ini pada halaman beranda."}
-          </p>
-          <div id="preview-cta" class="pt-2">
-            <span class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 text-white font-bold text-small shadow-xs">
-              <span>Daftar Sekarang &rarr;</span>
-            </span>
+        <!-- Wadah Pratinjau Kartu Pengumuman Beranda (Persis 1:1 dengan Beranda Asli) -->
+        <div class="p-2 sm:p-5 rounded-3xl bg-gradient-to-b from-amber-50/70 via-white to-amber-50/40 border border-amber-200/80">
+          <div id="preview-box" class="relative bg-white rounded-3xl p-6 sm:p-9 border-2 border-amber-300 shadow-sm space-y-6 transition-all duration-300">
+            
+            <!-- Top Row: Status Pill & Academic Year -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <div id="preview-status-pill">
+                  {statusJendela.buka ? (
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs">
+                      <span class="relative flex h-2 w-2" aria-hidden="true">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+                      </span>
+                      <span>PENDAFTARAN DIBUKA</span>
+                    </span>
+                  ) : (
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300">
+                      <span class="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+                      <span>PENGUMUMAN RESMI</span>
+                    </span>
+                  )}
+                </div>
+
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                  Tahun Ajaran Baru
+                </span>
+              </div>
+
+              <div id="preview-mode-text" class="text-xs font-medium text-slate-500">
+                {statusJendela.buka ? "Daring & Langsung di Sekolah" : "Informasi Terkini"}
+              </div>
+            </div>
+
+            <!-- Title & Copy -->
+            <div class="space-y-2.5">
+              <h2 id="preview-judul" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                {pengaturan.pengumuman_judul || "Penerimaan Murid Baru Tahun Ajaran 2026/2027 Dibuka!"}
+              </h2>
+              <p id="preview-isi" class="text-copy text-slate-700 leading-relaxed whitespace-pre-line max-w-3xl">
+                {pengaturan.pengumuman_isi || "PAUD Sinar Kasih membuka pendaftaran murid baru untuk Kelompok Bermain (usia 3–6 tahun). Pembelajaran holistik, berbasis budi pekerti kasih, dan lingkungan ramah anak. Segera daftarkan putra-putri Anda melalui formulir online."}
+              </p>
+            </div>
+
+            <!-- Quick Highlight Cards (1 Kelompok Belajar Resmi: KB Sinar Kasih Usia 3-6 Tahun) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-amber-200/70 text-amber-950 font-bold flex items-center justify-center shrink-0 text-small">
+                  KB
+                </span>
+                <div class="text-left">
+                  <span class="text-small font-bold text-slate-900 block leading-tight">KB Sinar Kasih</span>
+                  <span class="text-xs text-slate-600">Usia 3 – 6 Tahun</span>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-amber-200/70 text-amber-950 font-bold flex items-center justify-center shrink-0 text-xs font-bold">
+                  WITA
+                </span>
+                <div class="text-left">
+                  <span class="text-small font-bold text-slate-900 block leading-tight">Waktu Belajar</span>
+                  <span class="text-xs text-slate-600">Senin – Jumat, 08.00 – 11.00 WITA</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action CTA Row (Tombol Pendaftaran di Tengah & Agak Besar Persis Beranda) -->
+            <div class="pt-4 border-t border-slate-100 space-y-4">
+              <p
+                id="preview-pesan-tutup"
+                class={`text-small text-slate-600 italic bg-amber-50/70 p-3.5 rounded-xl border border-amber-200/80 text-center ${
+                  statusJendela.buka ? "hidden" : ""
+                }`}
+              >
+                {pengaturan.pesan_tutup}
+              </p>
+
+              <div class="flex justify-center items-center pt-1 pb-1">
+                <div class="inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-4 sm:py-4.5 rounded-2xl bg-amber-500 text-white font-extrabold text-[17px] sm:text-[18px] shadow-md text-center pointer-events-none select-none">
+                  <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span>Formulir Pendaftaran Murid Baru</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </div>
+              </div>
+
+              <div class="text-xs text-slate-500 flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-slate-100">
+                <div class="flex items-center gap-1.5">
+                  <span>Biaya terjangkau &amp; transparan</span>
+                  <span>•</span>
+                  <span>Penerimaan berkala</span>
+                </div>
+                <span>Konsultasi setiap hari kerja</span>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
@@ -390,7 +471,9 @@ const csrfToken = session?.csrf_token || "";
 
     const prevJudul = document.getElementById("preview-judul");
     const prevIsi = document.getElementById("preview-isi");
-    const prevCta = document.getElementById("preview-cta");
+    const prevStatusPill = document.getElementById("preview-status-pill");
+    const prevModeText = document.getElementById("preview-mode-text");
+    const prevPesanTutup = document.getElementById("preview-pesan-tutup");
 
     // Template Cepat
     const btnT1 = document.getElementById("btn-template-1");
@@ -475,8 +558,14 @@ const csrfToken = session?.csrf_token || "";
     }
 
     function updatePreview() {
-      const judul = inputJudul?.value.trim() || "Judul Pengumuman";
-      const isi = inputIsi?.value.trim() || "Isi pengumuman belum diisi. Jika dikosongkan, kotak pengumuman tidak akan tampil di beranda.";
+      const defaultJudul = "Penerimaan Murid Baru Tahun Ajaran 2026/2027 Dibuka!";
+      const defaultIsi = "PAUD Sinar Kasih membuka pendaftaran murid baru untuk Kelompok Bermain (usia 3–6 tahun). Pembelajaran holistik, berbasis budi pekerti kasih, dan lingkungan ramah anak. Segera daftarkan putra-putri Anda melalui formulir online.";
+      const defaultPesanTutup = "Pendaftaran murid baru saat ini sedang ditutup. Silakan hubungi nomor WhatsApp sekolah untuk informasi lebih lanjut.";
+
+      const judul = inputJudul?.value.trim() || defaultJudul;
+      const isi = inputIsi?.value.trim() || defaultIsi;
+      const pesanTutup = inputPesanTutup?.value.trim() || defaultPesanTutup;
+
       if (prevJudul) prevJudul.textContent = judul;
       if (prevIsi) prevIsi.textContent = isi;
 
@@ -485,12 +574,54 @@ const csrfToken = session?.csrf_token || "";
         if (radio.checked) statusBuka = radio.value;
       });
 
-      if (prevCta) {
-        if (statusBuka === "ya") {
-          prevCta.innerHTML = '<span class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 text-white font-bold text-small shadow-xs"><span>Daftar Sekarang &rarr;</span></span>';
+      // Evaluasi rentang tanggal WITA jika diisi
+      const todayWita = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+      const mulai = inputMulai?.value || "";
+      const selesai = inputSelesai?.value || "";
+
+      let isBuka = statusBuka === "ya";
+      let pesanTutupTampil = pesanTutup;
+
+      if (isBuka && mulai && todayWita < mulai) {
+        isBuka = false;
+        pesanTutupTampil = `Pendaftaran belum dibuka. Periode pendaftaran dimulai pada ${mulai} (WITA).`;
+      } else if (isBuka && selesai && todayWita > selesai) {
+        isBuka = false;
+        pesanTutupTampil = pesanTutup || "Periode pendaftaran telah berakhir.";
+      }
+
+      if (prevStatusPill) {
+        if (isBuka) {
+          prevStatusPill.innerHTML = `
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs">
+              <span class="relative flex h-2 w-2" aria-hidden="true">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+              </span>
+              <span>PENDAFTARAN DIBUKA</span>
+            </span>
+          `;
         } else {
-          const pesanTutup = inputPesanTutup?.value.trim() || "Pendaftaran saat ini sedang ditutup.";
-          prevCta.innerHTML = `<p class="text-small text-slate-500 italic pt-1 border-t border-slate-100">${pesanTutup}</p>`;
+          prevStatusPill.innerHTML = `
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300">
+              <span class="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
+              <span>PENGUMUMAN RESMI</span>
+            </span>
+          `;
+        }
+      }
+
+      if (prevModeText) {
+        prevModeText.textContent = isBuka ? "Daring & Langsung di Sekolah" : "Informasi Terkini";
+      }
+
+      if (prevPesanTutup) {
+        if (isBuka) {
+          prevPesanTutup.classList.add("hidden");
+          prevPesanTutup.textContent = "";
+        } else {
+          prevPesanTutup.classList.remove("hidden");
+          prevPesanTutup.textContent = pesanTutupTampil;
         }
       }
     }
@@ -515,12 +646,19 @@ const csrfToken = session?.csrf_token || "";
       });
     });
 
-    inputMulai?.addEventListener("change", updateDateCalc);
-    inputSelesai?.addEventListener("change", updateDateCalc);
+    inputMulai?.addEventListener("change", () => {
+      updateDateCalc();
+      updatePreview();
+    });
+    inputSelesai?.addEventListener("change", () => {
+      updateDateCalc();
+      updatePreview();
+    });
 
     updateCounters();
     updateDateCalc();
     updateRadioCards();
+    updatePreview();
 
     function tampilkanNotif(pesan, sukses = true) {
       if (!notifBox) return;
