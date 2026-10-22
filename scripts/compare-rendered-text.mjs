@@ -72,7 +72,7 @@ const routes = [
   { path: "/program", name: "Program", keyPhrase: "KB Sinar Kasih" },
   { path: "/guru", name: "Guru", keyPhrase: "Renier More Lenda, S.Pd." },
   { path: "/kegiatan", name: "Kegiatan", keyPhrase: "Kunjungan Edukasi" },
-  { path: "/galeri", name: "Galeri", keyPhrase: "Galeri Foto PAUD Sinar Kasih" },
+  { path: "/galeri", name: "Galeri (Redirect ke Kegiatan)", keyPhrase: "Kunjungan Edukasi" },
   { path: "/kontak", name: "Kontak", keyPhrase: "Jalan Cermelek RT007/RW002" },
 ];
 
