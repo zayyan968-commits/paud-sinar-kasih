@@ -1,0 +1,113 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+
+export const prerender = false;
+
+const faqList = [
+  {
+    tanya: "Berapa usia anak yang diterima di PAUD Sinar Kasih?",
+    jawab: "Kelompok Bermain (KB) Sinar Kasih melayani anak usia dini rentang 3 sampai 6 tahun.",
+    tautan: "/admin/program",
+    labelTautan: "Kelola Program Belajar",
+  },
+  {
+    tanya: "Kapan jadwal kegiatan pembelajaran berlangsung?",
+    jawab: "Pembelajaran tatap muka berlangsung setiap hari Senin sampai Jumat, pukul 08.00 - 11.00 WITA.",
+    tautan: "/admin/program",
+    labelTautan: "Kelola Jadwal Belajar",
+  },
+  {
+    tanya: "Bagaimana cara orang tua mendaftarkan anak?",
+    jawab: "Orang tua dapat mengisi formulir pendaftaran daring di website atau menghubungi WhatsApp Kepala Sekolah untuk panduan lengkap.",
+    tautan: "/admin/pengaturan",
+    labelTautan: "Pengaturan Buka-Tutup Pendaftaran",
+  },
+  {
+    tanya: "Di mana lokasi PAUD Sinar Kasih?",
+    jawab: "Sekolah beralamat di Jalan Cermelek RT007/RW002, Kelurahan Bakunase, Kecamatan Kota Raja, Kota Kupang, di bawah naungan GMIT Yarden Labat.",
+    tautan: "/admin/kontak",
+    labelTautan: "Kelola Kontak & Alamat",
+  },
+  {
+    tanya: "Bagaimana status akreditasi dan legalitas sekolah?",
+    jawab: "PAUD Sinar Kasih berstatus swasta resmi dengan NPSN 69888219 dan telah terakreditasi B (tahun 2025).",
+    tautan: "/admin/profil-sekolah",
+    labelTautan: "Kelola Profil & Akreditasi",
+  },
+];
+---
+
+<AdminLayout title="Pertanyaan Umum / FAQ">
+  <div class="space-y-6">
+    <!-- Header Halaman -->
+    <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/90 shadow-2xs space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+          Pusat Panduan Sekolah
+        </span>
+      </div>
+      <h1 class="text-section-title font-extrabold text-[#0F172A] tracking-tight">
+        Pertanyaan Umum / FAQ
+      </h1>
+      <p class="text-[15px] sm:text-copy text-slate-600 leading-relaxed max-w-3xl">
+        Informasi seputar pertanyaan yang sering diajukan oleh calon orang tua murid baru. Seluruh data ini terhubung langsung dengan bagian-bagian terkait di website sekolah.
+      </p>
+    </div>
+
+    <!-- Kotak Saran Layanan WhatsApp Langsung -->
+    <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="space-y-1">
+        <h2 class="text-[16px] font-bold text-amber-950">
+          Konsultasi Langsung Orang Tua Murid
+        </h2>
+        <p class="text-[15px] text-amber-900 leading-relaxed">
+          Pertanyaan umum calon wali murid diarahkan langsung ke WhatsApp Kepala Sekolah agar mendapatkan respon hangat dan terpercaya.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          href="/admin/kontak"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-[15px] shadow-xs transition"
+        >
+          <span>Ubah Nomor Kontak</span>
+          <span>&rarr;</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Daftar Tanya Jawab FAQ -->
+    <div class="space-y-4">
+      <h2 class="text-subtitle font-bold text-slate-900 px-1">
+        Daftar Tanya Jawab Resmi ({faqList.length} Topik)
+      </h2>
+
+      <div class="grid grid-cols-1 gap-4">
+        {faqList.map((item, index) => (
+          <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3 hover:border-amber-300 transition">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-900 font-bold text-small flex items-center justify-center shrink-0">
+                {index + 1}
+              </span>
+              <h3 class="text-[16px] font-bold text-slate-900 leading-snug">
+                {item.tanya}
+              </h3>
+            </div>
+            <p class="text-[15px] text-slate-700 leading-relaxed pl-10">
+              {item.jawab}
+            </p>
+            <div class="pt-2 pl-10 border-t border-slate-100 flex items-center justify-between text-small">
+              <span class="text-slate-500">Sumber data website</span>
+              <a
+                href={item.tautan}
+                class="font-bold text-amber-700 hover:text-amber-800 underline underline-offset-2"
+              >
+                {item.labelTautan} &rarr;
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</AdminLayout>

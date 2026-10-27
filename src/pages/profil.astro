@@ -284,14 +284,14 @@ function getFasilitasMeta(nama: string) {
             <span class="text-copy font-semibold text-slate-900">
               {profil.akreditasi} ({profil.tahunAkreditasi})
             </span>
-            {profil.tautanAkreditasi && isHttpsUrl(profil.tautanAkreditasi) && (
+            {((profil.tautanAkreditasi && isHttpsUrl(profil.tautanAkreditasi)) || profil.fotoAkreditasi) && (
               <a
-                href={profil.tautanAkreditasi}
+                href={profil.tautanAkreditasi && isHttpsUrl(profil.tautanAkreditasi) ? profil.tautanAkreditasi : (profil.fotoAkreditasi?.path || (profil.fotoAkreditasi as any)?.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center gap-1 text-small font-bold text-amber-600 hover:text-amber-700 underline"
               >
-                <span>Lihat dokumen</span>
+                <span>Lihat Bukti Akreditasi</span>
                 <span aria-hidden="true">↗</span>
                 <span class="sr-only">(membuka tab baru)</span>
               </a>

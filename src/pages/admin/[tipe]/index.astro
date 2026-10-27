@@ -5,7 +5,13 @@ import { getKontenDefinisi } from "../../../konten/skema";
 
 export const prerender = false;
 
-const { tipe } = Astro.params;
+const { tipe: rawTipe } = Astro.params;
+const tipeMap: Record<string, string> = {
+  "profil-sekolah": "profilSekolah",
+  "visi-misi": "visiMisi",
+  "program": "programBelajar",
+};
+const tipe = tipeMap[rawTipe || ""] || rawTipe;
 const definisi = getKontenDefinisi(tipe || "");
 
 if (!definisi) {
@@ -14,7 +20,7 @@ if (!definisi) {
 
 // Jika tipe konten adalah tunggal (singleton), langsung arahkan ke formulir edit
 if (definisi.tunggal) {
-  return Astro.redirect(`/admin/${tipe}/${tipe}`);
+  return Astro.redirect(`/admin/${tipe}/${definisi.defaultId || tipe}`);
 }
 
 const db = await getDb();

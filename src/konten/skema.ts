@@ -23,6 +23,7 @@ export interface ProfilSekolah {
   akreditasi: string; // wajib, maks 10 karakter
   tahunAkreditasi: string; // wajib, 4 digit
   tautanAkreditasi?: string; // opsional, jika terisi wajib https://
+  fotoAkreditasi?: Gambar | null; // opsional, unggahan gambar sertifikat akreditasi ke D1
   tahunBerdiri: string; // wajib, 4 digit
   moto: string; // wajib, maks 200 karakter
   ayat: {
@@ -327,10 +328,11 @@ export const KONTEN_DEFINISI: KontenDefinition[] = [
       },
       {
         key: "deskripsi",
-        label: "Deskripsi Lengkap",
+        label: "Deskripsi & Cerita Kegiatan",
         tipe: "teks_panjang",
         wajib: false,
-        maks: 2000,
+        maks: 5000,
+        bantuan: "Tuliskan cerita kegiatan dalam beberapa paragraf (pisahkan antar-paragraf dengan baris baru). Jelaskan aktivitas anak-anak, tujuan kegiatan, dan suasana pelaksanaannya.",
       },
       {
         key: "tanggal",
@@ -409,6 +411,7 @@ export const KONTEN_DEFINISI: KontenDefinition[] = [
       { key: "akreditasi", label: "Status Akreditasi", tipe: "teks", wajib: true, maks: 10 },
       { key: "tahunAkreditasi", label: "Tahun Akreditasi (4 Digit)", tipe: "teks", wajib: true, maks: 4, min: 4 },
       { key: "tautanAkreditasi", label: "Tautan Dokumen Akreditasi (https://)", tipe: "tautan_https", wajib: false },
+      { key: "fotoAkreditasi", label: "Foto / Gambar Sertifikat Akreditasi (Opsional)", tipe: "gambar", wajib: false, bantuan: "Unggah foto sertifikat akreditasi resmi untuk bukti di website." },
       { key: "tahunBerdiri", label: "Tahun Berdiri (4 Digit)", tipe: "teks", wajib: true, maks: 4, min: 4 },
       { key: "moto", label: "Moto Sekolah", tipe: "teks", wajib: true, maks: 200 },
       {
@@ -676,6 +679,7 @@ export function validateProfilSekolahDetailed(data: unknown): ValidationResult<P
     akreditasi: d.akreditasi.trim(),
     tahunAkreditasi: d.tahunAkreditasi.trim(),
     tautanAkreditasi: d.tautanAkreditasi || "",
+    fotoAkreditasi: d.fotoAkreditasi && isGambarValid(d.fotoAkreditasi) ? normalizeGambar(d.fotoAkreditasi) : null,
     tahunBerdiri: d.tahunBerdiri.trim(),
     moto: d.moto.trim(),
     ayat: {
@@ -1014,6 +1018,10 @@ export function validateKegiatanDetailed(data: unknown): ValidationResult<Kegiat
 
   if (d.ringkasan && (typeof d.ringkasan !== "string" || d.ringkasan.length > 300)) {
     galat.ringkasan = "Ringkasan maksimal 300 karakter.";
+  }
+
+  if (d.deskripsi && (typeof d.deskripsi !== "string" || d.deskripsi.length > 5000)) {
+    galat.deskripsi = "Deskripsi kegiatan maksimal 5000 karakter.";
   }
 
   if (!Array.isArray(d.foto) || d.foto.length === 0) {

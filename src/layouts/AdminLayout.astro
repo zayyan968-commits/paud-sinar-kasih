@@ -13,9 +13,98 @@ const { title, activeTipe, activeNav } = Astro.props;
 const session = (Astro.props.session || (Astro.locals as any)?.session) as SessionData | undefined;
 const csrfToken = session?.csrf_token || "";
 const currentPath = Astro.url.pathname;
+
+const isDashboardActive = activeNav === "dashboard" || currentPath === "/admin";
 const isPendaftarActive = activeNav === "pendaftar" || currentPath.startsWith("/admin/pendaftar");
 const isPengaturanActive = activeNav === "pengaturan" || currentPath.startsWith("/admin/pengaturan");
-const isDashboardActive = activeNav === "dashboard" || (!isPendaftarActive && !isPengaturanActive && currentPath === "/admin");
+const isKegiatanActive = currentPath.startsWith("/admin/kegiatan") || activeTipe === "kegiatan";
+const isGuruActive = currentPath.startsWith("/admin/guru") || activeTipe === "guru";
+const isProgramActive = currentPath.startsWith("/admin/program") || activeTipe === "programBelajar" || activeTipe === "programKegiatan";
+const isFasilitasActive = currentPath.startsWith("/admin/fasilitas") || activeTipe === "fasilitas";
+const isProfilActive = (currentPath.startsWith("/admin/profil") && !currentPath.startsWith("/admin/program")) || activeTipe === "profilSekolah";
+const isKepalaSekolahActive = currentPath.startsWith("/admin/kepala-sekolah");
+const isVisiMisiActive = currentPath.startsWith("/admin/visi") || activeTipe === "visiMisi";
+const isFaqActive = currentPath.startsWith("/admin/faq");
+const isKontakActive = currentPath.startsWith("/admin/kontak") || activeTipe === "kontak";
+
+// Definisi menu sidebar ramah awam untuk guru PAUD
+const menuUtama = [
+  {
+    href: "/admin",
+    label: "Beranda Admin",
+    active: isDashboardActive,
+    icon: `<svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>`,
+  },
+  {
+    href: "/admin/pendaftar",
+    label: "Data Pendaftar",
+    active: isPendaftarActive,
+    icon: `<svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`,
+  },
+  {
+    href: "/admin/pengaturan",
+    label: "Buka-Tutup Pendaftaran",
+    active: isPengaturanActive,
+    icon: `<svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
+  },
+];
+
+const menuIsiWebsite = [
+  {
+    href: "/admin/kegiatan",
+    label: "Data Kegiatan",
+    active: isKegiatanActive,
+    icon: `<svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
+  },
+  {
+    href: "/admin/guru",
+    label: "Data Guru & Staf",
+    active: isGuruActive,
+    icon: `<svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`,
+  },
+  {
+    href: "/admin/program",
+    label: "Program Pembelajaran",
+    active: isProgramActive,
+    icon: `<svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`,
+  },
+  {
+    href: "/admin/fasilitas",
+    label: "Fasilitas Sekolah",
+    active: isFasilitasActive,
+    icon: `<svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`,
+  },
+  {
+    href: "/admin/profil-sekolah",
+    label: "Profil & Akreditasi",
+    active: isProfilActive,
+    icon: `<svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
+  },
+  {
+    href: "/admin/kepala-sekolah",
+    label: "Sambutan Kepala Sekolah",
+    active: isKepalaSekolahActive,
+    icon: `<svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>`,
+  },
+  {
+    href: "/admin/visi-misi",
+    label: "Visi & Misi",
+    active: isVisiMisiActive,
+    icon: `<svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
+  },
+  {
+    href: "/admin/faq",
+    label: "Pertanyaan Umum / FAQ",
+    active: isFaqActive,
+    icon: `<svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+  },
+  {
+    href: "/admin/kontak",
+    label: "Kontak & Lokasi",
+    active: isKontakActive,
+    icon: `<svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
+  },
+];
 ---
 
 <!DOCTYPE html>
@@ -29,11 +118,11 @@ const isDashboardActive = activeNav === "dashboard" || (!isPendaftarActive && !i
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body class="min-h-full flex flex-col font-sans text-slate-800 bg-[#FAF7F2] antialiased">
-    <!-- Header Admin Seragam & Beraksen Modern -->
+    <!-- Header Admin Atas -->
     <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         
-        <!-- Brand & Indikator Database D1 Aktif -->
+        <!-- Brand Link -->
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
           <a
             href="/admin"
@@ -49,12 +138,6 @@ const isDashboardActive = activeNav === "dashboard" || (!isPendaftarActive && !i
             </div>
             <span class="truncate">Admin PAUD Sinar Kasih</span>
           </a>
-
-          <!-- Pill Status Database D1 Terhubung -->
-          <div class="hidden md:inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[12px] font-bold">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>D1 SQLite Aktif</span>
-          </div>
         </div>
 
         <!-- Tombol Aksi Cepat (Lihat Situs & Logout) -->
@@ -85,77 +168,154 @@ const isDashboardActive = activeNav === "dashboard" || (!isPendaftarActive && !i
       </div>
     </header>
 
-    <!-- Sub-Navigasi Menu Admin Berdesain Tab Interaktif -->
-    <nav class="bg-white/80 border-b border-slate-200/80" aria-label="Menu Admin">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-2.5">
+    <!-- Navigasi Lipat Ramah HP (Hanya di Layar Kecil, Tanpa Modal Overlay) -->
+    <details class="lg:hidden bg-white border-b border-slate-200/90 group">
+      <summary class="px-4 py-3 font-bold text-[15px] text-slate-800 flex items-center justify-between cursor-pointer list-none select-none hover:bg-slate-50 transition">
+        <span class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span>Menu Navigasi Admin</span>
+        </span>
+        <span class="text-xs px-2.5 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-lg font-semibold">
+          Buka / Tutup ▾
+        </span>
+      </summary>
+      <div class="p-4 border-t border-slate-100 space-y-4 bg-slate-50/50">
+        <!-- Menu Utama Mobile -->
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-1">
+            Utama
+          </span>
+          <div class="space-y-1">
+            {menuUtama.map((item) => (
+              <a
+                href={item.href}
+                class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition ${
+                  item.active
+                    ? "bg-amber-500 text-white font-bold shadow-xs"
+                    : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
+                }`}
+              >
+                <Fragment set:html={item.icon} />
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <!-- Menu Kelola Isi Website Mobile -->
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-1">
+            Kelola Isi Website
+          </span>
+          <div class="space-y-1">
+            {menuIsiWebsite.map((item) => (
+              <a
+                href={item.href}
+                class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition ${
+                  item.active
+                    ? "bg-amber-500 text-white font-bold shadow-xs"
+                    : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
+                }`}
+              >
+                <Fragment set:html={item.icon} />
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- Kontainer Dua Kolom (Sidebar Tetap Desktop & Area Kerja Utama) -->
+    <div class="flex-grow flex flex-col lg:flex-row max-w-7xl w-full mx-auto">
+      
+      <!-- Sidebar Tetap di Layar Desktop (lg:w-64) -->
+      <aside class="hidden lg:block w-64 shrink-0 bg-white border-r border-slate-200/90 min-h-[calc(100vh-4rem)] p-4 space-y-6">
         
-        <!-- Tab Menu Utama -->
-        <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap text-[15px] py-0.5">
-          <a
-            href="/admin"
-            class={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-[15px] transition-all ${
-              isDashboardActive
-                ? "bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/20"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium"
-            }`}
-          >
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-            </svg>
-            <span>Konten &amp; Dashboard</span>
-          </a>
+        <!-- Bagian 1: Menu Utama -->
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-2.5">
+            Utama
+          </span>
+          <nav class="space-y-1" aria-label="Menu Utama">
+            {menuUtama.map((item) => (
+              <a
+                href={item.href}
+                class={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] transition ${
+                  item.active
+                    ? "bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/20"
+                    : "text-slate-700 hover:text-slate-900 hover:bg-slate-100 font-medium"
+                }`}
+              >
+                <Fragment set:html={item.icon} />
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </nav>
+        </div>
 
-          <a
-            href="/admin/pendaftar"
-            class={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-[15px] transition-all ${
-              isPendaftarActive
-                ? "bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/20"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium"
-            }`}
-          >
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-            <span>Pendaftar</span>
-          </a>
+        <!-- Bagian 2: Kelola Isi Website -->
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-2.5">
+            Kelola Isi Website
+          </span>
+          <nav class="space-y-1" aria-label="Menu Isi Website">
+            {menuIsiWebsite.map((item) => (
+              <a
+                href={item.href}
+                class={`flex items-center gap-3 px-3 py-2 rounded-xl text-[15px] transition ${
+                  item.active
+                    ? "bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/20"
+                    : "text-slate-700 hover:text-slate-900 hover:bg-slate-100 font-medium"
+                }`}
+              >
+                <Fragment set:html={item.icon} />
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </nav>
+        </div>
 
+        <!-- Bantuan Cepat di Bawah Sidebar -->
+        <div class="pt-4 border-t border-slate-100 text-small text-slate-500 space-y-2 px-2">
+          <p class="leading-relaxed">
+            Perubahan data langsung tampil di website sekolah setelah disimpan.
+          </p>
           <a
-            href="/admin/pengaturan"
-            class={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-[15px] transition-all ${
-              isPengaturanActive
-                ? "bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/20"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium"
-            }`}
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 text-amber-700 hover:text-amber-800 font-semibold"
           >
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span>Pengaturan Pendaftaran</span>
+            <span>Buka Tampilan Publik &nearr;</span>
           </a>
         </div>
 
-        <!-- Breadcrumb jika bukan halaman utama -->
+      </aside>
+
+      <!-- Area Konten Utama -->
+      <main class="flex-grow p-4 sm:p-6 lg:p-8 min-w-0 max-w-full">
+        <!-- Breadcrumb jika bukan dashboard -->
         {activeTipe && (
-          <div class="flex items-center gap-1.5 text-[14px] text-slate-500 overflow-x-auto whitespace-nowrap">
+          <nav aria-label="Breadcrumb Admin" class="mb-5 flex items-center gap-2 text-small text-slate-500 font-medium">
             <a href="/admin" class="hover:text-amber-700 transition">Admin</a>
             <span>/</span>
-            <span class="text-slate-800 font-bold">{title}</span>
-          </div>
+            <span class="text-slate-800 font-bold truncate">{title}</span>
+          </nav>
         )}
-      </div>
-    </nav>
 
-    <!-- Konten Utama Admin -->
-    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-      <slot csrfToken={csrfToken} session={session} />
-    </main>
+        <slot csrfToken={csrfToken} session={session} />
+      </main>
 
-    <!-- Footer Admin -->
+    </div>
+
+    <!-- Footer Admin Ramah Awam -->
     <footer class="border-t border-slate-200 bg-white py-4 text-center text-[15px] text-slate-500">
-      <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <span>Sistem Kelola Konten &bull; PAUD Sinar Kasih (Kota Kupang)</span>
-        <span class="text-[13px] text-slate-400">Cloudflare Workers &amp; D1 Database SSR</span>
+      <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>Sistem Administrasi Website &bull; PAUD Sinar Kasih (Kota Kupang)</span>
+        <span class="text-[13px] text-slate-400">Perubahan data langsung tampil di website</span>
       </div>
     </footer>
   </body>

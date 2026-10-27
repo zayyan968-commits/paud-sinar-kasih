@@ -77,10 +77,10 @@ if (!kegiatan) {
 
         <!-- Deskripsi Kegiatan HANYA jika ada -->
         {kegiatan.deskripsi && (
-          <div class="pt-2 max-w-3xl">
-            <p class="text-copy text-slate-700 leading-relaxed">
-              {kegiatan.deskripsi}
-            </p>
+          <div class="pt-3 max-w-3xl space-y-4 text-copy text-slate-700 leading-relaxed">
+            {kegiatan.deskripsi.split(/\n\s*\n/).map((paragraf: string) => (<p class="leading-relaxed">{paragraf.trim()}</p>))}
+
+
           </div>
         )}
       </div>
@@ -126,6 +126,7 @@ if (!kegiatan) {
             <p class="text-small text-slate-700 leading-relaxed font-medium">
               {f.keterangan}
             </p>
+
             <div class="pt-3 mt-3 border-t border-slate-100 text-small text-slate-400 font-mono">
               Foto {index + 1} dari {kegiatan.foto.length}
             </div>

@@ -96,7 +96,7 @@ function getKategoriModul(tipe: string): "identitas" | "akademik" | "dokumentasi
           Pusat Pengelolaan Konten &amp; Pendaftaran
         </h1>
         <p class="text-[15px] sm:text-copy text-slate-600 leading-relaxed">
-          Semua pembaruan data tersimpan di basis data Cloudflare D1 dan langsung terefleksi ke website publik secara instan tanpa perlu proses build ulang.
+          Semua pembaruan data langsung tampil di website sekolah secara otomatis setelah Anda menyimpan perubahan.
         </p>
       </div>
 
@@ -131,7 +131,7 @@ function getKategoriModul(tipe: string): "identitas" | "akademik" | "dokumentasi
       <div class="flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
         <h2 id="heading-pendaftaran" class="text-subtitle font-bold text-[#0F172A]">
-          Status Pendaftaran &amp; Penyimpanan Media
+          Ringkasan Penerimaan Murid &amp; Konten Sekolah
         </h2>
       </div>
       <a
@@ -213,7 +213,7 @@ function getKategoriModul(tipe: string): "identitas" | "akademik" | "dokumentasi
               Total Pendaftar
             </span>
             <span class="text-small font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
-              D1 DB
+              Calon Murid
             </span>
           </div>
 
@@ -273,31 +273,31 @@ function getKategoriModul(tipe: string): "identitas" | "akademik" | "dokumentasi
         </div>
       </div>
 
-      <!-- Kartu 4: Penyimpanan Media Foto D1 -->
+      <!-- Kartu 4: Data Guru & Pendidik -->
       <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs flex flex-col justify-between hover:border-amber-300 transition duration-200">
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <span class="text-[13px] font-bold text-slate-500 uppercase tracking-wider">
-              Media D1 Storage
+              Pendidik &amp; Staf
             </span>
             <span class="text-small font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-              WebP
+              Aktif
             </span>
           </div>
 
           <div>
-            <div class="text-[24px] font-extrabold text-slate-900 leading-tight">
-              {mediaStats.formattedSize}
+            <div class="text-[32px] font-extrabold text-slate-900 leading-none">
+              {countMap["guru"] || 0}
             </div>
             <p class="text-[14px] text-slate-600 mt-1">
-              {mediaStats.totalFoto} foto tersimpan &bull; Rute /media/*
+              Pendidik terdaftar di profil sekolah
             </p>
           </div>
         </div>
 
         <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-small text-slate-500">
-          <span>Cache Publik Aktif</span>
-          <span class="text-emerald-700 font-bold">100% Bebas Biaya</span>
+          <a href="/admin/guru" class="font-bold text-amber-700 hover:text-amber-800 flex items-center justify-between w-full"><span>Kelola data guru</span><span>&rarr;</span></a>
+
         </div>
       </div>
 
