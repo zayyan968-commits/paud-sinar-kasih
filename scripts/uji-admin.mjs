@@ -1034,7 +1034,49 @@ async function runTestSuite() {
     // 6.3 Bebas dari modal popup yang mengunci layar (dialog fixed inset-0)
     uji("Antarmuka koleksi tidak menggunakan dialog pop-up yang mengunci layar", !htmlAdmin.includes("<dialog") && !htmlAdmin.includes("modal-backdrop"));
 
-    // 6.4 Kebersihan log dari kata sandi dan rahasia
+    // 6.4 Sidebar tetap (sticky) dan bersih dari kartu modul di bawah
+    uji("Sidebar admin menggunakan class sticky top-16 dan overflow-y-auto", htmlAdmin.includes("sticky top-16") && htmlAdmin.includes("overflow-y-auto"));
+    uji("Halaman /admin tidak lagi menampilkan kartu 'Modul Konten Website'", !htmlAdmin.includes("heading-konten") && !htmlAdmin.includes("Modul Konten Website"));
+
+    // 6.5 Verifikasi seluruh tautan Sidebar kiri menghasilkan HTTP 200
+    const sidebarUrls = [
+      "/admin",
+      "/admin/pendaftar",
+      "/admin/pengaturan",
+      "/admin/kegiatan",
+      "/admin/guru",
+      "/admin/programBelajar",
+      "/admin/programKegiatan",
+      "/admin/keunggulan",
+      "/admin/fasilitas",
+      "/admin/profilSekolah",
+      "/admin/kepala-sekolah",
+      "/admin/visiMisi",
+      "/admin/faq",
+      "/admin/kontak",
+    ];
+
+    let semuaSidebarOk = true;
+    for (const urlPath of sidebarUrls) {
+      const res = await fetch(`${BASE_URL}${urlPath}`, {
+        headers: { Cookie: sessionCookie },
+        redirect: "follow",
+      });
+      if (res.status !== 200) {
+        semuaSidebarOk = false;
+        console.error(`[GAGAL LINK SIDEBAR] ${urlPath} menghasilkan status HTTP ${res.status}`);
+      }
+    }
+    uji("Seluruh tautan menu Sidebar kiri valid dan merespons HTTP 200", semuaSidebarOk);
+
+    // 6.6 Verifikasi tombol melayang WhatsApp publik berbentuk kapsul memanjang dengan logo & teks jelas
+    const resPublicHome = await fetch(`${BASE_URL}/`, { redirect: "follow" });
+    const htmlPublicHome = await resPublicHome.text();
+    const hasWaCapsule = htmlPublicHome.includes("rounded-full") && htmlPublicHome.includes("px-4 py-3") && htmlPublicHome.includes("WhatsApp");
+    const hasWaSvg = htmlPublicHome.includes("M.057 24l1.687-6.163");
+    uji("Tombol WhatsApp publik berbentuk kapsul memanjang dengan logo resmi dan teks WhatsApp jelas", resPublicHome.status === 200 && hasWaCapsule && hasWaSvg);
+
+    // 6.7 Kebersihan log dari kata sandi dan rahasia
     const serverLogs = emulator.getLogs();
     uji("Kata sandi admin TIDAK pernah bocor ke log console emulator", !serverLogs.includes(adminRahasia));
     uji("Kunci sesi SESI_KUNCI TIDAK pernah bocor ke log console emulator", !serverLogs.includes(sesiKunci));

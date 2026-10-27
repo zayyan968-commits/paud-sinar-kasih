@@ -1,4 +1,447 @@
 ---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { getDb } from "../../lib/konten";
+
 export const prerender = false;
-return Astro.redirect("/admin/profilSekolah/profilSekolah#field-sambutan");
+
+const db = await getDb();
+const row = await db.prepare("SELECT data FROM konten WHERE id = ?").bind("profilSekolah").first();
+
+let profilData: any = {};
+if (row) {
+  try {
+    profilData = JSON.parse(row.data as string);
+  } catch {}
+}
+
+const sambutan = profilData.sambutan || {
+  nama: profilData.kepalaSekolah?.nama || "Renier More Lenda, S.Pd",
+  foto: profilData.kepalaSekolah?.foto || { sumber: "berkas", path: "/images/foto-sambutan-kepala.webp" },
+  isi: "Selamat datang di PAUD Sinar Kasih. Kami berkomitmen mendidik setiap anak dalam kasih Kristus, menumbuhkan karakter yang takut akan Tuhan, mandiri, cerdas, dan penuh sukacita.",
+};
+
+const session = (Astro.locals as any)?.session;
+const csrfToken = session?.csrf_token || "";
+
+const berkasStatisList = [
+  "/images/foto-sambutan-kepala.webp",
+  "/images/guru/renier-more-lenda.webp",
+  "/placeholders/placeholder-kepala-sekolah.svg",
+  "/placeholders/placeholder-foto-guru.svg",
+];
 ---
+
+<AdminLayout title="Sambutan Kepala Sekolah" activeTipe="profilSekolah">
+  <div class="max-w-4xl mx-auto space-y-6">
+    <!-- Header Halaman -->
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Halaman Depan Website
+          </span>
+        </div>
+        <h1 class="text-[20px] sm:text-[24px] font-bold text-[#0F172A] tracking-tight">
+          Sambutan Kepala Sekolah
+        </h1>
+        <p class="text-[15px] text-slate-600 mt-0.5">
+          Kelola foto, nama kepala sekolah, dan teks sambutan resmi yang tampil langsung di Beranda website.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a
+          href="/#sambutan"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center text-[15px] font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-xl border border-slate-200/80 transition"
+        >
+          <span>Lihat di Beranda &nearr;</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Alert Sukses Tersimpan -->
+    <div id="sukses-alert" class="hidden mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl" role="alert">
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span class="text-emerald-700 font-bold text-lg">&check;</span>
+          <span class="text-[15px] font-semibold text-emerald-900" id="sukses-pesan">
+            Perubahan sambutan kepala sekolah berhasil disimpan.
+          </span>
+        </div>
+        <a
+          href="/#sambutan"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[14px] font-bold text-emerald-800 hover:text-emerald-950 underline underline-offset-2 flex-shrink-0"
+        >
+          Lihat di website &nearr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Alert Galat Validasi -->
+    <div id="galat-alert" class="hidden mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-[15px] text-red-800" role="alert">
+      <div class="font-semibold mb-1" id="galat-judul">Data belum dapat disimpan.</div>
+      <div id="galat-pesan" class="text-[14px]"></div>
+    </div>
+
+    <!-- Formulir Sambutan Kepala Sekolah -->
+    <form id="form-sambutan" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-2xs space-y-6" novalidate>
+      <input type="hidden" name="_csrf" id="form-csrf" value={csrfToken} />
+
+      <!-- Field 1: Nama Kepala Sekolah -->
+      <div class="space-y-1.5">
+        <label for="sambutan-nama" class="block text-[15px] font-semibold text-slate-800">
+          Nama Kepala Sekolah / Pemberi Sambutan <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          id="sambutan-nama"
+          name="nama"
+          value={sambutan.nama || ""}
+          maxlength="100"
+          required
+          placeholder="Contoh: Renier More Lenda, S.Pd"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+        />
+        <p class="text-[13px] text-slate-500">Nama lengkap beserta gelar akademik kepala sekolah.</p>
+      </div>
+
+      <!-- Field 2: Foto Sambutan Kepala Sekolah -->
+      <div class="space-y-3 pt-2 border-t border-slate-100">
+        <label class="block text-[15px] font-semibold text-slate-800">
+          Foto Kepala Sekolah (Tampil di Beranda) <span class="text-red-500">*</span>
+        </label>
+
+        <!-- Pratinjau Foto -->
+        <div class="flex items-center gap-4 p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+          <img
+            id="preview-sambutan-foto"
+            src={sambutan.foto?.path || sambutan.foto?.url || "/images/foto-sambutan-kepala.webp"}
+            alt="Pratinjau Foto Sambutan"
+            class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-slate-200 bg-white shrink-0 shadow-xs"
+          />
+          <div class="text-[14px] space-y-1">
+            <div class="font-bold text-slate-800">Foto Resmi Sambutan</div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Foto ini ditampilkan berdampingan dengan kutipan sambutan pada halaman utama sekolah.
+            </p>
+          </div>
+        </div>
+
+        <!-- Pilihan Berkas / Unggah -->
+        <div class="space-y-3 pt-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">
+              1. Unggah Foto Baru dari HP / Komputer (JPG, PNG, WebP):
+            </label>
+            <input
+              type="file"
+              id="file-sambutan-foto"
+              accept="image/jpeg,image/png,image/webp"
+              class="block w-full text-[14px] text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[14px] file:font-semibold file:bg-[#0F172A] file:text-white hover:file:bg-slate-800 cursor-pointer"
+            />
+            <div id="status-sambutan-foto" class="text-xs text-amber-800 font-medium mt-1 hidden"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">
+              2. Atau Pilih Berkas Foto yang Tersedia di Situs:
+            </label>
+            <select
+              id="select-sambutan-foto"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-slate-900 text-[14px] bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+            >
+              <option value="">-- Tetap Gunakan Gambar Saat Ini --</option>
+              {berkasStatisList.map((p) => (
+                <option value={p} selected={sambutan.foto?.path === p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <input
+            type="hidden"
+            id="hidden-sambutan-foto"
+            value={JSON.stringify(sambutan.foto || { sumber: "berkas", path: "/images/foto-sambutan-kepala.webp" })}
+          />
+        </div>
+      </div>
+
+      <!-- Field 3: Teks Sambutan -->
+      <div class="space-y-1.5 pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between">
+          <label for="sambutan-isi" class="block text-[15px] font-semibold text-slate-800">
+            Isi Teks Sambutan Kepala Sekolah <span class="text-red-500">*</span>
+          </label>
+          <span class="text-[13px] text-slate-400" id="karakter-hitung">
+            Maks: 1500 karakter
+          </span>
+        </div>
+        <textarea
+          id="sambutan-isi"
+          name="isi"
+          rows="7"
+          maxlength="1500"
+          required
+          placeholder="Tuliskan kata sambutan kepala sekolah untuk menyambut para orang tua dan calon murid baru..."
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 leading-relaxed"
+        >{sambutan.isi || ""}</textarea>
+        <p class="text-[13px] text-slate-500">
+          Teks sambutan ini dibaca pertama kali oleh calon orang tua murid saat membuka website sekolah.
+        </p>
+      </div>
+
+      <!-- Tombol Aksi Simpan -->
+      <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <a
+          href="/admin"
+          class="text-[15px] font-medium text-slate-600 hover:text-slate-900 transition"
+        >
+          &larr; Kembali ke Beranda Admin
+        </a>
+
+        <button
+          type="submit"
+          id="btn-simpan-sambutan"
+          class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-[15px] shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span id="btn-text">Simpan Sambutan Kepala Sekolah</span>
+          <span id="btn-loading" class="hidden">Menyimpan...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</AdminLayout>
+
+<script>
+  function initSambutanForm() {
+    const form = document.getElementById("form-sambutan") as HTMLFormElement | null;
+    if (!form) return;
+
+    const namaInput = document.getElementById("sambutan-nama") as HTMLInputElement | null;
+    const isiInput = document.getElementById("sambutan-isi") as HTMLTextAreaElement | null;
+    const fileInput = document.getElementById("file-sambutan-foto") as HTMLInputElement | null;
+    const selectFile = document.getElementById("select-sambutan-foto") as HTMLSelectElement | null;
+    const previewImg = document.getElementById("preview-sambutan-foto") as HTMLImageElement | null;
+    const hiddenFoto = document.getElementById("hidden-sambutan-foto") as HTMLInputElement | null;
+    const statusUpload = document.getElementById("status-sambutan-foto");
+    const csrfInput = document.getElementById("form-csrf") as HTMLInputElement | null;
+    const btnSimpan = document.getElementById("btn-simpan-sambutan") as HTMLButtonElement | null;
+    const btnText = document.getElementById("btn-text");
+    const btnLoading = document.getElementById("btn-loading");
+    const suksesAlert = document.getElementById("sukses-alert");
+    const galatAlert = document.getElementById("galat-alert");
+    const galatPesan = document.getElementById("galat-pesan");
+
+    // Tangani pemilihan berkas statis yang sudah ada
+    selectFile?.addEventListener("change", () => {
+      const val = selectFile.value;
+      if (val && previewImg && hiddenFoto) {
+        previewImg.src = val;
+        hiddenFoto.value = JSON.stringify({ sumber: "berkas", path: val });
+        if (statusUpload) {
+          statusUpload.classList.remove("hidden");
+          statusUpload.textContent = `Foto dipilih: ${val}`;
+        }
+      }
+    });
+
+    // Helper kompresi gambar ke WebP
+    async function compressImageToWebp(file: File, maxDim: number, quality: number): Promise<string> {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > height) {
+              if (width > maxDim) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              }
+            } else {
+              if (height > maxDim) {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return reject(new Error("Canvas tidak didukung"));
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/webp", quality);
+            const base64 = dataUrl.split(",")[1];
+            resolve(base64);
+          };
+          img.onerror = () => reject(new Error("Berkas gambar tidak valid"));
+          img.src = e.target?.result as string;
+        };
+        reader.onerror = () => reject(new Error("Gagal membaca berkas"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Tangani upload foto dari komputer/HP
+    fileInput?.addEventListener("change", async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+
+      if (statusUpload) {
+        statusUpload.classList.remove("hidden");
+        statusUpload.textContent = "Mengoptimalkan dan mengunggah foto...";
+      }
+
+      try {
+        const besarBase64 = await compressImageToWebp(file, 1200, 0.82);
+        const kecilBase64 = await compressImageToWebp(file, 400, 0.78);
+        const mediaId = `foto_sambutan_${Date.now()}`;
+
+        const res = await fetch("/api/admin/media", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfInput?.value || "",
+          },
+          body: JSON.stringify({
+            id: mediaId,
+            besarBase64,
+            kecilBase64,
+            _csrf: csrfInput?.value || "",
+          }),
+        });
+
+        const json = await res.json();
+        if (res.ok && json.ok) {
+          const mediaPath = `/media/${mediaId}`;
+          if (previewImg) previewImg.src = mediaPath;
+          if (hiddenFoto) {
+            hiddenFoto.value = JSON.stringify({
+              sumber: "media",
+              id: mediaId,
+              path: mediaPath,
+            });
+          }
+          if (statusUpload) {
+            statusUpload.textContent = "Foto baru berhasil diunggah!";
+          }
+        } else {
+          throw new Error(json.pesan || "Gagal mengunggah foto.");
+        }
+      } catch (err: any) {
+        if (statusUpload) {
+          statusUpload.textContent = `Gagal unggah foto: ${err.message}`;
+        }
+      }
+    });
+
+    // Tangani simpan form sambutan
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      suksesAlert?.classList.add("hidden");
+      galatAlert?.classList.add("hidden");
+
+      const nama = namaInput?.value.trim() || "";
+      const isi = isiInput?.value.trim() || "";
+
+      if (!nama) {
+        if (galatAlert && galatPesan) {
+          galatAlert.classList.remove("hidden");
+          galatPesan.textContent = "Nama kepala sekolah wajib diisi.";
+        }
+        namaInput?.focus();
+        return;
+      }
+
+      if (!isi) {
+        if (galatAlert && galatPesan) {
+          galatAlert.classList.remove("hidden");
+          galatPesan.textContent = "Isi teks sambutan wajib diisi.";
+        }
+        isiInput?.focus();
+        return;
+      }
+
+      let fotoObj = { sumber: "berkas", path: "/images/foto-sambutan-kepala.webp" };
+      try {
+        if (hiddenFoto?.value) {
+          fotoObj = JSON.parse(hiddenFoto.value);
+        }
+      } catch {}
+
+      // Tampilkan status loading
+      if (btnSimpan) btnSimpan.disabled = true;
+      btnText?.classList.add("hidden");
+      btnLoading?.classList.remove("hidden");
+
+      try {
+        // Ambil data profilSekolah terkini dari API
+        const getRes = await fetch("/api/admin/konten?tipe=profilSekolah&id=profilSekolah");
+        let fullData: any = {};
+        if (getRes.ok) {
+          const getJson = await getRes.json();
+          fullData = getJson.entri?.data || {};
+        }
+
+        // Perbarui field sambutan dan sinkronkan kepalaSekolah
+        fullData.sambutan = {
+          nama,
+          foto: fotoObj,
+          isi,
+        };
+
+        if (!fullData.kepalaSekolah) {
+          fullData.kepalaSekolah = { nama, foto: fotoObj };
+        } else {
+          fullData.kepalaSekolah.nama = nama;
+        }
+
+        const postRes = await fetch("/api/admin/konten", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": csrfInput?.value || "",
+          },
+          body: JSON.stringify({
+            tipe: "profilSekolah",
+            id: "profilSekolah",
+            data: fullData,
+            _csrf: csrfInput?.value || "",
+          }),
+        });
+
+        const postJson = await postRes.json();
+        if (postRes.ok && postJson.ok) {
+          suksesAlert?.classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          throw new Error(postJson.pesan || "Terjadi kesalahan saat menyimpan data.");
+        }
+      } catch (err: any) {
+        if (galatAlert && galatPesan) {
+          galatAlert.classList.remove("hidden");
+          galatPesan.textContent = err.message || "Gagal menyimpan perubahan sambutan.";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      } finally {
+        if (btnSimpan) btnSimpan.disabled = false;
+        btnText?.classList.remove("hidden");
+        btnLoading?.classList.add("hidden");
+      }
+    });
+  }
+
+  document.addEventListener("astro:page-load", initSambutanForm);
+  if (document.readyState !== "loading") {
+    initSambutanForm();
+  } else {
+    document.addEventListener("DOMContentLoaded", initSambutanForm);
+  }
+</script>

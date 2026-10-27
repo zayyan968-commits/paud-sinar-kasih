@@ -1,8 +1,6 @@
 ---
 import AdminLayout from "../../layouts/AdminLayout.astro";
 import { getDb } from "../../lib/konten";
-import { getMediaStorageStats } from "../../lib/media";
-import { KONTEN_DEFINISI } from "../../konten/skema";
 import {
   getPengaturanPendaftaran,
   isJendelaPendaftaranBuka,
@@ -14,7 +12,7 @@ export const prerender = false;
 
 const db = await getDb();
 
-// Ambil jumlah entri tiap jenis konten
+// Ambil jumlah entri tiap jenis konten untuk metrik
 const countsQuery = await db
   .prepare("SELECT tipe, COUNT(*) as count FROM konten GROUP BY tipe")
   .all();
@@ -24,53 +22,12 @@ for (const row of (countsQuery?.results as any[]) || []) {
   countMap[row.tipe] = Number(row.count || 0);
 }
 
-// Ambil statistik media D1
-const mediaStats = await getMediaStorageStats(db);
-
 // Ambil status & ringkasan pendaftaran murid
 const pengaturan = await getPengaturanPendaftaran(db);
 const jendela = isJendelaPendaftaranBuka(pengaturan);
 const pendaftarData = await getPendaftarList(db, { limit: 1 });
 const { statusCounts } = pendaftarData;
 const nowWita = getNowWita();
-
-function getTautanAdmin(tipe: string, tunggal: boolean): string {
-  if (tunggal) {
-    return `/admin/${tipe}/${tipe}`;
-  }
-  return `/admin/${tipe}`;
-}
-
-function getTautanSitus(tipe: string): string {
-  switch (tipe) {
-    case "visiMisi":
-      return "/visi-misi";
-    case "guru":
-      return "/guru";
-    case "profilSekolah":
-      return "/profil";
-    case "fasilitas":
-      return "/profil#fasilitas";
-    case "programBelajar":
-    case "programKegiatan":
-      return "/program";
-    case "keunggulan":
-      return "/#keunggulan";
-    case "kontak":
-      return "/kontak";
-    case "kegiatan":
-      return "/kegiatan";
-    default:
-      return "/";
-  }
-}
-
-// Helper pengelompokan modul untuk tab interaktif
-function getKategoriModul(tipe: string): "identitas" | "akademik" | "dokumentasi" {
-  if (["profilSekolah", "visiMisi", "keunggulan"].includes(tipe)) return "identitas";
-  if (["programBelajar", "programKegiatan", "guru"].includes(tipe)) return "akademik";
-  return "dokumentasi";
-}
 ---
 
 <AdminLayout title="Dashboard" activeNav="dashboard">
@@ -125,8 +82,8 @@ function getKategoriModul(tipe: string): "identitas" | "akademik" | "dokumentasi
     </div>
   </div>
 
-  <!-- Widget Statistik Pendaftaran & Media D1 -->
-  <section class="mb-10 space-y-4" aria-labelledby="heading-pendaftaran">
+  <!-- Widget Statistik Pendaftaran & Ringkasan Konten -->
+  <section class="mb-8 space-y-4" aria-labelledby="heading-pendaftaran">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
@@ -297,209 +254,10 @@ function getKategoriModul(tipe: string): "identitas" | "akademik" | "dokumentasi
 
         <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-small text-slate-500">
           <a href="/admin/guru" class="font-bold text-amber-700 hover:text-amber-800 flex items-center justify-between w-full"><span>Kelola data guru</span><span>&rarr;</span></a>
-
         </div>
       </div>
 
     </div>
-  </section>
-
-  <!-- Bagian 9 Modul Konten Website dengan Pencarian & Filter Kategori Interaktif -->
-  <section class="space-y-6" aria-labelledby="heading-konten">
-    
-    <!-- Header Bagian Konten & Bilah Kontrol Interaktif -->
-    <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 id="heading-konten" class="text-subtitle font-bold text-[#0F172A]">
-            Modul Konten Website ({KONTEN_DEFINISI.length} Modul)
-          </h2>
-          <p class="text-small text-slate-500 mt-0.5">
-            Kelola teks, foto, dan informasi sekolah yang tampil pada halaman publik.
-          </p>
-        </div>
-
-        <!-- Input Pencarian Modul Cepat -->
-        <div class="relative w-full sm:w-72">
-          <input
-            type="search"
-            id="modul-search-input"
-            placeholder="Cari modul konten..."
-            class="w-full px-4 py-2 pl-9 rounded-xl border border-slate-200 text-small text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100 transition"
-          />
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </div>
-      </div>
-
-      <!-- Filter Kategori Modul Interaktif -->
-      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100" id="modul-filter-tabs">
-        <button
-          type="button"
-          data-modul-tab="semua"
-          class="modul-tab-btn active px-3.5 py-1.5 rounded-xl text-small font-bold transition cursor-pointer bg-amber-500 text-white shadow-2xs"
-        >
-          Semua Modul ({KONTEN_DEFINISI.length})
-        </button>
-        <button
-          type="button"
-          data-modul-tab="identitas"
-          class="modul-tab-btn px-3.5 py-1.5 rounded-xl text-small font-bold transition cursor-pointer bg-slate-50 text-slate-700 hover:bg-amber-50 border border-slate-200"
-        >
-          Identitas &amp; Profil (3)
-        </button>
-        <button
-          type="button"
-          data-modul-tab="akademik"
-          class="modul-tab-btn px-3.5 py-1.5 rounded-xl text-small font-bold transition cursor-pointer bg-slate-50 text-slate-700 hover:bg-amber-50 border border-slate-200"
-        >
-          Akademik &amp; Guru (3)
-        </button>
-        <button
-          type="button"
-          data-modul-tab="dokumentasi"
-          class="modul-tab-btn px-3.5 py-1.5 rounded-xl text-small font-bold transition cursor-pointer bg-slate-50 text-slate-700 hover:bg-amber-50 border border-slate-200"
-        >
-          Dokumentasi &amp; Kontak (3)
-        </button>
-      </div>
-    </div>
-
-    <!-- Grid Kartu Modul Konten Seragam -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="modul-cards-grid">
-      {KONTEN_DEFINISI.map((item, index) => {
-        const jumlah = countMap[item.tipe] || 0;
-        const targetUrl = getTautanAdmin(item.tipe, item.tunggal);
-        const situsUrl = getTautanSitus(item.tipe);
-        const kategori = getKategoriModul(item.tipe);
-
-        return (
-          <div
-            data-modul-card
-            data-kategori={kategori}
-            data-search-text={`${item.label} ${item.deskripsi} ${item.tipe}`.toLowerCase()}
-            class="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col justify-between h-full hover:border-amber-300 hover:shadow-md transition-all duration-200 group"
-          >
-            <div>
-              <!-- Baris Atas: Nomor Prioritas & Tipe Data -->
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="text-[13px] font-bold text-amber-800 bg-amber-50 border border-amber-200/70 px-2.5 py-0.5 rounded-md">
-                  Prioritas {index + 1}
-                </span>
-                <span class="text-[14px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md">
-                  {item.tunggal ? "Data Tunggal" : `${jumlah} entri`}
-                </span>
-              </div>
-
-              <!-- Judul Modul -->
-              <h3 class="text-subtitle font-bold text-slate-900 group-hover:text-amber-800 transition-colors mb-2">
-                {item.label}
-              </h3>
-
-              <!-- Deskripsi Ringkas -->
-              <p class="text-[15px] text-slate-600 leading-relaxed mb-4">
-                {item.deskripsi}
-              </p>
-            </div>
-
-            <!-- Tombol Aksi di Bawah Kartu -->
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2 mt-auto">
-              <a
-                href={situsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-[14px] text-slate-500 hover:text-slate-800 underline underline-offset-2 flex items-center gap-1"
-              >
-                <span>Lihat di situs</span>
-                <span aria-hidden="true">&nearr;</span>
-              </a>
-
-              <a
-                href={targetUrl}
-                class="inline-flex items-center gap-1.5 text-small font-bold text-white bg-[#0F172A] hover:bg-amber-600 px-4 py-2 rounded-xl shadow-xs transition-colors"
-              >
-                <span>{item.tunggal ? "Ubah Data" : "Buka Daftar"}</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-
-    <!-- State Kosong jika Pencarian Modul Tidak Ditemukan -->
-    <div id="empty-modul-state" class="hidden p-8 rounded-2xl bg-white border border-slate-200 text-center space-y-2">
-      <h3 class="text-subtitle font-bold text-slate-900">Modul Tidak Ditemukan</h3>
-      <p class="text-small text-slate-500">
-        Tidak ada modul konten yang cocok dengan kata kunci pencarian Anda.
-      </p>
-    </div>
-
   </section>
 
 </AdminLayout>
-
-<script>
-  function initAdminDashboardInteractions() {
-    const searchInput = document.getElementById("modul-search-input") as HTMLInputElement | null;
-    const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".modul-tab-btn"));
-    const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-modul-card]"));
-    const emptyState = document.getElementById("empty-modul-state");
-
-    let activeTab = "semua";
-
-    function filterModuls() {
-      const query = (searchInput?.value || "").toLowerCase().trim();
-      let visible = 0;
-
-      cards.forEach((card) => {
-        const kat = card.getAttribute("data-kategori") || "";
-        const text = card.getAttribute("data-search-text") || "";
-
-        const matchTab = activeTab === "semua" || activeTab === kat;
-        const matchQuery = !query || text.includes(query);
-
-        if (matchTab && matchQuery) {
-          card.classList.remove("hidden");
-          visible++;
-        } else {
-          card.classList.add("hidden");
-        }
-      });
-
-      if (visible === 0) {
-        emptyState?.classList.remove("hidden");
-      } else {
-        emptyState?.classList.add("hidden");
-      }
-    }
-
-    tabBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tab = btn.getAttribute("data-modul-tab") || "semua";
-        activeTab = tab;
-
-        tabBtns.forEach((b) => {
-          b.classList.remove("active", "bg-amber-500", "text-white", "shadow-2xs");
-          b.classList.add("bg-slate-50", "text-slate-700", "border", "border-slate-200");
-        });
-
-        btn.classList.add("active", "bg-amber-500", "text-white", "shadow-2xs");
-        btn.classList.remove("bg-slate-50", "text-slate-700", "border-slate-200");
-
-        filterModuls();
-      });
-    });
-
-    searchInput?.addEventListener("input", filterModuls);
-  }
-
-  document.addEventListener("astro:page-load", initAdminDashboardInteractions);
-  if (document.readyState !== "loading") {
-    initAdminDashboardInteractions();
-  } else {
-    document.addEventListener("DOMContentLoaded", initAdminDashboardInteractions);
-  }
-</script>
