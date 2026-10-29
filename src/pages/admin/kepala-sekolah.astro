@@ -31,7 +31,7 @@ const berkasStatisList = [
 ];
 ---
 
-<AdminLayout title="Sambutan Kepala Sekolah" activeTipe="profilSekolah">
+<AdminLayout title="Sambutan Kepala Sekolah">
   <div class="max-w-4xl mx-auto space-y-6">
     <!-- Header Halaman -->
     <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
@@ -50,7 +50,13 @@ const berkasStatisList = [
         </p>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <a
+          href="/admin/profilSekolah/profilSekolah#sambutan-kepala-sekolah"
+          class="inline-flex items-center text-[15px] font-semibold text-amber-800 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 px-3.5 py-1.5 rounded-xl border border-amber-200 transition"
+        >
+          <span>Form Profil Lengkap &rarr;</span>
+        </a>
         <a
           href="/#sambutan"
           target="_blank"
