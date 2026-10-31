@@ -273,10 +273,10 @@ const menuIsiWebsite = [
                   href={item.href}
                   data-sidebar-link
                   aria-current={item.active ? "page" : undefined}
-                  class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] transition-colors duration-150 select-none ${
+                  class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
                     item.active
-                      ? "active bg-gradient-to-b from-amber-500 to-amber-600 text-white font-bold shadow-sm shadow-amber-500/25 border border-amber-400/40"
-                      : "text-slate-700 hover:text-slate-900 font-medium"
+                      ? "active bg-gradient-to-b from-amber-500 to-amber-600 text-white font-bold shadow-sm shadow-amber-500/25 border-amber-400/40"
+                      : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
                   }`}
                 >
                   <span class="flex items-center gap-3 w-full">
@@ -299,10 +299,10 @@ const menuIsiWebsite = [
                   href={item.href}
                   data-sidebar-link
                   aria-current={item.active ? "page" : undefined}
-                  class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] transition-colors duration-150 select-none ${
+                  class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
                     item.active
-                      ? "active bg-gradient-to-b from-amber-500 to-amber-600 text-white font-bold shadow-sm shadow-amber-500/25 border border-amber-400/40"
-                      : "text-slate-700 hover:text-slate-900 font-medium"
+                      ? "active bg-gradient-to-b from-amber-500 to-amber-600 text-white font-bold shadow-sm shadow-amber-500/25 border-amber-400/40"
+                      : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
                   }`}
                 >
                   <span class="flex items-center gap-3 w-full">
@@ -376,16 +376,21 @@ const menuIsiWebsite = [
                     inset 0 1px 0 rgba(255, 255, 255, 0.4);
         opacity: 0;
         transform: translate3d(0, 0, 0);
+        transition: opacity 150ms ease;
+        will-change: transform, width, height, opacity;
+      }
+
+      /* Kelas transisi aktif hanya saat meluncur antar menu */
+      #sidebar-hover-pill.is-sliding {
         transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
                     width 200ms cubic-bezier(0.22, 1, 0.36, 1),
                     height 200ms cubic-bezier(0.22, 1, 0.36, 1),
                     opacity 150ms ease;
-        will-change: transform, width, height, opacity;
       }
 
-      /* Efek tekan halus pada tautan navigasi */
+      /* Efek tekan halus dan stabil tanpa jitter teks */
       .sidebar-nav-link:active {
-        transform: translateY(1px);
+        opacity: 0.85;
       }
 
       /* Kepatuhan preferensi aksesibilitas gerakan (Reduced Motion) */
@@ -395,7 +400,6 @@ const menuIsiWebsite = [
         }
         .sidebar-nav-link {
           transition: none !important;
-          transform: none !important;
         }
       }
     </style>
@@ -405,70 +409,76 @@ const menuIsiWebsite = [
       function initAdminSidebar() {
         const nav = document.getElementById("admin-sidebar-nav");
         const hoverPill = document.getElementById("sidebar-hover-pill");
+        const aside = document.getElementById("admin-sidebar");
 
-        // 1. Sliding Hover Indicator Presisi & Pas di Tengah
-        if (nav && hoverPill) {
-          const links = nav.querySelectorAll<HTMLAnchorElement>("[data-sidebar-link]");
-          let isPillVisible = false;
+        if (!nav || !hoverPill) return;
 
-          links.forEach((link) => {
-            link.addEventListener("mouseenter", () => {
-              // Jika link aktif yang berlatar solid oranye disorot, sembunyikan pill bayangan
-              if (link.classList.contains("active")) {
-                hoverPill.style.opacity = "0";
-                isPillVisible = false;
-                return;
-              }
+        // Cegah inisialisasi ganda jika event DOMContentLoaded & astro:page-load terpanggil bersamaan
+        if (nav.dataset.sidebarReady === "true") return;
+        nav.dataset.sidebarReady = "true";
 
-              const navRect = nav.getBoundingClientRect();
-              const linkRect = link.getBoundingClientRect();
+        const links = nav.querySelectorAll<HTMLAnchorElement>("[data-sidebar-link]");
+        let isPillVisible = false;
 
-              // Hitung offset akurat relatif terhadap padding box kontainer nav
-              const left = linkRect.left - navRect.left - (nav.clientLeft || 0);
-              const top = linkRect.top - navRect.top - (nav.clientTop || 0);
-              const width = linkRect.width;
-              const height = linkRect.height;
+        function updatePillPosition(link: HTMLElement, animate: boolean) {
+          const navRect = nav.getBoundingClientRect();
+          const linkRect = link.getBoundingClientRect();
 
-              if (!isPillVisible) {
-                // Saat kursor pertama masuk, posisikan langsung tanpa animasi meluncur dari pojok
-                hoverPill.style.transition = "opacity 160ms ease";
-                hoverPill.style.transform = `translate3d(${left}px, ${top}px, 0)`;
-                hoverPill.style.width = `${width}px`;
-                hoverPill.style.height = `${height}px`;
-                void hoverPill.offsetHeight; // picu reflow browser
-                hoverPill.style.transition = "";
-                hoverPill.style.opacity = "1";
-                isPillVisible = true;
-              } else {
-                // Saat kursor bergerak meluncur antar menu, animasi sliding mulus aktif
-                hoverPill.style.transform = `translate3d(${left}px, ${top}px, 0)`;
-                hoverPill.style.width = `${width}px`;
-                hoverPill.style.height = `${height}px`;
-                hoverPill.style.opacity = "1";
-              }
-            });
-          });
+          const left = linkRect.left - navRect.left - (nav.clientLeft || 0);
+          const top = linkRect.top - navRect.top - (nav.clientTop || 0);
+          const width = linkRect.width;
+          const height = linkRect.height;
 
-          nav.addEventListener("mouseleave", () => {
-            hoverPill.style.opacity = "0";
-            isPillVisible = false;
-          });
+          if (animate) {
+            hoverPill.classList.add("is-sliding");
+          } else {
+            hoverPill.classList.remove("is-sliding");
+          }
 
-          window.addEventListener("resize", () => {
-            hoverPill.style.opacity = "0";
-            isPillVisible = false;
-          });
+          hoverPill.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+          hoverPill.style.width = `${width}px`;
+          hoverPill.style.height = `${height}px`;
+          hoverPill.style.opacity = "1";
+          isPillVisible = true;
         }
+
+        function hidePill() {
+          hoverPill.style.opacity = "0";
+          hoverPill.classList.remove("is-sliding");
+          isPillVisible = false;
+        }
+
+        links.forEach((link) => {
+          link.addEventListener("mouseenter", () => {
+            // Jika link aktif yang berlatar solid oranye disorot, sembunyikan pill bayangan
+            if (link.classList.contains("active")) {
+              hidePill();
+              return;
+            }
+
+            // Jika kursor baru pertama kali masuk, jangan animasi geser dari pojok (0,0), langsung posisikan dan fade in
+            updatePillPosition(link, isPillVisible);
+          });
+
+          // Saat diklik atau ditekan, sembunyikan pill agar tidak tertinggal atau tumpang-tindih saat navigasi/hash-change
+          link.addEventListener("pointerdown", hidePill);
+          link.addEventListener("click", hidePill);
+        });
+
+        nav.addEventListener("mouseleave", hidePill);
+        if (aside) aside.addEventListener("scroll", hidePill, { passive: true });
+        window.addEventListener("resize", hidePill);
 
         // 2. Sinkronisasi status aktif Sambutan Kepala Sekolah saat hash #sambutan-kepala-sekolah berubah
         function syncSambutanHash() {
           if (window.location.pathname.includes("profilSekolah")) {
+            hidePill();
             const isSambutan = window.location.hash === "#sambutan-kepala-sekolah";
             const profilLinks = document.querySelectorAll<HTMLAnchorElement>('a[data-sidebar-link][href*="/admin/profilSekolah"]:not([href*="#sambutan-kepala-sekolah"])');
             const sambutanLinks = document.querySelectorAll<HTMLAnchorElement>('a[data-sidebar-link][href*="#sambutan-kepala-sekolah"]');
 
             const activeClasses = ["active", "bg-gradient-to-b", "from-amber-500", "to-amber-600", "text-white", "font-bold", "shadow-sm", "shadow-amber-500/25", "border-amber-400/40"];
-            const inactiveClasses = ["text-slate-700", "hover:text-slate-900", "font-medium"];
+            const inactiveClasses = ["text-slate-700", "hover:text-slate-900", "font-medium", "border-transparent"];
 
             if (isSambutan) {
               profilLinks.forEach((l) => {
