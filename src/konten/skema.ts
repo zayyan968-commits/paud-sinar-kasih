@@ -502,7 +502,7 @@ export const KONTEN_DEFINISI: KontenDefinition[] = [
   {
     tipe: "programBelajar",
     label: "Program Belajar",
-    deskripsi: "Kelompok belajar (KB/TK), rentang usia, dan jadwal harian.",
+    deskripsi: "Kelompok belajar (KB), rentang usia, dan jadwal harian.",
     tunggal: true,
     defaultId: "programBelajar",
     fields: [
