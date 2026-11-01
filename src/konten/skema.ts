@@ -627,6 +627,12 @@ export function validateProfilSekolahDetailed(data: unknown): ValidationResult<P
     galat.naungan = "Lembaga naungan wajib diisi.";
   }
 
+  if (typeof d.tautanNaungan === "string" && d.tautanNaungan.trim()) {
+    let link = d.tautanNaungan.trim();
+    if (/^http:\/\//i.test(link)) link = link.replace(/^http:\/\//i, "https://");
+    if (!/^https:\/\//i.test(link)) link = `https://${link}`;
+    d.tautanNaungan = link;
+  }
   if (d.tautanNaungan && !isHttpsUrl(d.tautanNaungan)) {
     galat.tautanNaungan = "Tautan naungan wajib diawali https://";
   }
@@ -635,6 +641,12 @@ export function validateProfilSekolahDetailed(data: unknown): ValidationResult<P
     galat.npsn = "NPSN wajib 8 digit angka.";
   }
 
+  if (typeof d.tautanDapodik === "string" && d.tautanDapodik.trim()) {
+    let link = d.tautanDapodik.trim();
+    if (/^http:\/\//i.test(link)) link = link.replace(/^http:\/\//i, "https://");
+    if (!/^https:\/\//i.test(link)) link = `https://${link}`;
+    d.tautanDapodik = link;
+  }
   if (d.tautanDapodik && !isHttpsUrl(d.tautanDapodik)) {
     galat.tautanDapodik = "Tautan Dapodik wajib diawali https://";
   }
@@ -647,6 +659,12 @@ export function validateProfilSekolahDetailed(data: unknown): ValidationResult<P
     galat.tahunAkreditasi = "Tahun akreditasi wajib 4 digit angka.";
   }
 
+  if (typeof d.tautanAkreditasi === "string" && d.tautanAkreditasi.trim()) {
+    let link = d.tautanAkreditasi.trim();
+    if (/^http:\/\//i.test(link)) link = link.replace(/^http:\/\//i, "https://");
+    if (!/^https:\/\//i.test(link)) link = `https://${link}`;
+    d.tautanAkreditasi = link;
+  }
   if (d.tautanAkreditasi && !isHttpsUrl(d.tautanAkreditasi)) {
     galat.tautanAkreditasi = "Tautan akreditasi wajib diawali https://";
   }
@@ -753,6 +771,12 @@ export function validateKontakDetailed(data: unknown): ValidationResult<Kontak> 
     if (!d.alamat.kodePos) galat["alamat.kodePos"] = "Kode pos wajib diisi.";
   }
 
+  if (typeof d.tautanPeta === "string" && d.tautanPeta.trim()) {
+    let link = d.tautanPeta.trim();
+    if (/^http:\/\//i.test(link)) link = link.replace(/^http:\/\//i, "https://");
+    if (!/^https:\/\//i.test(link)) link = `https://${link}`;
+    d.tautanPeta = link;
+  }
   if (!d.tautanPeta || typeof d.tautanPeta !== "string" || !isHttpsUrl(d.tautanPeta)) {
     galat.tautanPeta = "Tautan Google Maps wajib diawali https://";
   }

@@ -178,6 +178,7 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
             class={`field-group border-b border-slate-100 pb-5 last:border-b-0 last:pb-0 scroll-mt-24 ${field.key === "sambutan" ? "p-4 bg-amber-50/40 rounded-2xl border border-amber-200/80 my-4" : ""}`}
             data-key={field.key}
             data-tipe={field.tipe}
+            data-wajib={field.wajib ? "true" : "false"}
           >
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <label for={`field-${field.key}`} class="block text-[15px] font-semibold text-slate-800">
@@ -948,12 +949,28 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
         });
 
         // Mode 3: Tautan Gambar Luar
-        externalInput?.addEventListener("input", () => {
-          const val = externalInput.value.trim();
-          if (val.startsWith("https://")) {
+        const updateExternalUrl = () => {
+          let val = externalInput.value.trim();
+          if (!val) {
+            const isWajib = box.closest(".field-group")?.getAttribute("data-wajib") === "true";
+            hiddenJson.value = JSON.stringify(isWajib ? { sumber: "berkas", path: "/placeholders/placeholder-foto-sekolah.svg" } : null);
+            previewImg.src = "/placeholders/placeholder-foto-sekolah.svg";
+          } else {
+            if (/^http:\/\//i.test(val)) val = val.replace(/^http:\/\//i, "https://");
+            if (!/^https:\/\//i.test(val)) val = `https://${val}`;
             hiddenJson.value = JSON.stringify({ sumber: "luar", url: val, path: val });
             previewImg.src = val;
             if (staticSelect) staticSelect.value = "";
+          }
+        };
+        externalInput?.addEventListener("input", updateExternalUrl);
+        externalInput?.addEventListener("change", () => {
+          updateExternalUrl();
+          if (externalInput.value.trim()) {
+            let val = externalInput.value.trim();
+            if (/^http:\/\//i.test(val)) val = val.replace(/^http:\/\//i, "https://");
+            if (!/^https:\/\//i.test(val)) val = `https://${val}`;
+            externalInput.value = val;
           }
         });
       });
@@ -1295,7 +1312,15 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
 
           if (fieldType === "teks" || fieldType === "teks_panjang" || fieldType === "tautan_https") {
             const input = group.querySelector("input, textarea");
-            if (input) payload[key] = input.value.trim();
+            if (input) {
+              let val = input.value.trim();
+              if (fieldType === "tautan_https" && val) {
+                if (/^http:\/\//i.test(val)) val = val.replace(/^http:\/\//i, "https://");
+                if (!/^https:\/\//i.test(val)) val = `https://${val}`;
+                input.value = val;
+              }
+              payload[key] = val;
+            }
           } else if (fieldType === "angka") {
             const input = group.querySelector("input");
             if (input) payload[key] = Number(input.value || 1);
@@ -1310,22 +1335,21 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
             payload[key] = Array.from(inputs).map((inp) => inp.value.trim()).filter(Boolean);
           } else if (fieldType === "gambar") {
             const hidden = group.querySelector(".hidden-gambar-json");
-            const keyName = group.getAttribute("data-key");
-            const fDef = definisi.fields.find((f) => f.key === keyName);
+            const isWajib = group.getAttribute("data-wajib") === "true";
             try {
-              const parsed = JSON.parse(hidden.value);
+              const parsed = JSON.parse(hidden?.value || "null");
               if (parsed && typeof parsed === "object") {
                 const isPlaceholder = !parsed.path || parsed.path.includes("placeholder");
-                if (!fDef?.wajib && isPlaceholder && !parsed.id && !parsed.url) {
+                if (!isWajib && isPlaceholder && !parsed.id && !parsed.url) {
                   payload[key] = null;
                 } else {
                   payload[key] = parsed;
                 }
               } else {
-                payload[key] = fDef?.wajib ? { sumber: "berkas", path: "/placeholders/placeholder-foto-sekolah.svg" } : null;
+                payload[key] = isWajib ? { sumber: "berkas", path: "/placeholders/placeholder-foto-sekolah.svg" } : null;
               }
             } catch {
-              payload[key] = null;
+              payload[key] = isWajib ? { sumber: "berkas", path: "/placeholders/placeholder-foto-sekolah.svg" } : null;
             }
           }
         });
