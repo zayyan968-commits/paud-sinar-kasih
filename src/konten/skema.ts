@@ -187,6 +187,20 @@ export function isGambarValid(g: unknown): g is Gambar {
 /**
  * Normalisasi Gambar ke bentuk terpadu dengan properti .path terisi
  */
+/**
+ * Memeriksa apakah suatu objek gambar hanya merupakan placeholder atau belum diunggah
+ */
+export function isGambarPlaceholder(g: unknown): boolean {
+  if (!g || typeof g !== "object") return true;
+  const obj = g as Record<string, unknown>;
+  if (obj.sumber === "media" && obj.id) return false;
+  if (obj.sumber === "luar" && typeof obj.url === "string" && isHttpsUrl(obj.url)) return false;
+  if (typeof obj.path === "string") {
+    return !obj.path.trim() || obj.path.includes("placeholder");
+  }
+  return true;
+}
+
 export function normalizeGambar(g: unknown): Gambar {
   if (!g || typeof g !== "object") {
     return { sumber: "berkas", path: "/placeholders/placeholder-foto-sekolah.svg" };
@@ -679,7 +693,7 @@ export function validateProfilSekolahDetailed(data: unknown): ValidationResult<P
     akreditasi: d.akreditasi.trim(),
     tahunAkreditasi: d.tahunAkreditasi.trim(),
     tautanAkreditasi: d.tautanAkreditasi || "",
-    fotoAkreditasi: d.fotoAkreditasi && isGambarValid(d.fotoAkreditasi) ? normalizeGambar(d.fotoAkreditasi) : null,
+    fotoAkreditasi: d.fotoAkreditasi && isGambarValid(d.fotoAkreditasi) && !isGambarPlaceholder(d.fotoAkreditasi) ? normalizeGambar(d.fotoAkreditasi) : null,
     tahunBerdiri: d.tahunBerdiri.trim(),
     moto: d.moto.trim(),
     ayat: {
@@ -701,7 +715,7 @@ export function validateProfilSekolahDetailed(data: unknown): ValidationResult<P
       foto: normalizeGambar(d.sambutan.foto),
       status: d.sambutan.status || "Sambutan Kepala Sekolah",
     },
-    fotoSekolah: d.fotoSekolah ? normalizeGambar(d.fotoSekolah) : null,
+    fotoSekolah: d.fotoSekolah && isGambarValid(d.fotoSekolah) && !isGambarPlaceholder(d.fotoSekolah) ? normalizeGambar(d.fotoSekolah) : null,
     fotoSekolahAlt: d.fotoSekolahAlt || "",
     deskripsiSingkat: d.deskripsiSingkat || "",
   };

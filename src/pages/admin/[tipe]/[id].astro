@@ -387,7 +387,7 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
                 <input
                   type="hidden"
                   class="hidden-gambar-json"
-                  value={JSON.stringify(val || { sumber: "berkas", path: "/placeholders/placeholder-foto-sekolah.svg" })}
+                  value={JSON.stringify(val && (!val.path || !val.path.includes("placeholder") || field.wajib) ? val : (field.wajib ? { sumber: "berkas", path: "/placeholders/placeholder-foto-sekolah.svg" } : null))}
                 />
               </div>
             )}
@@ -1310,10 +1310,22 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
             payload[key] = Array.from(inputs).map((inp) => inp.value.trim()).filter(Boolean);
           } else if (fieldType === "gambar") {
             const hidden = group.querySelector(".hidden-gambar-json");
+            const keyName = group.getAttribute("data-key");
+            const fDef = definisi.fields.find((f) => f.key === keyName);
             try {
-              payload[key] = JSON.parse(hidden.value);
+              const parsed = JSON.parse(hidden.value);
+              if (parsed && typeof parsed === "object") {
+                const isPlaceholder = !parsed.path || parsed.path.includes("placeholder");
+                if (!fDef?.wajib && isPlaceholder && !parsed.id && !parsed.url) {
+                  payload[key] = null;
+                } else {
+                  payload[key] = parsed;
+                }
+              } else {
+                payload[key] = fDef?.wajib ? { sumber: "berkas", path: "/placeholders/placeholder-foto-sekolah.svg" } : null;
+              }
             } catch {
-              payload[key] = { sumber: "berkas", path: "/placeholders/placeholder-foto-sekolah.svg" };
+              payload[key] = null;
             }
           }
         });
