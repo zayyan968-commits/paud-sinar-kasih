@@ -14,6 +14,29 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const pathname = context.url.pathname;
 
+  // Baca sesi jika ada cookie sesi di permintaan mana pun (termasuk halaman publik)
+  const cookie = getSessionCookieFromRequest(context.request);
+  let session = null;
+
+  if (cookie) {
+    try {
+      const db = env?.DB || (await getDb());
+      const { sesiKunci } = getAuthSecrets();
+      session = await validateSession(db, cookie, sesiKunci || "");
+      if (session) {
+        context.locals.session = session;
+        context.locals.admin = {
+          id: session.akun_id,
+          username: session.username || "admin",
+          nama_tampilan: session.nama_tampilan || "Pengelola Sekolah",
+          peran: session.peran || "admin",
+        };
+      }
+    } catch {
+      // Abaikan galat pembacaan sesi di rute publik
+    }
+  }
+
   // 1. Pemeriksaan Keamanan Akses Rute Admin di Middleware
   if (pathname.startsWith("/admin")) {
     const configured = isAuthConfigured();
@@ -49,11 +72,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
       );
     }
 
-    const db = await getDb();
-    const { sesiKunci } = getAuthSecrets();
-    const cookie = getSessionCookieFromRequest(context.request);
-    const session = await validateSession(db, cookie, sesiKunci || "");
-
     if (pathname === "/admin/masuk") {
       // Jika sudah login dan membuka /admin/masuk, alihkan ke dashboard /admin
       if (session) {
@@ -64,7 +82,40 @@ export const onRequest = defineMiddleware(async (context, next) => {
       if (!session) {
         return context.redirect("/admin/masuk");
       }
-      (context.locals as any).session = session;
+
+      // 1.b Proteksi Halaman Khusus Superadmin:
+      // Pengguna dengan peran 'admin' biasa dialihkan ke /admin
+      const isSuperadminRoute =
+        pathname.startsWith("/admin/pengguna") ||
+        pathname.startsWith("/admin/database") ||
+        pathname.startsWith("/admin/log-aktivitas");
+
+      if (isSuperadminRoute && session.peran !== "superadmin") {
+        return context.redirect("/admin");
+      }
+    }
+  }
+
+  // 2. Proteksi Rute API Khusus Superadmin
+  if (
+    pathname.startsWith("/api/admin/pengguna") ||
+    pathname.startsWith("/api/admin/database")
+  ) {
+    if (!session || session.peran !== "superadmin") {
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          kode: "AKSES_DITOLAK",
+          pesan: "Aksi ini memerlukan hak akses Superadmin.",
+        }),
+        {
+          status: 403,
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "no-store",
+          },
+        }
+      );
     }
   }
 

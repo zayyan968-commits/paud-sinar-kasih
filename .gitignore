@@ -27,3 +27,7 @@ pnpm-debug.log*
 
 # wrangler
 .wrangler/
+
+# archives
+*.zip
+

@@ -16,6 +16,22 @@ export interface SessionData {
   dibuat_pada: string;
   kedaluwarsa_pada: string;
   data?: Record<string, any>;
+  akun_id?: number | null;
+  username?: string;
+  nama_tampilan?: string;
+  peran?: "admin" | "superadmin";
+}
+
+export interface AdminUser {
+  id: number;
+  username: string;
+  nama_tampilan: string;
+  peran: "admin" | "superadmin";
+  sandi_hash?: string;
+  aktif: number;
+  login_terakhir?: string | null;
+  dibuat_pada?: string;
+  diperbarui_pada?: string;
 }
 
 export interface AuthSecrets {
@@ -61,6 +77,172 @@ export function isAuthConfigured(customEnv?: Record<string, any>): boolean {
  * Verifikasi kata sandi dengan perbandingan waktu-konstan (constant-time)
  * Kedua string di-hash ke SHA-256 (panjang pasti 32 byte) lalu dibandingkan byte per byte.
  */
+/**
+ * Helper konversi byte array ke hexadecimal string
+ */
+export function bytesToHex(bytes: Uint8Array | ArrayBuffer): string {
+  return Array.from(new Uint8Array(bytes))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+/**
+ * Helper konversi hexadecimal string ke Uint8Array
+ */
+export function hexToBytes(hex: string): Uint8Array {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(hex.substring(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+}
+
+/**
+ * Hash kata sandi menggunakan Web Crypto API PBKDF2 (20.000 iterasi SHA-256)
+ * Kompatibel dengan Cloudflare Workers & Node.js 18+
+ */
+export async function hashPassword(password: string, customSaltHex?: string): Promise<string> {
+  const enc = new TextEncoder();
+  const salt = customSaltHex
+    ? hexToBytes(customSaltHex)
+    : crypto.getRandomValues(new Uint8Array(16));
+  const saltHex = bytesToHex(salt);
+
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(password),
+    { name: "PBKDF2" },
+    false,
+    ["deriveBits"]
+  );
+
+  const derived = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt: salt,
+      iterations: 20000,
+      hash: "SHA-256",
+    },
+    keyMaterial,
+    256
+  );
+
+  return `pbkdf2:20000:${saltHex}:${bytesToHex(derived)}`;
+}
+
+/**
+ * Verifikasi kata sandi terhadap hash PBKDF2
+ */
+export async function verifyPassword(password: string, storedHash: string): Promise<boolean> {
+  if (!password || !storedHash || typeof storedHash !== "string") return false;
+  const parts = storedHash.split(":");
+  if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
+
+  const iterations = parseInt(parts[1], 10);
+  const salt = hexToBytes(parts[2]);
+  const expectedHash = parts[3];
+
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(password),
+    { name: "PBKDF2" },
+    false,
+    ["deriveBits"]
+  );
+
+  const derived = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt: salt,
+      iterations,
+      hash: "SHA-256",
+    },
+    keyMaterial,
+    256
+  );
+
+  const actualHash = bytesToHex(derived);
+  if (actualHash.length !== expectedHash.length) return false;
+
+  let diff = 0;
+  for (let i = 0; i < actualHash.length; i++) {
+    diff |= actualHash.charCodeAt(i) ^ expectedHash.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+/**
+ * Mencatat riwayat audit aktivitas pengelola ke tabel log_aktivitas
+ */
+export async function recordActivity(
+  db: any,
+  username: string,
+  peran: string,
+  aksi: string,
+  detail: string = ""
+): Promise<void> {
+  if (!db) return;
+  try {
+    await db
+      .prepare(
+        "INSERT INTO log_aktivitas (username, peran, aksi, detail, dibuat_pada) VALUES (?, ?, ?, ?, datetime('now'))"
+      )
+      .bind(username || "sistem", peran || "admin", aksi, detail)
+      .run();
+  } catch (err) {
+    console.warn("[auth] record_activity_error:", err);
+  }
+}
+
+/**
+ * Memastikan akun default superadmin & admin tersedia di basis data
+ */
+export async function ensureDefaultAdminAccounts(db: any): Promise<void> {
+  if (!db) return;
+  try {
+    await db
+      .prepare(`
+        CREATE TABLE IF NOT EXISTS akun_admin (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          username TEXT NOT NULL UNIQUE,
+          nama_tampilan TEXT NOT NULL,
+          peran TEXT NOT NULL CHECK (peran IN ('admin', 'superadmin')) DEFAULT 'admin',
+          sandi_hash TEXT NOT NULL,
+          aktif INTEGER NOT NULL DEFAULT 1,
+          login_terakhir TEXT,
+          dibuat_pada TEXT NOT NULL DEFAULT (datetime('now')),
+          diperbarui_pada TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+      `)
+      .run();
+
+    await db
+      .prepare(`
+        CREATE TABLE IF NOT EXISTS log_aktivitas (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          username TEXT NOT NULL,
+          peran TEXT NOT NULL,
+          aksi TEXT NOT NULL,
+          detail TEXT,
+          dibuat_pada TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+      `)
+      .run();
+
+    await db
+      .prepare(`
+        INSERT OR IGNORE INTO akun_admin (id, username, nama_tampilan, peran, sandi_hash, aktif, dibuat_pada, diperbarui_pada)
+        VALUES 
+          (1, 'superadmin', 'Super Administrator', 'superadmin', 'pbkdf2:20000:706175645f73757065725f73616c74:bff0119917fbc49d9f9050f14fa23a31baadd63a914787cf9079ea0b026c5063', 1, datetime('now'), datetime('now')),
+          (2, 'admin', 'Admin Pengelola Sekolah', 'admin', 'pbkdf2:20000:706175645f61646d696e5f73616c74:b77b90d751ebbb2444e2812bfe0bd3a908e82ec28f08fb542dc2ba89d53114e8', 1, datetime('now'), datetime('now'))
+      `)
+      .run();
+  } catch (err) {
+    console.warn("[auth] ensure_default_accounts_error:", err);
+  }
+}
+
 export async function verifyAdminPassword(password: string, adminRahasia: string): Promise<boolean> {
   const enc = new TextEncoder();
   const h1 = await crypto.subtle.digest("SHA-256", enc.encode(password));
@@ -233,12 +415,30 @@ export async function createSession(
   const expiresAt = expiresDate.toISOString();
 
   if (db) {
-    await db
-      .prepare(
-        "INSERT INTO sesi (id, csrf_token, kedaluwarsa_pada, data) VALUES (?, ?, ?, ?)"
-      )
-      .bind(sessionId, csrfToken, expiresAt, JSON.stringify(extraData))
-      .run();
+    const jsonStr = JSON.stringify(extraData);
+    try {
+      await db
+        .prepare(
+          "INSERT INTO sesi (id, csrf_token, kedaluwarsa_pada, data, akun_id, username, peran) VALUES (?, ?, ?, ?, ?, ?, ?)"
+        )
+        .bind(
+          sessionId,
+          csrfToken,
+          expiresAt,
+          jsonStr,
+          extraData.akun_id || null,
+          extraData.username || "admin",
+          extraData.peran || "admin"
+        )
+        .run();
+    } catch {
+      await db
+        .prepare(
+          "INSERT INTO sesi (id, csrf_token, kedaluwarsa_pada, data) VALUES (?, ?, ?, ?)"
+        )
+        .bind(sessionId, csrfToken, expiresAt, jsonStr)
+        .run();
+    }
   }
 
   const signedCookie = await signSessionId(sessionId, sesiKunci);
@@ -252,8 +452,9 @@ export async function createSession(
 export async function validateSession(
   db: any,
   cookieVal: string | null | undefined,
-  sesiKunci: string
+  sesiKunciParam?: string
 ): Promise<SessionData | null> {
+  const sesiKunci = sesiKunciParam || getAuthSecrets().sesiKunci || "";
   if (!cookieVal || !sesiKunci) return null;
 
   const sessionId = await verifySessionCookie(cookieVal, sesiKunci);
@@ -276,12 +477,21 @@ export async function validateSession(
       if (row.data) parsedData = JSON.parse(row.data);
     } catch {}
 
+    const akunId = (parsedData as any).akun_id ?? row.akun_id ?? null;
+    const username = (parsedData as any).username || row.username || "superadmin";
+    const namaTampilan = (parsedData as any).nama_tampilan || (username === "superadmin" ? "Super Administrator" : "Admin Pengelola Sekolah");
+    const peran = ((parsedData as any).peran || row.peran || (username === "superadmin" || (parsedData as any).role === "superadmin" || (parsedData as any).role === "admin" ? "superadmin" : "admin")) as "admin" | "superadmin";
+
     return {
       id: row.id,
       csrf_token: row.csrf_token,
       dibuat_pada: row.dibuat_pada,
       kedaluwarsa_pada: row.kedaluwarsa_pada,
       data: parsedData,
+      akun_id: akunId,
+      username,
+      nama_tampilan: namaTampilan,
+      peran,
     };
   } catch (err) {
     console.warn("[auth] validate_session_error:", err);
@@ -317,6 +527,20 @@ export function clearSessionCookieHeader(): string {
 /**
  * Membaca nilai cookie admin_sesi dari header permintaan
  */
+export function getSessionCookie(input: string | Request | null | undefined): string | null {
+  if (!input) return null;
+  if (typeof input === "object" && "headers" in input) {
+    return getSessionCookieFromRequest(input as Request);
+  }
+  const match = String(input).match(/(?:^|;\s*)admin_sesi=([^;]+)/);
+  if (!match || !match[1]) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
+}
+
 export function getSessionCookieFromRequest(request: Request): string | null {
   const cookieHeader = request.headers.get("cookie");
   if (!cookieHeader) return null;

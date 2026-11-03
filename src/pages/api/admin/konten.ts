@@ -6,6 +6,7 @@ import {
   getSessionCookieFromRequest,
   validateSession,
   validateCsrf,
+  recordActivity,
 } from "../../../lib/auth";
 import {
   KONTEN_DEFINISI,
@@ -190,7 +191,7 @@ export const GET: APIRoute = async ({ request }) => {
 /**
  * POST: Membuat atau memperbarui konten
  */
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
   if (!isAuthConfigured()) {
     return new Response(
       JSON.stringify({ ok: false, kode: "LAYANAN_TIDAK_SIAP", pesan: "Autentikasi belum dikonfigurasi." }),
@@ -285,6 +286,15 @@ export const POST: APIRoute = async ({ request }) => {
       `)
       .bind(contentId, tipe, cleanJson, urutanVal, tampilkanVal)
       .run();
+
+    const adminUser = (locals as any)?.admin || (session?.data ? (typeof session.data === "string" ? JSON.parse(session.data) : session.data) : null);
+    await recordActivity(
+      db,
+      adminUser?.username || "admin",
+      adminUser?.peran || "admin",
+      "Simpan Konten",
+      `Menyimpan konten "${tipe}" (${contentId})`
+    );
 
     return new Response(
       JSON.stringify({
@@ -383,7 +393,7 @@ export const PATCH: APIRoute = async ({ request }) => {
 /**
  * DELETE: Menghapus entri konten koleksi dengan konfirmasi dua langkah
  */
-export const DELETE: APIRoute = async ({ request }) => {
+export const DELETE: APIRoute = async ({ request, locals }) => {
   if (!isAuthConfigured()) {
     return new Response(
       JSON.stringify({ ok: false, kode: "LAYANAN_TIDAK_SIAP", pesan: "Autentikasi belum dikonfigurasi." }),
@@ -453,6 +463,15 @@ export const DELETE: APIRoute = async ({ request }) => {
 
   try {
     await db.prepare("DELETE FROM konten WHERE id = ?").bind(id).run();
+    const adminUser = (locals as any)?.admin || (session?.data ? (typeof session.data === "string" ? JSON.parse(session.data) : session.data) : null);
+    await recordActivity(
+      db,
+      adminUser?.username || "admin",
+      adminUser?.peran || "admin",
+      "Hapus Konten",
+      `Menghapus konten ID "${id}"`
+    );
+
     return new Response(
       JSON.stringify({ ok: true, pesan: "Entri konten berhasil dihapus." }),
       { status: 200, headers: SECURITY_HEADERS }

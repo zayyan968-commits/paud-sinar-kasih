@@ -98,3 +98,9 @@ VALUES ('fasilitas-4', 'fasilitas', '{"id":4,"nama":"Pojok baca","keterangan":""
 
 INSERT OR IGNORE INTO konten (id, tipe, data, urutan, tampilkan, dibuat_pada, diubah_pada, diubah_oleh)
 VALUES ('fasilitas-5', 'fasilitas', '{"id":5,"nama":"Toilet anak","keterangan":"","isi":[],"foto":[],"urutan":5,"tampilkan":true}', 5, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'seeder');
+
+-- 4. Akun Bawaan (Default Seed Idempoten)
+INSERT OR IGNORE INTO akun_admin (id, username, nama_tampilan, peran, sandi_hash, aktif, dibuat_pada, diperbarui_pada)
+VALUES 
+  (1, 'superadmin', 'Super Administrator', 'superadmin', 'pbkdf2:20000:706175645f73757065725f73616c74:bff0119917fbc49d9f9050f14fa23a31baadd63a914787cf9079ea0b026c5063', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  (2, 'admin', 'Admin Pengelola Sekolah', 'admin', 'pbkdf2:20000:706175645f61646d696e5f73616c74:b77b90d751ebbb2444e2812bfe0bd3a908e82ec28f08fb542dc2ba89d53114e8', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);

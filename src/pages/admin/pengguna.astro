@@ -1,0 +1,510 @@
+---
+export const prerender = false;
+
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { resolveDb, isD1Available } from "../../lib/db";
+import { getSessionCookie, validateSession, ensureDefaultAdminAccounts } from "../../lib/auth";
+
+const db = await resolveDb(Astro.locals);
+const cookieHeader = Astro.request.headers.get("Cookie");
+const token = getSessionCookie(cookieHeader);
+
+if (!token) {
+  return Astro.redirect("/admin/masuk");
+}
+
+const session = await validateSession(db, token);
+if (!session) {
+  return Astro.redirect("/admin/masuk");
+}
+
+const sessionAdmin = (Astro.locals as any)?.admin || (session?.data ? (typeof session.data === "string" ? JSON.parse(session.data) : session.data) : null);
+if (!sessionAdmin || sessionAdmin.peran !== "superadmin") {
+  return Astro.redirect("/admin");
+}
+
+let daftarAkun: any[] = [];
+if (isD1Available(db)) {
+  await ensureDefaultAdminAccounts(db);
+  try {
+    const res = await db
+      .prepare("SELECT id, username, nama_tampilan, peran, aktif, login_terakhir, dibuat_pada FROM akun_admin ORDER BY id ASC")
+      .all();
+    daftarAkun = res.results || [];
+  } catch (e) {
+    console.error("Gagal membaca daftar akun:", e);
+  }
+}
+
+const totalSuperadmin = daftarAkun.filter((a) => a.peran === "superadmin").length;
+const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
+---
+
+<AdminLayout title="Kelola Akun Admin" session={session}>
+  <div class="space-y-6">
+    <!-- Header Halaman -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-950 border border-purple-300 mb-1">
+            <span class="w-2 h-2 rounded-full bg-purple-600 animate-pulse"></span>
+            <span>Menu Khusus Superadmin</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Kelola Akun Pengguna Admin
+          </h1>
+          <p class="text-copy text-slate-600">
+            Daftar pengelola website PAUD Sinar Kasih, pengaturan peran akses, dan pembuatan akun baru.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ringkasan Statistik Akun -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Total Pengguna</span>
+        <span class="text-2xl font-bold text-slate-900 mt-1 block">{daftarAkun.length} Akun</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-purple-200 shadow-2xs bg-gradient-to-br from-purple-50/50 to-white">
+        <span class="text-xs font-bold uppercase tracking-wider text-purple-700 block">Superadmin (Penuh)</span>
+        <span class="text-2xl font-bold text-purple-950 mt-1 block">{totalSuperadmin} Akun</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-2xs bg-gradient-to-br from-emerald-50/50 to-white">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 block">Admin Sekolah (Konten)</span>
+        <span class="text-2xl font-bold text-emerald-950 mt-1 block">{totalAdminSekolah} Akun</span>
+      </div>
+    </div>
+
+    <!-- Alert Box Global -->
+    <div id="alert-box" class="hidden p-4 rounded-2xl text-[15px] font-semibold border"></div>
+
+    <!-- Form Tambah Akun Admin Baru -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
+      <h2 class="text-lg font-bold text-slate-900 mb-1 flex items-center gap-2">
+        <svg class="w-5 h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+        </svg>
+        <span>Tambah Akun Admin Baru</span>
+      </h2>
+      <p class="text-small text-slate-500 mb-6">
+        Tambahkan akun pengelola baru untuk staf pengajar atau staf administrasi PAUD Sinar Kasih.
+      </p>
+
+      <form id="form-tambah-akun" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        <div>
+          <label for="new-username" class="block text-small font-bold text-slate-700 mb-1">
+            Username *
+          </label>
+          <input
+            type="text"
+            id="new-username"
+            name="username"
+            required
+            pattern="^[a-zA-Z0-9_-]{3,30}$"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-amber-500 focus:outline-none"
+            placeholder="misal: bu_guru_eva"
+          />
+        </div>
+
+        <div>
+          <label for="new-nama" class="block text-small font-bold text-slate-700 mb-1">
+            Nama Lengkap / Tampilan *
+          </label>
+          <input
+            type="text"
+            id="new-nama"
+            name="namaTampilan"
+            required
+            maxlength="50"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-amber-500 focus:outline-none"
+            placeholder="misal: Eva Pendidik PAUD"
+          />
+        </div>
+
+        <div>
+          <label for="new-peran" class="block text-small font-bold text-slate-700 mb-1">
+            Peran Akses *
+          </label>
+          <select
+            id="new-peran"
+            name="peran"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+          >
+            <option value="admin">Admin Sekolah (Kelola Konten & Pendaftar)</option>
+            <option value="superadmin">Superadmin (Akses Penuh Sistem)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="new-sandi" class="block text-small font-bold text-slate-700 mb-1">
+            Kata Sandi Awal *
+          </label>
+          <div class="flex gap-2">
+            <input
+              type="password"
+              id="new-sandi"
+              name="kataSandi"
+              required
+              minlength="6"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              placeholder="Min. 6 karakter"
+            />
+            <button
+              type="submit"
+              id="btn-tambah"
+              class="px-5 py-2 rounded-xl font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition shrink-0 cursor-pointer text-[15px]"
+            >
+              Simpan
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tabel Seluruh Akun Admin -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Daftar Akun Pengguna</h2>
+          <p class="text-xs text-slate-500">Kelola informasi kredensial dan status aktif akun.</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-[14px]">
+          <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200/80">
+            <tr>
+              <th class="px-5 py-3">Username & Nama</th>
+              <th class="px-5 py-3">Peran</th>
+              <th class="px-5 py-3">Status</th>
+              <th class="px-5 py-3">Login Terakhir</th>
+              <th class="px-5 py-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {daftarAkun.map((akun) => {
+              const isSelf = akun.username === sessionAdmin.username;
+              return (
+                <tr class="hover:bg-slate-50/60 transition" data-row-id={akun.id}>
+                  <td class="px-5 py-4">
+                    <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                      <span>@{akun.username}</span>
+                      {isSelf && (
+                        <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-xs font-semibold">
+                          Anda
+                        </span>
+                      )}
+                    </div>
+                    <div class="text-xs text-slate-500 mt-0.5">{akun.nama_tampilan}</div>
+                  </td>
+                  <td class="px-5 py-4">
+                    <span class={`inline-block px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider ${
+                      akun.peran === "superadmin"
+                        ? "bg-purple-100 text-purple-900 border border-purple-200"
+                        : "bg-emerald-100 text-emerald-900 border border-emerald-200"
+                    }`}>
+                      {akun.peran}
+                    </span>
+                  </td>
+                  <td class="px-5 py-4">
+                    {akun.aktif === 1 ? (
+                      <span class="inline-flex items-center gap-1 text-emerald-700 font-semibold text-xs">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        Aktif
+                      </span>
+                    ) : (
+                      <span class="inline-flex items-center gap-1 text-slate-400 font-semibold text-xs">
+                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        Nonaktif
+                      </span>
+                    )}
+                  </td>
+                  <td class="px-5 py-4 text-xs text-slate-600">
+                    {akun.login_terakhir || "Belum pernah login"}
+                  </td>
+                  <td class="px-5 py-4 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        class="btn-edit text-xs font-bold px-2.5 py-1.5 rounded-lg text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 cursor-pointer"
+                        data-id={akun.id}
+                        data-username={akun.username}
+                        data-nama={akun.nama_tampilan}
+                        data-peran={akun.peran}
+                        data-aktif={akun.aktif}
+                      >
+                        Ubah Data
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn-reset-sandi text-xs font-bold px-2.5 py-1.5 rounded-lg text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 cursor-pointer"
+                        data-id={akun.id}
+                        data-username={akun.username}
+                      >
+                        Reset Sandi
+                      </button>
+
+                      {!isSelf && (
+                        <button
+                          type="button"
+                          class="btn-hapus text-xs font-bold px-2.5 py-1.5 rounded-lg text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 cursor-pointer"
+                          data-id={akun.id}
+                          data-username={akun.username}
+                        >
+                          Hapus
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Inline Form Dialog Box untuk Edit Data Akun -->
+    <div id="modal-edit" class="hidden bg-white p-6 rounded-3xl border-2 border-amber-400 shadow-lg space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-base">Ubah Data Akun Admin</h3>
+        <button type="button" id="btn-close-edit" class="text-slate-400 hover:text-slate-600 font-bold">&times; Tutup</button>
+      </div>
+
+      <form id="form-edit-akun" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        <input type="hidden" id="edit-id" name="id" />
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Username *</label>
+          <input type="text" id="edit-username" name="username" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Tampilan *</label>
+          <input type="text" id="edit-nama" name="namaTampilan" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Peran Akses *</label>
+          <select id="edit-peran" name="peran" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="admin">Admin Sekolah</option>
+            <option value="superadmin">Superadmin</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Status Akun</label>
+          <div class="flex gap-2">
+            <select id="edit-aktif" name="aktif" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="1">Aktif</option>
+              <option value="0">Nonaktif</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl font-bold text-white bg-amber-600 hover:bg-amber-700 text-sm shrink-0">
+              Simpan
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Inline Form Dialog Box untuk Reset Kata Sandi -->
+    <div id="modal-reset" class="hidden bg-white p-6 rounded-3xl border-2 border-blue-400 shadow-lg space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-base" id="reset-title">Reset Kata Sandi Akun</h3>
+        <button type="button" id="btn-close-reset" class="text-slate-400 hover:text-slate-600 font-bold">&times; Tutup</button>
+      </div>
+
+      <form id="form-reset-sandi" class="flex flex-col sm:flex-row gap-4 items-end">
+        <input type="hidden" id="reset-id" name="id" />
+
+        <div class="flex-grow">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi Baru *</label>
+          <input
+            type="password"
+            id="reset-sandi"
+            name="kataSandiBaru"
+            required
+            minlength="6"
+            placeholder="Minimal 6 karakter"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+          />
+        </div>
+
+        <div class="flex gap-2 shrink-0">
+          <button type="submit" class="px-5 py-2 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 text-sm">
+            Perbarui Kata Sandi
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const alertBox = document.getElementById("alert-box");
+    function showAlert(msg: string, isError = false) {
+      if (!alertBox) return;
+      alertBox.className = `p-4 rounded-2xl text-[15px] font-semibold border block ${
+        isError ? "bg-red-50 text-red-900 border-red-200" : "bg-emerald-50 text-emerald-900 border-emerald-200"
+      }`;
+      alertBox.textContent = msg;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Form Tambah Akun
+    const formTambah = document.getElementById("form-tambah-akun") as HTMLFormElement;
+    formTambah?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = (document.getElementById("new-username") as HTMLInputElement).value;
+      const namaTampilan = (document.getElementById("new-nama") as HTMLInputElement).value;
+      const peran = (document.getElementById("new-peran") as HTMLSelectElement).value;
+      const kataSandi = (document.getElementById("new-sandi") as HTMLInputElement).value;
+
+      try {
+        const res = await fetch("/api/admin/pengguna", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, namaTampilan, peran, kataSandi }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showAlert(data.message);
+          setTimeout(() => window.location.reload(), 1000);
+        } else {
+          showAlert(data.error || "Gagal membuat akun", true);
+        }
+      } catch (err: any) {
+        showAlert(err.message, true);
+      }
+    });
+
+    // Modal Edit
+    const modalEdit = document.getElementById("modal-edit");
+    const formEdit = document.getElementById("form-edit-akun") as HTMLFormElement;
+    document.querySelectorAll(".btn-edit").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-id") || "";
+        const username = btn.getAttribute("data-username") || "";
+        const nama = btn.getAttribute("data-nama") || "";
+        const peran = btn.getAttribute("data-peran") || "admin";
+        const aktif = btn.getAttribute("data-aktif") || "1";
+
+        (document.getElementById("edit-id") as HTMLInputElement).value = id;
+        (document.getElementById("edit-username") as HTMLInputElement).value = username;
+        (document.getElementById("edit-nama") as HTMLInputElement).value = nama;
+        (document.getElementById("edit-peran") as HTMLSelectElement).value = peran;
+        (document.getElementById("edit-aktif") as HTMLSelectElement).value = aktif;
+
+        modalEdit?.classList.remove("hidden");
+        document.getElementById("modal-reset")?.classList.add("hidden");
+        modalEdit?.scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("btn-close-edit")?.addEventListener("click", () => {
+      modalEdit?.classList.add("hidden");
+    });
+
+    formEdit?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = (document.getElementById("edit-id") as HTMLInputElement).value;
+      const username = (document.getElementById("edit-username") as HTMLInputElement).value;
+      const namaTampilan = (document.getElementById("edit-nama") as HTMLInputElement).value;
+      const peran = (document.getElementById("edit-peran") as HTMLSelectElement).value;
+      const aktif = (document.getElementById("edit-aktif") as HTMLSelectElement).value;
+
+      try {
+        const res = await fetch("/api/admin/pengguna", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: Number(id), username, namaTampilan, peran, aktif: Number(aktif) }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showAlert(data.message);
+          setTimeout(() => window.location.reload(), 1000);
+        } else {
+          showAlert(data.error || "Gagal mengubah akun", true);
+        }
+      } catch (err: any) {
+        showAlert(err.message, true);
+      }
+    });
+
+    // Reset Sandi
+    const modalReset = document.getElementById("modal-reset");
+    const formReset = document.getElementById("form-reset-sandi") as HTMLFormElement;
+    document.querySelectorAll(".btn-reset-sandi").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-id") || "";
+        const username = btn.getAttribute("data-username") || "";
+
+        (document.getElementById("reset-id") as HTMLInputElement).value = id;
+        const titleEl = document.getElementById("reset-title");
+        if (titleEl) titleEl.textContent = `Reset Kata Sandi Akun @${username}`;
+
+        modalReset?.classList.remove("hidden");
+        modalEdit?.classList.add("hidden");
+        modalReset?.scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("btn-close-reset")?.addEventListener("click", () => {
+      modalReset?.classList.add("hidden");
+    });
+
+    formReset?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = (document.getElementById("reset-id") as HTMLInputElement).value;
+      const kataSandiBaru = (document.getElementById("reset-sandi") as HTMLInputElement).value;
+
+      try {
+        const res = await fetch("/api/admin/pengguna", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: Number(id), kataSandiBaru }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showAlert("Kata sandi berhasil direset!");
+          setTimeout(() => window.location.reload(), 1000);
+        } else {
+          showAlert(data.error || "Gagal mereset kata sandi", true);
+        }
+      } catch (err: any) {
+        showAlert(err.message, true);
+      }
+    });
+
+    // Hapus Akun
+    document.querySelectorAll(".btn-hapus").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-id");
+        const username = btn.getAttribute("data-username");
+        if (!id || !username) return;
+
+        if (!confirm(`Apakah Anda yakin ingin menghapus akun @${username}? Aksi ini tidak dapat dibatalkan.`)) {
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/admin/pengguna", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: Number(id) }),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            showAlert(data.message);
+            setTimeout(() => window.location.reload(), 1000);
+          } else {
+            showAlert(data.error || "Gagal menghapus akun", true);
+          }
+        } catch (err: any) {
+          showAlert(err.message, true);
+        }
+      });
+    });
+  </script>
+</AdminLayout>

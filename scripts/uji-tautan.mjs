@@ -124,6 +124,7 @@ const knownRoutes = [
   "/kontak",
   "/daftar",
   "/privasi",
+  "/admin/masuk",
 ];
 
 const pageHtmlMap = new Map();
@@ -171,6 +172,8 @@ for (const [route, content] of pageHtmlMap.entries()) {
       href.startsWith("/images/") ||
       href.startsWith("/placeholders/") ||
       href.startsWith("/favicon") ||
+      href === "/admin" ||
+      (href.startsWith("/admin/") && href !== "/admin/masuk") ||
       href.endsWith(".css") ||
       href.endsWith(".js") ||
       href.endsWith(".woff2") ||

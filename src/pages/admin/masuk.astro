@@ -17,28 +17,50 @@ export const prerender = false;
     <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
       <!-- Header Form Masuk -->
       <div class="text-center mb-6">
-        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-amber-100 text-amber-800 font-bold text-xl mb-3">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-amber-100 text-amber-800 font-bold text-xl mb-3 shadow-2xs">
           SK
         </div>
         <h1 class="text-[22px] sm:text-[24px] font-bold text-[#0F172A] tracking-tight">
-          Admin PAUD Sinar Kasih
+          Masuk Admin PAUD Sinar Kasih
         </h1>
         <p class="text-[15px] text-slate-600 mt-1">
-          Masukkan kata sandi pengelola untuk mengelola data website.
+          Pusat kendali website berbasis peran (Superadmin & Admin Sekolah).
         </p>
       </div>
 
       <!-- Pesan Peringatan / Galat -->
       <div id="galat-alert" class="hidden mb-5 p-3.5 bg-red-50 border border-red-200 rounded-xl text-[15px] text-red-800" role="alert">
-        <span id="galat-teks">Kata sandi salah atau akses dibatasi sementara.</span>
+        <span id="galat-teks">Username atau kata sandi salah.</span>
       </div>
 
       <!-- Formulir Masuk -->
       <form id="form-masuk" class="space-y-4" method="POST" action="/api/admin/masuk">
+        <!-- Input Username -->
         <div>
-          <label for="kataSandi" class="block text-[15px] font-semibold text-slate-700 mb-1.5">
-            Kata Sandi Pengelola
+          <label for="username" class="block text-[15px] font-semibold text-slate-700 mb-1.5">
+            Username
           </label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            required
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="superadmin atau admin"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors"
+          />
+        </div>
+
+        <!-- Input Kata Sandi -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="kataSandi" class="block text-[15px] font-semibold text-slate-700">
+              Kata Sandi
+            </label>
+          </div>
           <div class="relative">
             <input
               type="password"
@@ -49,7 +71,7 @@ export const prerender = false;
               autocapitalize="none"
               autocorrect="off"
               spellcheck="false"
-              placeholder="Ketik kata sandi admin..."
+              placeholder="Ketik kata sandi akun..."
               class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors"
             />
             <button
@@ -64,7 +86,7 @@ export const prerender = false;
                 <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                 <circle cx="12" cy="12" r="3" />
               </svg>
-              <!-- Ikon Mata Dicoret (Tersembunyi Awalnya) -->
+              <!-- Ikon Mata Dicoret -->
               <svg id="icon-eye-off" class="w-5 h-5 fill-none stroke-current hidden" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
                 <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
@@ -73,9 +95,6 @@ export const prerender = false;
               </svg>
             </button>
           </div>
-          <p class="text-xs text-slate-500 mt-1.5">
-            Gunakan tombol mata di sebelah kanan untuk memeriksa ejaan sandi sebelum masuk.
-          </p>
         </div>
 
         <button
@@ -87,40 +106,84 @@ export const prerender = false;
         </button>
       </form>
 
-      <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+      <!-- Petunjuk Akses Akun Bawaan (Akun Bawaan Ramah Dosen / Penguji) -->
+      <div class="mt-6 p-3.5 bg-slate-50 border border-slate-200/90 rounded-xl space-y-2 text-xs text-slate-600">
+        <div class="font-bold text-slate-800 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Pintasan Masuk Cepat Akun Bawaan:</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button
+            type="button"
+            id="btn-fill-superadmin"
+            class="text-left p-2 rounded-lg bg-white border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition cursor-pointer"
+          >
+            <div class="font-bold text-slate-800">Superadmin</div>
+            <div class="text-[11px] text-slate-500 font-mono">superadmin</div>
+            <div class="text-[11px] text-amber-700">superadmin123</div>
+          </button>
+          <button
+            type="button"
+            id="btn-fill-admin"
+            class="text-left p-2 rounded-lg bg-white border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition cursor-pointer"
+          >
+            <div class="font-bold text-slate-800">Admin Sekolah</div>
+            <div class="text-[11px] text-slate-500 font-mono">admin</div>
+            <div class="text-[11px] text-amber-700">admin123</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-slate-100 text-center">
         <a href="/" class="text-[15px] text-slate-500 hover:text-slate-800 transition-colors inline-flex items-center gap-1">
           <span>&larr;</span> Kembali ke Halaman Utama
         </a>
       </div>
     </div>
 
-    <!-- Script Klien Masuk Tanpa Pihak Ketiga -->
+    <!-- Script Klien Masuk -->
     <script>
       const form = document.getElementById("form-masuk") as HTMLFormElement;
       const btn = document.getElementById("btn-masuk") as HTMLButtonElement;
       const galatAlert = document.getElementById("galat-alert") as HTMLDivElement;
       const galatTeks = document.getElementById("galat-teks") as HTMLSpanElement;
+      const inputUsername = document.getElementById("username") as HTMLInputElement;
       const inputSandi = document.getElementById("kataSandi") as HTMLInputElement;
       const btnToggle = document.getElementById("btn-toggle-sandi") as HTMLButtonElement;
       const iconEye = document.getElementById("icon-eye") as SVGElement;
       const iconEyeOff = document.getElementById("icon-eye-off") as SVGElement;
 
+      const btnSuperadmin = document.getElementById("btn-fill-superadmin");
+      const btnAdmin = document.getElementById("btn-fill-admin");
+
+      btnSuperadmin?.addEventListener("click", () => {
+        if (inputUsername) inputUsername.value = "superadmin";
+        if (inputSandi) inputSandi.value = "superadmin123";
+      });
+
+      btnAdmin?.addEventListener("click", () => {
+        if (inputUsername) inputUsername.value = "admin";
+        if (inputSandi) inputSandi.value = "admin123";
+      });
+
       // Fitur Intuitif: Lihat / Sembunyikan Kata Sandi
       btnToggle?.addEventListener("click", () => {
         const isPassword = inputSandi.type === "password";
         inputSandi.type = isPassword ? "text" : "password";
-        iconEye.classList.toggle("hidden", isPassword);
-        iconEyeOff.classList.toggle("hidden", !isPassword);
+        iconEye?.classList.toggle("hidden", isPassword);
+        iconEyeOff?.classList.toggle("hidden", !isPassword);
       });
 
       form?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        galatAlert.classList.add("hidden");
+        galatAlert?.classList.add("hidden");
         btn.disabled = true;
         btn.innerText = "Memverifikasi...";
 
-        const formData = new FormData(form);
-        const kataSandi = ((formData.get("kataSandi") as string) || "").trim();
+        const username = inputUsername?.value.trim() || "";
+        const kataSandi = inputSandi?.value.trim() || "";
 
         try {
           const res = await fetch("/api/admin/masuk", {
@@ -128,7 +191,7 @@ export const prerender = false;
             headers: {
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ kataSandi }),
+            body: JSON.stringify({ username, kataSandi }),
           });
 
           const data = await res.json();
@@ -136,12 +199,12 @@ export const prerender = false;
           if (res.ok && data.ok) {
             window.location.href = data.redirect || "/admin";
           } else {
-            galatTeks.innerText = data.pesan || "Kata sandi salah atau akses dibatasi sementara.";
-            galatAlert.classList.remove("hidden");
+            if (galatTeks) galatTeks.innerText = data.pesan || "Username atau kata sandi salah.";
+            galatAlert?.classList.remove("hidden");
           }
         } catch {
-          galatTeks.innerText = "Terjadi gangguan jaringan saat menghubungi server.";
-          galatAlert.classList.remove("hidden");
+          if (galatTeks) galatTeks.innerText = "Terjadi gangguan jaringan saat menghubungi server.";
+          galatAlert?.classList.remove("hidden");
         } finally {
           btn.disabled = false;
           btn.innerText = "Masuk ke Dashboard";

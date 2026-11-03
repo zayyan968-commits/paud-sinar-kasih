@@ -17,3 +17,15 @@ interface CloudflareEnv {
 declare module "cloudflare:workers" {
   export const env: CloudflareEnv;
 }
+
+declare namespace App {
+  interface Locals {
+    session?: import("./lib/auth").SessionData;
+    admin?: {
+      id?: number | null;
+      username: string;
+      nama_tampilan: string;
+      peran: "admin" | "superadmin";
+    };
+  }
+}

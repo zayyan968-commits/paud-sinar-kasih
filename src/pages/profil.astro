@@ -212,6 +212,17 @@ function getFasilitasMeta(nama: string) {
               <span class="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-slate-900 leading-tight tracking-tight block">
                 {item.nilai}
               </span>
+              {item.label === "Status Akreditasi" && ((profil.tautanAkreditasi && isHttpsUrl(profil.tautanAkreditasi)) || profil.fotoAkreditasi) && (
+                <a
+                  href={profil.tautanAkreditasi && isHttpsUrl(profil.tautanAkreditasi) ? profil.tautanAkreditasi : (profil.fotoAkreditasi?.path || (profil.fotoAkreditasi as any)?.url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-xs font-bold text-amber-600 hover:text-amber-700 underline mt-1"
+                >
+                  <span>Lihat Dokumen Akreditasi</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
             </div>
           </div>
         ))}

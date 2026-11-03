@@ -61,7 +61,7 @@ interface KontenRow {
 /**
  * Mengakses instance basis data Cloudflare D1 (DB) secara aman
  */
-export async function getDb(): Promise<any> {
+export async function getDb(_locals?: any): Promise<any> {
   const cfGlobal = (globalThis as any).__CF_ENV__;
   if (cfGlobal?.DB) return cfGlobal.DB;
 

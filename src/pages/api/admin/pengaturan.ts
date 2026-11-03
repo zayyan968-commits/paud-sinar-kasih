@@ -6,6 +6,7 @@ import {
   getSessionCookieFromRequest,
   validateSession,
   validateCsrf,
+  recordActivity,
 } from "../../../lib/auth";
 import {
   getPengaturanPendaftaran,
@@ -105,6 +106,15 @@ export const POST: APIRoute = async ({ request, locals }) => {
       { status: 422, headers: SECURITY_HEADERS }
     );
   }
+
+  const adminUser = (locals as any)?.admin || (session?.data ? (typeof session.data === "string" ? JSON.parse(session.data) : session.data) : null);
+  await recordActivity(
+    db,
+    adminUser?.username || "admin",
+    adminUser?.peran || "admin",
+    "Ubah Pengaturan Pendaftaran",
+    `Status pendaftaran: ${body.pendaftaran_buka === "ya" ? "Dibuka" : "Ditutup"}`
+  );
 
   return new Response(
     JSON.stringify({ ok: true, pesan: "Pengaturan pendaftaran berhasil disimpan." }),

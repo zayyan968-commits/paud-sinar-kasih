@@ -637,7 +637,9 @@ export function validateProfilSekolahDetailed(data: unknown): ValidationResult<P
     galat.tautanNaungan = "Tautan naungan wajib diawali https://";
   }
 
-  if (!d.npsn || typeof d.npsn !== "string" || d.npsn.length !== 8) {
+  const npsnVal = String(d.npsn || "").trim();
+  d.npsn = npsnVal;
+  if (!npsnVal || npsnVal.length !== 8) {
     galat.npsn = "NPSN wajib 8 digit angka.";
   }
 
@@ -651,11 +653,15 @@ export function validateProfilSekolahDetailed(data: unknown): ValidationResult<P
     galat.tautanDapodik = "Tautan Dapodik wajib diawali https://";
   }
 
-  if (!d.akreditasi || typeof d.akreditasi !== "string") {
+  const akreditasiVal = String(d.akreditasi || "").trim();
+  d.akreditasi = akreditasiVal;
+  if (!akreditasiVal) {
     galat.akreditasi = "Akreditasi wajib diisi.";
   }
 
-  if (!d.tahunAkreditasi || typeof d.tahunAkreditasi !== "string" || d.tahunAkreditasi.length !== 4) {
+  const tahunAkreditasiVal = String(d.tahunAkreditasi || "").trim();
+  d.tahunAkreditasi = tahunAkreditasiVal;
+  if (!tahunAkreditasiVal || tahunAkreditasiVal.length !== 4) {
     galat.tahunAkreditasi = "Tahun akreditasi wajib 4 digit angka.";
   }
 
@@ -669,7 +675,9 @@ export function validateProfilSekolahDetailed(data: unknown): ValidationResult<P
     galat.tautanAkreditasi = "Tautan akreditasi wajib diawali https://";
   }
 
-  if (!d.tahunBerdiri || typeof d.tahunBerdiri !== "string" || d.tahunBerdiri.length !== 4) {
+  const tahunBerdiriVal = String(d.tahunBerdiri || "").trim();
+  d.tahunBerdiri = tahunBerdiriVal;
+  if (!tahunBerdiriVal || tahunBerdiriVal.length !== 4) {
     galat.tahunBerdiri = "Tahun berdiri wajib 4 digit angka.";
   }
 

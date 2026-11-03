@@ -1,0 +1,255 @@
+---
+export const prerender = false;
+
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { resolveDb, isD1Available } from "../../lib/db";
+import { getSessionCookie, validateSession, ensureDefaultAdminAccounts } from "../../lib/auth";
+
+const db = await resolveDb(Astro.locals);
+const cookieHeader = Astro.request.headers.get("Cookie");
+const token = getSessionCookie(cookieHeader);
+
+if (!token) {
+  return Astro.redirect("/admin/masuk");
+}
+
+const session = await validateSession(db, token);
+if (!session) {
+  return Astro.redirect("/admin/masuk");
+}
+
+let userAccount: any = null;
+const sessionAdmin = (Astro.locals as any)?.admin || (session?.data ? (typeof session.data === "string" ? JSON.parse(session.data) : session.data) : null);
+const username = sessionAdmin?.username || "admin";
+
+if (isD1Available(db)) {
+  await ensureDefaultAdminAccounts(db);
+  try {
+    userAccount = await db
+      .prepare("SELECT id, username, nama_tampilan, peran, aktif, login_terakhir, dibuat_pada FROM akun_admin WHERE username = ? LIMIT 1")
+      .bind(username)
+      .first();
+  } catch (e) {
+    console.error("Gagal membaca data akun_admin:", e);
+  }
+}
+
+const namaTampilan = userAccount?.nama_tampilan || sessionAdmin?.nama_tampilan || "Administrator";
+const peran = userAccount?.peran || sessionAdmin?.peran || "admin";
+const loginTerakhir = userAccount?.login_terakhir || "-";
+---
+
+<AdminLayout title="Profil & Kata Sandi" session={session}>
+  <div class="max-w-4xl mx-auto space-y-6">
+    <!-- Header Halaman -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300 mb-1">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>Pengaturan Akun Pengguna</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Profil & Kata Sandi Saya
+          </h1>
+          <p class="text-copy text-slate-600">
+            Perbarui nama tampilan dan kata sandi akun untuk menjaga keamanan akses dashboard admin.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class={`px-3 py-1.5 rounded-xl font-bold text-xs uppercase tracking-wider ${
+            peran === "superadmin"
+              ? "bg-purple-100 text-purple-900 border border-purple-300"
+              : "bg-emerald-100 text-emerald-900 border border-emerald-300"
+          }`}>
+            {peran === "superadmin" ? "Superadmin" : "Admin Sekolah"}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kotak Info Akun Saat Ini -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Username</span>
+        <span class="text-lg font-bold text-slate-900 mt-1 block">@{username}</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Peran Akses</span>
+        <span class="text-lg font-bold text-slate-900 mt-1 block capitalize">{peran}</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Login Terakhir</span>
+        <span class="text-sm font-semibold text-slate-700 mt-1 block">{loginTerakhir}</span>
+      </div>
+    </div>
+
+    <!-- Form Pembaruan Profil & Kata Sandi -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
+      <form id="form-profil-akun" class="space-y-6">
+        <div id="alert-box" class="hidden p-4 rounded-2xl text-[15px] font-semibold border"></div>
+
+        <div class="space-y-4">
+          <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">
+            1. Informasi Profil
+          </h2>
+
+          <div>
+            <label for="namaTampilan" class="block text-small font-bold text-slate-700 mb-1">
+              Nama Lengkap / Tampilan
+            </label>
+            <input
+              type="text"
+              id="namaTampilan"
+              name="namaTampilan"
+              value={namaTampilan}
+              required
+              maxlength="50"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-[15px] text-slate-800"
+              placeholder="Contoh: Admin Renier More Lenda"
+            />
+            <p class="text-xs text-slate-500 mt-1">Nama ini akan ditampilkan pada header sudut atas dashboard admin.</p>
+          </div>
+        </div>
+
+        <div class="space-y-4 pt-4 border-t border-slate-100">
+          <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">
+            2. Ganti Kata Sandi (Opsional)
+          </h2>
+          <p class="text-xs text-slate-500">Kosongkan bagian ini jika Anda tidak ingin mengganti kata sandi.</p>
+
+          <div>
+            <label for="sandiLama" class="block text-small font-bold text-slate-700 mb-1">
+              Kata Sandi Saat Ini
+            </label>
+            <input
+              type="password"
+              id="sandiLama"
+              name="sandiLama"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-[15px] text-slate-800"
+              placeholder="Masukkan kata sandi lama Anda"
+              autocomplete="current-password"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="sandiBaru" class="block text-small font-bold text-slate-700 mb-1">
+                Kata Sandi Baru
+              </label>
+              <input
+                type="password"
+                id="sandiBaru"
+                name="sandiBaru"
+                minlength="6"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-[15px] text-slate-800"
+                placeholder="Minimal 6 karakter"
+                autocomplete="new-password"
+              />
+            </div>
+
+            <div>
+              <label for="konfirmasiSandi" class="block text-small font-bold text-slate-700 mb-1">
+                Ulangi Kata Sandi Baru
+              </label>
+              <input
+                type="password"
+                id="konfirmasiSandi"
+                name="konfirmasiSandi"
+                minlength="6"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-[15px] text-slate-800"
+                placeholder="Ketik ulang kata sandi baru"
+                autocomplete="new-password"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
+          <a
+            href="/admin"
+            class="px-5 py-2.5 rounded-xl font-bold text-[15px] text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
+          >
+            Batal
+          </a>
+          <button
+            type="submit"
+            id="btn-simpan"
+            class="px-6 py-2.5 rounded-xl font-bold text-[15px] text-white bg-amber-600 hover:bg-amber-700 shadow-sm shadow-amber-600/30 transition cursor-pointer"
+          >
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("form-profil-akun") as HTMLFormElement;
+    const alertBox = document.getElementById("alert-box");
+    const btnSimpan = document.getElementById("btn-simpan") as HTMLButtonElement;
+
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!alertBox || !btnSimpan) return;
+
+      const namaTampilan = (document.getElementById("namaTampilan") as HTMLInputElement).value;
+      const sandiLama = (document.getElementById("sandiLama") as HTMLInputElement).value;
+      const sandiBaru = (document.getElementById("sandiBaru") as HTMLInputElement).value;
+      const konfirmasiSandi = (document.getElementById("konfirmasiSandi") as HTMLInputElement).value;
+
+      if (sandiBaru && sandiBaru.length < 6) {
+        alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block";
+        alertBox.textContent = "Kata sandi baru minimal 6 karakter.";
+        return;
+      }
+
+      if (sandiBaru && sandiBaru !== konfirmasiSandi) {
+        alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block";
+        alertBox.textContent = "Konfirmasi kata sandi baru tidak sama.";
+        return;
+      }
+
+      if (sandiBaru && !sandiLama) {
+        alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block";
+        alertBox.textContent = "Masukkan kata sandi saat ini untuk melakukan penggantian kata sandi.";
+        return;
+      }
+
+      btnSimpan.disabled = true;
+      btnSimpan.textContent = "Menyimpan...";
+      alertBox.className = "hidden";
+
+      try {
+        const res = await fetch("/api/admin/profil-akun", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ namaTampilan, sandiLama, sandiBaru, konfirmasiSandi }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-emerald-50 text-emerald-900 border-emerald-200 block";
+          alertBox.textContent = data.message || "Profil berhasil diperbarui!";
+          (document.getElementById("sandiLama") as HTMLInputElement).value = "";
+          (document.getElementById("sandiBaru") as HTMLInputElement).value = "";
+          (document.getElementById("konfirmasiSandi") as HTMLInputElement).value = "";
+          setTimeout(() => {
+            window.location.reload();
+          }, 1200);
+        } else {
+          alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block";
+          alertBox.textContent = data.error || "Gagal memperbarui profil akun.";
+        }
+      } catch (err: any) {
+        alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block";
+        alertBox.textContent = "Terjadi kesalahan jaringan: " + err.message;
+      } finally {
+        btnSimpan.disabled = false;
+        btnSimpan.textContent = "Simpan Perubahan";
+      }
+    });
+  </script>
+</AdminLayout>

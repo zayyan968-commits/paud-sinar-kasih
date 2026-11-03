@@ -225,6 +225,7 @@ async function runTestSuite() {
   console.log(`[1/2] Menyalakan emulator Cloudflare Workers (SSR + D1) di port ${PORT_UTAMA}...`);
   const emulator = await spawnWrangler(PORT_UTAMA);
   console.log(`[OK] Emulator aktif di port ${PORT_UTAMA}\n`);
+  await new Promise((r) => setTimeout(r, 1000));
 
   const BASE_URL = `http://127.0.0.1:${PORT_UTAMA}`;
   let sessionCookie = "";
@@ -1080,6 +1081,144 @@ async function runTestSuite() {
     const serverLogs = emulator.getLogs();
     uji("Kata sandi admin TIDAK pernah bocor ke log console emulator", !serverLogs.includes(adminRahasia));
     uji("Kunci sesi SESI_KUNCI TIDAK pernah bocor ke log console emulator", !serverLogs.includes(sesiKunci));
+
+    // ========================================================
+    // 6.8 PENGUJIAN SISTEM AUTENTIKASI BERBASIS ROLE (RBAC) & PERLENGKAPAN BARU
+    // ========================================================
+    console.log("\n--- Pengujian Fitur RBAC (Superadmin vs Admin Sekolah) & Pelengkap ---");
+
+    // 6.8.1 Tombol Masuk Admin di Navbar Publik
+    const resPubNav = await fetch(`${BASE_URL}/`, { redirect: "follow" });
+    const htmlPubNav = await resPubNav.text();
+    const hasMasukAdminBtn = htmlPubNav.includes("/admin/masuk") && (htmlPubNav.includes("Masuk Admin") || htmlPubNav.includes("Masuk"));
+    uji("Tombol 'Masuk Admin' tersedia di kanan atas navigasi publik", hasMasukAdminBtn);
+
+    // 6.8.2 Tombol navigasi publik saat sesi aktif
+    const resPubNavWithSession = await fetch(`${BASE_URL}/`, {
+      headers: { Cookie: sessionCookie },
+      redirect: "follow",
+    });
+    const htmlPubNavWithSession = await resPubNavWithSession.text();
+    const hasDashboardAdminBtn = htmlPubNavWithSession.includes("/admin") && htmlPubNavWithSession.includes("Dashboard Admin");
+    uji("Tombol navigasi publik berubah menjadi 'Dashboard Admin' saat memiliki sesi login aktif", hasDashboardAdminBtn);
+
+    // 6.8.3 Login Superadmin dengan username + password
+    const resLoginSuperadmin = await fetch(`${BASE_URL}/api/admin/masuk`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: BASE_URL, "X-Forwarded-For": "198.51.100.99" },
+      body: JSON.stringify({ username: "superadmin", kataSandi: "superadmin123" }),
+    });
+    const jsonLoginSuperadmin = await resLoginSuperadmin.json();
+            const setCookieSuper = resLoginSuperadmin.headers.get("set-cookie") || "";
+    const superMatch = setCookieSuper.match(/admin_sesi=([^;]+)/);
+    const superadminCookie = superMatch ? `admin_sesi=${superMatch[1]}` : "";
+    uji(
+      "Login Superadmin (username: superadmin) berhasil (HTTP 200)",
+      resLoginSuperadmin.status === 200 && jsonLoginSuperadmin.ok === true && jsonLoginSuperadmin.peran === "superadmin"
+    );
+
+    // 6.8.4 Login Admin Sekolah dengan username + password
+    const resLoginAdmin = await fetch(`${BASE_URL}/api/admin/masuk`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: BASE_URL, "X-Forwarded-For": "198.51.100.99" },
+      body: JSON.stringify({ username: "admin", kataSandi: "admin123" }),
+    });
+    const jsonLoginAdmin = await resLoginAdmin.json();
+    const setCookieAdmin = resLoginAdmin.headers.get("set-cookie") || "";
+    const adminMatch = setCookieAdmin.match(/admin_sesi=([^;]+)/);
+    const adminSekolahCookie = adminMatch ? `admin_sesi=${adminMatch[1]}` : "";
+    uji(
+      "Login Admin Sekolah (username: admin) berhasil (HTTP 200)",
+      resLoginAdmin.status === 200 && jsonLoginAdmin.ok === true && jsonLoginAdmin.peran === "admin"
+    );
+
+    // 6.8.5 Akses halaman khusus Superadmin
+    const resPagePengguna = await fetch(`${BASE_URL}/admin/pengguna`, { headers: { Cookie: superadminCookie } });
+    const resPageDatabase = await fetch(`${BASE_URL}/admin/database`, { headers: { Cookie: superadminCookie } });
+    const resPageLog = await fetch(`${BASE_URL}/admin/log-aktivitas`, { headers: { Cookie: superadminCookie } });
+    const resPageProfil = await fetch(`${BASE_URL}/admin/profil-akun`, { headers: { Cookie: superadminCookie } });
+
+    uji("Superadmin dapat mengakses halaman Kelola Akun (/admin/pengguna)", resPagePengguna.status === 200);
+    uji("Superadmin dapat mengakses halaman Penggunaan Database (/admin/database)", resPageDatabase.status === 200);
+    uji("Superadmin dapat mengakses halaman Log Aktivitas (/admin/log-aktivitas)", resPageLog.status === 200);
+    uji("Superadmin dapat mengakses halaman Profil Akun (/admin/profil-akun)", resPageProfil.status === 200);
+
+    // 6.8.6 Pembatasan akses role Admin Sekolah
+    const resAdminHtmlView = await fetch(`${BASE_URL}/admin`, { headers: { Cookie: adminSekolahCookie } });
+    const htmlAdminView = await resAdminHtmlView.text();
+    const adminHasNoSuperMenu = !htmlAdminView.includes("/admin/pengguna") && !htmlAdminView.includes("/admin/database");
+    uji("Menu Sistem & Superadmin disembunyikan dari sidebar untuk role Admin Sekolah", adminHasNoSuperMenu);
+
+    const rawAdminToPengguna = await rawHttpRequest(`${BASE_URL}/admin/pengguna`, { headers: { Cookie: adminSekolahCookie } });
+    uji("Admin Sekolah diarahkan/ditolak (HTTP 302/403) saat mencoba mengakses /admin/pengguna", rawAdminToPengguna.status === 302 || rawAdminToPengguna.status === 403);
+
+    const rawAdminToDatabase = await rawHttpRequest(`${BASE_URL}/admin/database`, { headers: { Cookie: adminSekolahCookie } });
+    uji("Admin Sekolah diarahkan/ditolak (HTTP 302/403) saat mencoba mengakses /admin/database", rawAdminToDatabase.status === 302 || rawAdminToDatabase.status === 403);
+
+    const resAdminApiForbidden = await fetch(`${BASE_URL}/api/admin/pengguna`, {
+      method: "POST",
+      headers: { Cookie: adminSekolahCookie, "Content-Type": "application/json", Origin: BASE_URL },
+      body: JSON.stringify({ username: "test_hacker", namaTampilan: "Test", kataSandi: "123456" }),
+    });
+    uji("Admin Sekolah ditolak HTTP 403 saat memanggil API /api/admin/pengguna", resAdminApiForbidden.status === 403);
+
+    // 6.8.7 Operasi Akun oleh Superadmin (Create, Patch, Delete)
+    const testUsername = `guru_uji_${Date.now().toString(36)}`;
+    const resCreateUser = await fetch(`${BASE_URL}/api/admin/pengguna`, {
+      method: "POST",
+      headers: { Cookie: superadminCookie, "Content-Type": "application/json", Origin: BASE_URL },
+      body: JSON.stringify({
+        username: testUsername,
+        namaTampilan: "Ibu Guru Uji",
+        peran: "admin",
+        kataSandi: "katasandi123",
+      }),
+    });
+    const jsonCreateUser = await resCreateUser.json().catch(() => ({}));
+        const createdUserId = jsonCreateUser.id;
+    uji("Superadmin berhasil membuat akun admin baru (HTTP 201)", resCreateUser.status === 201 && jsonCreateUser.success === true && Boolean(createdUserId));
+
+    const resPatchUser = await fetch(`${BASE_URL}/api/admin/pengguna`, {
+      method: "PATCH",
+      headers: { Cookie: superadminCookie, "Content-Type": "application/json", Origin: BASE_URL },
+      body: JSON.stringify({
+        id: createdUserId,
+        namaTampilan: "Ibu Guru Uji Diperbarui",
+      }),
+    });
+    const jsonPatchUser = await resPatchUser.json();
+    uji("Superadmin berhasil mengubah nama akun admin (HTTP 200)", resPatchUser.status === 200 && jsonPatchUser.success === true);
+
+    const resDeleteUser = await fetch(`${BASE_URL}/api/admin/pengguna`, {
+      method: "DELETE",
+      headers: { Cookie: superadminCookie, "Content-Type": "application/json", Origin: BASE_URL },
+      body: JSON.stringify({ id: createdUserId }),
+    });
+    const jsonDeleteUser = await resDeleteUser.json();
+    uji("Superadmin berhasil menghapus akun admin uji (HTTP 200)", resDeleteUser.status === 200 && jsonDeleteUser.success === true);
+
+    // 6.8.8 Pembersihan Database oleh Superadmin
+    const resBersihkanDb = await fetch(`${BASE_URL}/api/admin/database/bersihkan`, {
+      method: "POST",
+      headers: { Cookie: superadminCookie, Origin: BASE_URL },
+    });
+    const jsonBersihkanDb = await resBersihkanDb.json();
+        uji("Superadmin berhasil menjalankan pembersihan database (/api/admin/database/bersihkan) (HTTP 200)", resBersihkanDb.status === 200 && jsonBersihkanDb.success === true);
+
+    // 6.8.9 Unduh Data Pendaftar dalam format CSV / Excel
+        const resUnduhCsv = await fetch(`${BASE_URL}/api/admin/pendaftar/unduh`, {
+      headers: { Cookie: superadminCookie },
+    });
+    const csvBuffer = await resUnduhCsv.arrayBuffer();
+    const csvBytes = new Uint8Array(csvBuffer);
+    const hasUtf8Bom = csvBytes[0] === 0xef && csvBytes[1] === 0xbb && csvBytes[2] === 0xbf;
+    const csvText = new TextDecoder("utf-8").decode(csvBytes);
+    const isCsvValid = resUnduhCsv.status === 200 &&
+      (resUnduhCsv.headers.get("content-type") || "").includes("text/csv") &&
+      hasUtf8Bom &&
+      csvText.includes("Nama Anak") &&
+      csvText.includes("Nomor WhatsApp");
+    uji("Endpoint unduh data pendaftar (/api/admin/pendaftar/unduh) merespons HTTP 200 dengan CSV ber-BOM UTF-8", isCsvValid);
 
   } finally {
     emulator.stop();

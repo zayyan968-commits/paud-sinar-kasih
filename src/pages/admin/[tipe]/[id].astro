@@ -1286,6 +1286,18 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
         container.appendChild(row);
       });
 
+      // Auto-prefix https:// pada field tautan_https saat pengguna selesai mengetik
+      document.querySelectorAll("[data-tipe='tautan_https'] input").forEach((input) => {
+        input.addEventListener("blur", () => {
+          let val = input.value.trim();
+          if (val) {
+            if (/^http:\/\//i.test(val)) val = val.replace(/^http:\/\//i, "https://");
+            if (!/^https:\/\//i.test(val)) val = `https://${val}`;
+            input.value = val;
+          }
+        });
+      });
+
       // 6. Pengumpulan Payload Data & Submit ke /api/admin/konten
       form?.addEventListener("submit", async (e) => {
         e.preventDefault();
