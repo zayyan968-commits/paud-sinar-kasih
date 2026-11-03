@@ -135,16 +135,12 @@ export const prerender = false;
             </div>
           </div>
 
-          <!-- Input Kata Sandi dengan Ikon, Caps Lock Detector, & Toggle Mata -->
+          <!-- Input Kata Sandi dengan Ikon & Toggle Mata -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="kataSandi" class="block text-[15px] font-bold text-slate-700">
                 Kata Sandi
               </label>
-              <!-- Detektor Caps Lock Realtime -->
-              <span id="caps-warning" class="hidden inline-flex items-center gap-1 text-[12px] font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-300 anim-float-1">
-                <span>⚠️ Caps Lock Aktif</span>
-              </span>
             </div>
             
             <div class="relative group">
@@ -264,7 +260,6 @@ export const prerender = false;
       const btnToggle = document.getElementById("btn-toggle-sandi") as HTMLButtonElement;
       const iconEye = document.getElementById("icon-eye") as SVGElement;
       const iconEyeOff = document.getElementById("icon-eye-off") as SVGElement;
-      const capsWarning = document.getElementById("caps-warning") as HTMLSpanElement;
 
       // 1. Fitur Intuitif: Lihat / Sembunyikan Kata Sandi
       btnToggle?.addEventListener("click", () => {
@@ -275,20 +270,7 @@ export const prerender = false;
         btnToggle.setAttribute("title", isPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi");
       });
 
-      // 2. Deteksi Tombol Caps Lock Secara Realtime
-      function checkCapsLock(e: KeyboardEvent) {
-        if (e.getModifierState && typeof e.getModifierState === "function") {
-          const isCaps = e.getModifierState("CapsLock");
-          capsWarning?.classList.toggle("hidden", !isCaps);
-        }
-      }
-      inputSandi?.addEventListener("keyup", checkCapsLock);
-      inputSandi?.addEventListener("keydown", checkCapsLock);
-      inputSandi?.addEventListener("blur", () => {
-        capsWarning?.classList.add("hidden");
-      });
-
-      // 3. Penanganan Pengiriman Formulir dengan State Interaktif & Animasi
+      // 2. Penanganan Pengiriman Formulir dengan State Interaktif & Animasi
       form?.addEventListener("submit", async (e) => {
         e.preventDefault();
         galatAlert?.classList.add("hidden");
