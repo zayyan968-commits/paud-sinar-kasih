@@ -36,68 +36,114 @@ if (isD1Available(db)) {
 
 const namaTampilan = userAccount?.nama_tampilan || sessionAdmin?.nama_tampilan || "Administrator";
 const peran = userAccount?.peran || sessionAdmin?.peran || "admin";
-const loginTerakhir = userAccount?.login_terakhir || "-";
+const isSuperadmin = peran === "superadmin";
+
+function formatWita(isoString: string): string {
+  if (!isoString) return "-";
+  try {
+    const date = new Date(isoString.replace(" ", "T") + "Z");
+    if (isNaN(date.getTime())) return isoString;
+
+    return new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Makassar",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(date) + " WITA";
+  } catch {
+    return isoString;
+  }
+}
+
+const loginTerakhir = formatWita(userAccount?.login_terakhir);
+const initial = (namaTampilan || username || "A").substring(0, 1).toUpperCase();
 ---
 
 <AdminLayout title="Profil & Kata Sandi" session={session}>
-  <div class="max-w-4xl mx-auto space-y-6">
-    <!-- Header Halaman -->
-    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div class="space-y-1">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300 mb-1">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-            <span>Pengaturan Akun Pengguna</span>
+  <div class="max-w-4xl mx-auto space-y-8">
+    
+    <!-- Hero Banner Profil -->
+    <div class={`relative overflow-hidden ${isSuperadmin ? "bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 border-purple-800/40 text-white" : "bg-gradient-to-r from-slate-900 via-amber-950 to-slate-900 border-amber-800/40 text-white"} rounded-3xl p-6 sm:p-8 shadow-xl border`}>
+      <div class={`absolute -right-16 -top-16 w-64 h-64 ${isSuperadmin ? "bg-purple-500/15" : "bg-amber-500/15"} rounded-full blur-3xl pointer-events-none`}></div>
+
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <!-- Avatar Lingkaran Besar -->
+          <div class={`w-16 h-16 rounded-2xl ${isSuperadmin ? "bg-purple-500/20 text-purple-200 border-purple-400/40 ring-4 ring-purple-500/20" : "bg-amber-500/20 text-amber-200 border-amber-400/40 ring-4 ring-amber-500/20"} border flex items-center justify-center font-bold text-2xl font-mono shrink-0 shadow-inner`}>
+            {initial}
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Profil & Kata Sandi Saya
-          </h1>
-          <p class="text-copy text-slate-600">
-            Perbarui nama tampilan dan kata sandi akun untuk menjaga keamanan akses dashboard admin.
-          </p>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white font-display">
+                {namaTampilan}
+              </h1>
+              <span class={`px-2.5 py-0.5 rounded-full font-bold text-xs uppercase tracking-wider ${
+                isSuperadmin
+                  ? "bg-purple-500/30 text-purple-200 border border-purple-400/40"
+                  : "bg-amber-500/30 text-amber-200 border border-amber-400/40"
+              }`}>
+                {isSuperadmin ? "Superadmin" : "Admin Sekolah"}
+              </span>
+            </div>
+            <p class="text-slate-300 text-[14px]">
+              @{username} • Konfigurasi kredensial dan keamanan identitas
+            </p>
+          </div>
         </div>
 
-        <div class="flex items-center gap-3">
-          <span class={`px-3 py-1.5 rounded-xl font-bold text-xs uppercase tracking-wider ${
-            peran === "superadmin"
-              ? "bg-purple-100 text-purple-900 border border-purple-300"
-              : "bg-emerald-100 text-emerald-900 border border-emerald-300"
-          }`}>
-            {peran === "superadmin" ? "Superadmin" : "Admin Sekolah"}
-          </span>
+        <div class="flex items-center gap-2">
+          <div class="px-3.5 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Sesi Aktif Aman</span>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Kotak Info Akun Saat Ini -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Username</span>
-        <span class="text-lg font-bold text-slate-900 mt-1 block">@{username}</span>
-      </div>
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Peran Akses</span>
-        <span class="text-lg font-bold text-slate-900 mt-1 block capitalize">{peran}</span>
-      </div>
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Login Terakhir</span>
-        <span class="text-sm font-semibold text-slate-700 mt-1 block">{loginTerakhir}</span>
+      <!-- Bento Telemetry Row -->
+      <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-white/10">
+        <div class="bg-white/5 backdrop-blur-md rounded-2xl p-3.5 border border-white/10">
+          <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider block">Username</span>
+          <span class="text-base font-bold font-mono text-white mt-0.5 block truncate">@{username}</span>
+        </div>
+        <div class="bg-white/5 backdrop-blur-md rounded-2xl p-3.5 border border-white/10">
+          <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider block">Peran Akses</span>
+          <span class="text-base font-bold text-white mt-0.5 block capitalize">{isSuperadmin ? "Superadmin (Penuh)" : "Admin Sekolah"}</span>
+        </div>
+        <div class="bg-white/5 backdrop-blur-md rounded-2xl p-3.5 border border-white/10">
+          <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider block">Login Terakhir</span>
+          <span class="text-xs font-bold text-emerald-300 mt-1 block truncate">{loginTerakhir}</span>
+        </div>
+        <div class="bg-white/5 backdrop-blur-md rounded-2xl p-3.5 border border-white/10">
+          <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider block">Standar Enkripsi</span>
+          <span class="text-xs font-bold text-slate-200 mt-1 block">PBKDF2 SHA-256</span>
+        </div>
       </div>
     </div>
 
     <!-- Form Pembaruan Profil & Kata Sandi -->
     <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
-      <form id="form-profil-akun" class="space-y-6">
+      <form id="form-profil-akun" class="space-y-8">
+        
+        <!-- Alert Box -->
         <div id="alert-box" class="hidden p-4 rounded-2xl text-[15px] font-semibold border"></div>
 
+        <!-- Seksi 1: Profil Tampilan -->
         <div class="space-y-4">
-          <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">
-            1. Informasi Profil
-          </h2>
+          <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+            <div class={`w-7 h-7 rounded-lg ${isSuperadmin ? "bg-purple-100 text-purple-800" : "bg-amber-100 text-amber-800"} flex items-center justify-center font-bold text-xs`}>
+              1
+            </div>
+            <h2 class="text-lg font-bold text-slate-900">
+              Informasi Nama Tampilan
+            </h2>
+          </div>
 
           <div>
-            <label for="namaTampilan" class="block text-small font-bold text-slate-700 mb-1">
-              Nama Lengkap / Tampilan
+            <label for="namaTampilan" class="block text-small font-bold text-slate-700 mb-1.5">
+              Nama Lengkap / Tampilan <span class="text-red-500">*</span>
             </label>
             <input
               type="text"
@@ -106,79 +152,171 @@ const loginTerakhir = userAccount?.login_terakhir || "-";
               value={namaTampilan}
               required
               maxlength="50"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-[15px] text-slate-800"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-[15px] text-slate-800 transition"
               placeholder="Contoh: Admin Renier More Lenda"
             />
-            <p class="text-xs text-slate-500 mt-1">Nama ini akan ditampilkan pada header sudut atas dashboard admin.</p>
+            <p class="text-xs text-slate-500 mt-1.5">
+              Nama ini akan tampil di sudut kanan atas dashboard admin dan pada jejak aktivitas.
+            </p>
           </div>
         </div>
 
-        <div class="space-y-4 pt-4 border-t border-slate-100">
-          <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2">
-            2. Ganti Kata Sandi (Opsional)
-          </h2>
-          <p class="text-xs text-slate-500">Kosongkan bagian ini jika Anda tidak ingin mengganti kata sandi.</p>
-
-          <div>
-            <label for="sandiLama" class="block text-small font-bold text-slate-700 mb-1">
-              Kata Sandi Saat Ini
-            </label>
-            <input
-              type="password"
-              id="sandiLama"
-              name="sandiLama"
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-[15px] text-slate-800"
-              placeholder="Masukkan kata sandi lama Anda"
-              autocomplete="current-password"
-            />
+        <!-- Seksi 2: Ganti Kata Sandi -->
+        <div class="space-y-5 pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <div class={`w-7 h-7 rounded-lg ${isSuperadmin ? "bg-purple-100 text-purple-800" : "bg-amber-100 text-amber-800"} flex items-center justify-center font-bold text-xs`}>
+                2
+              </div>
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">
+                  Ganti Kata Sandi (Opsional)
+                </h2>
+                <p class="text-xs text-slate-500">Kosongkan jika Anda hanya ingin memperbarui nama tampilan.</p>
+              </div>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
+              Opsional
+            </span>
           </div>
 
+          <!-- Kata Sandi Saat Ini -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="sandiLama" class="block text-small font-bold text-slate-700">
+                Kata Sandi Saat Ini
+              </label>
+              <span id="caps-warning-lama" class="hidden text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                ⚠️ Caps Lock Aktif
+              </span>
+            </div>
+            <div class="relative">
+              <input
+                type="password"
+                id="sandiLama"
+                name="sandiLama"
+                class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-[15px] text-slate-800 transition"
+                placeholder="Masukkan kata sandi lama Anda"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                id="btn-toggle-lama"
+                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition cursor-pointer p-1"
+                title="Tampilkan / sembunyikan sandi"
+              >
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kata Sandi Baru & Konfirmasi -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="sandiBaru" class="block text-small font-bold text-slate-700 mb-1">
-                Kata Sandi Baru
-              </label>
-              <input
-                type="password"
-                id="sandiBaru"
-                name="sandiBaru"
-                minlength="6"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-[15px] text-slate-800"
-                placeholder="Minimal 6 karakter"
-                autocomplete="new-password"
-              />
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="sandiBaru" class="block text-small font-bold text-slate-700">
+                  Kata Sandi Baru
+                </label>
+                <span id="caps-warning-baru" class="hidden text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                  ⚠️ Caps Lock
+                </span>
+              </div>
+              <div class="relative">
+                <input
+                  type="password"
+                  id="sandiBaru"
+                  name="sandiBaru"
+                  minlength="6"
+                  class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-[15px] text-slate-800 transition"
+                  placeholder="Minimal 6 karakter"
+                  autocomplete="new-password"
+                />
+                <button
+                  type="button"
+                  id="btn-toggle-baru"
+                  class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition cursor-pointer p-1"
+                  title="Tampilkan / sembunyikan sandi"
+                >
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Live Strength Meter -->
+              <div class="mt-2 space-y-1.5" id="strength-container">
+                <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden flex">
+                  <div id="strength-bar" class="h-full w-0 transition-all duration-300 rounded-full"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                  <span id="strength-label">Kekuatan Sandi</span>
+                  <span id="strength-status">Belum diisi</span>
+                </div>
+              </div>
             </div>
 
             <div>
-              <label for="konfirmasiSandi" class="block text-small font-bold text-slate-700 mb-1">
-                Ulangi Kata Sandi Baru
-              </label>
-              <input
-                type="password"
-                id="konfirmasiSandi"
-                name="konfirmasiSandi"
-                minlength="6"
-                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-[15px] text-slate-800"
-                placeholder="Ketik ulang kata sandi baru"
-                autocomplete="new-password"
-              />
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="konfirmasiSandi" class="block text-small font-bold text-slate-700">
+                  Ulangi Kata Sandi Baru
+                </label>
+                <span id="match-indicator" class="hidden text-xs font-bold px-2 py-0.5 rounded"></span>
+              </div>
+              <div class="relative">
+                <input
+                  type="password"
+                  id="konfirmasiSandi"
+                  name="konfirmasiSandi"
+                  minlength="6"
+                  class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-[15px] text-slate-800 transition"
+                  placeholder="Ketik ulang kata sandi baru"
+                  autocomplete="new-password"
+                />
+                <button
+                  type="button"
+                  id="btn-toggle-konfirmasi"
+                  class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition cursor-pointer p-1"
+                  title="Tampilkan / sembunyikan sandi"
+                >
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-2">
+                Pastikan kata sandi sama persis untuk mencegah kesalahan ketik.
+              </p>
             </div>
           </div>
         </div>
 
-        <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
+        <!-- Tombol Aksi Batal & Simpan -->
+        <div class="pt-6 flex flex-col sm:flex-row items-center justify-end gap-3 border-t border-slate-100">
           <a
-            href="/admin"
-            class="px-5 py-2.5 rounded-xl font-bold text-[15px] text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
+            href={isSuperadmin ? "/admin/pengguna" : "/admin"}
+            class="w-full sm:w-auto text-center px-5 py-3 rounded-xl font-bold text-[15px] text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
           >
             Batal
           </a>
           <button
             type="submit"
             id="btn-simpan"
-            class="px-6 py-2.5 rounded-xl font-bold text-[15px] text-white bg-amber-600 hover:bg-amber-700 shadow-sm shadow-amber-600/30 transition cursor-pointer"
+            class={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl font-bold text-[15px] text-white ${
+              isSuperadmin
+                ? "bg-purple-600 hover:bg-purple-700 shadow-purple-600/30"
+                : "bg-amber-600 hover:bg-amber-700 shadow-amber-600/30"
+            } shadow-md transition-all cursor-pointer active:scale-98`}
           >
-            Simpan Perubahan
+            <span id="btn-text">Simpan Perubahan</span>
+            <svg id="btn-spinner" class="hidden w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
           </button>
         </div>
       </form>
@@ -189,36 +327,147 @@ const loginTerakhir = userAccount?.login_terakhir || "-";
     const form = document.getElementById("form-profil-akun") as HTMLFormElement;
     const alertBox = document.getElementById("alert-box");
     const btnSimpan = document.getElementById("btn-simpan") as HTMLButtonElement;
+    const btnText = document.getElementById("btn-text");
+    const btnSpinner = document.getElementById("btn-spinner");
 
+    const sandiLamaInput = document.getElementById("sandiLama") as HTMLInputElement;
+    const sandiBaruInput = document.getElementById("sandiBaru") as HTMLInputElement;
+    const konfirmasiInput = document.getElementById("konfirmasiSandi") as HTMLInputElement;
+
+    const strengthBar = document.getElementById("strength-bar");
+    const strengthStatus = document.getElementById("strength-status");
+    const matchIndicator = document.getElementById("match-indicator");
+
+    // Toggle Password Visibility
+    function setupToggle(btnId: string, inputEl: HTMLInputElement) {
+      const btn = document.getElementById(btnId);
+      btn?.addEventListener("click", () => {
+        const isPassword = inputEl.type === "password";
+        inputEl.type = isPassword ? "text" : "password";
+      });
+    }
+
+    if (sandiLamaInput) setupToggle("btn-toggle-lama", sandiLamaInput);
+    if (sandiBaruInput) setupToggle("btn-toggle-baru", sandiBaruInput);
+    if (konfirmasiInput) setupToggle("btn-toggle-konfirmasi", konfirmasiInput);
+
+    // Caps Lock Detector
+    function handleCaps(e: KeyboardEvent, warningId: string) {
+      const warning = document.getElementById(warningId);
+      if (warning) {
+        if (e.getModifierState("CapsLock")) {
+          warning.classList.remove("hidden");
+        } else {
+          warning.classList.add("hidden");
+        }
+      }
+    }
+
+    sandiLamaInput?.addEventListener("keyup", (e) => handleCaps(e, "caps-warning-lama"));
+    sandiBaruInput?.addEventListener("keyup", (e) => handleCaps(e, "caps-warning-baru"));
+
+    // Live Password Strength Meter
+    sandiBaruInput?.addEventListener("input", () => {
+      const val = sandiBaruInput.value;
+      if (!val) {
+        if (strengthBar) {
+          strengthBar.style.width = "0%";
+          strengthBar.className = "h-full w-0 transition-all duration-300 rounded-full";
+        }
+        if (strengthStatus) {
+          strengthStatus.textContent = "Belum diisi";
+          strengthStatus.className = "text-slate-400";
+        }
+        checkMatch();
+        return;
+      }
+
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 8) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+
+      if (strengthBar && strengthStatus) {
+        if (score === 1) {
+          strengthBar.style.width = "25%";
+          strengthBar.className = "h-full bg-red-500 transition-all duration-300 rounded-full";
+          strengthStatus.textContent = "Lemah (min 6 karakter)";
+          strengthStatus.className = "text-red-500 font-bold";
+        } else if (score === 2) {
+          strengthBar.style.width = "50%";
+          strengthBar.className = "h-full bg-amber-500 transition-all duration-300 rounded-full";
+          strengthStatus.textContent = "Cukup Baik";
+          strengthStatus.className = "text-amber-500 font-bold";
+        } else if (score === 3) {
+          strengthBar.style.width = "75%";
+          strengthBar.className = "h-full bg-blue-500 transition-all duration-300 rounded-full";
+          strengthStatus.textContent = "Kuat";
+          strengthStatus.className = "text-blue-500 font-bold";
+        } else if (score >= 4) {
+          strengthBar.style.width = "100%";
+          strengthBar.className = "h-full bg-emerald-500 transition-all duration-300 rounded-full";
+          strengthStatus.textContent = "Sangat Aman ✓";
+          strengthStatus.className = "text-emerald-600 font-bold";
+        }
+      }
+      checkMatch();
+    });
+
+    // Match Indicator
+    function checkMatch() {
+      if (!matchIndicator) return;
+      const valBaru = sandiBaruInput?.value || "";
+      const valKonf = konfirmasiInput?.value || "";
+
+      if (!valKonf) {
+        matchIndicator.classList.add("hidden");
+        return;
+      }
+
+      matchIndicator.classList.remove("hidden");
+      if (valBaru === valKonf) {
+        matchIndicator.textContent = "Cocok ✓";
+        matchIndicator.className = "text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200";
+      } else {
+        matchIndicator.textContent = "Belum Sama";
+        matchIndicator.className = "text-xs font-bold px-2 py-0.5 rounded bg-red-50 text-red-800 border border-red-200";
+      }
+    }
+
+    konfirmasiInput?.addEventListener("input", checkMatch);
+
+    // Form Submit Handler
     form?.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!alertBox || !btnSimpan) return;
 
       const namaTampilan = (document.getElementById("namaTampilan") as HTMLInputElement).value;
-      const sandiLama = (document.getElementById("sandiLama") as HTMLInputElement).value;
-      const sandiBaru = (document.getElementById("sandiBaru") as HTMLInputElement).value;
-      const konfirmasiSandi = (document.getElementById("konfirmasiSandi") as HTMLInputElement).value;
+      const sandiLama = sandiLamaInput.value;
+      const sandiBaru = sandiBaruInput.value;
+      const konfirmasiSandi = konfirmasiInput.value;
 
       if (sandiBaru && sandiBaru.length < 6) {
-        alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block";
+        alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block shadow-2xs";
         alertBox.textContent = "Kata sandi baru minimal 6 karakter.";
         return;
       }
 
       if (sandiBaru && sandiBaru !== konfirmasiSandi) {
-        alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block";
+        alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block shadow-2xs";
         alertBox.textContent = "Konfirmasi kata sandi baru tidak sama.";
         return;
       }
 
       if (sandiBaru && !sandiLama) {
-        alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block";
+        alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block shadow-2xs";
         alertBox.textContent = "Masukkan kata sandi saat ini untuk melakukan penggantian kata sandi.";
         return;
       }
 
       btnSimpan.disabled = true;
-      btnSimpan.textContent = "Menyimpan...";
+      if (btnText) btnText.textContent = "Menyimpan kredensial...";
+      if (btnSpinner) btnSpinner.classList.remove("hidden");
       alertBox.className = "hidden";
 
       try {
@@ -231,24 +480,25 @@ const loginTerakhir = userAccount?.login_terakhir || "-";
         const data = await res.json();
 
         if (res.ok && data.success) {
-          alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-emerald-50 text-emerald-900 border-emerald-200 block";
+          alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-emerald-50 text-emerald-900 border-emerald-200 block shadow-2xs";
           alertBox.textContent = data.message || "Profil berhasil diperbarui!";
-          (document.getElementById("sandiLama") as HTMLInputElement).value = "";
-          (document.getElementById("sandiBaru") as HTMLInputElement).value = "";
-          (document.getElementById("konfirmasiSandi") as HTMLInputElement).value = "";
+          sandiLamaInput.value = "";
+          sandiBaruInput.value = "";
+          konfirmasiInput.value = "";
           setTimeout(() => {
             window.location.reload();
           }, 1200);
         } else {
-          alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block";
+          alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block shadow-2xs";
           alertBox.textContent = data.error || "Gagal memperbarui profil akun.";
         }
       } catch (err: any) {
-        alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block";
+        alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block shadow-2xs";
         alertBox.textContent = "Terjadi kesalahan jaringan: " + err.message;
       } finally {
         btnSimpan.disabled = false;
-        btnSimpan.textContent = "Simpan Perubahan";
+        if (btnText) btnText.textContent = "Simpan Perubahan";
+        if (btnSpinner) btnSpinner.classList.add("hidden");
       }
     });
   </script>

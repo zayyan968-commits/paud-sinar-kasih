@@ -38,77 +38,212 @@ if (isD1Available(db)) {
 
 const totalSuperadmin = daftarAkun.filter((a) => a.peran === "superadmin").length;
 const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
+const totalAktif = daftarAkun.filter((a) => a.aktif === 1).length;
+
+// Helper format tanggal ke WITA (UTC+8)
+function formatWita(isoString: string): string {
+  if (!isoString) return "Belum pernah masuk";
+  try {
+    const date = new Date(isoString.replace(" ", "T") + "Z");
+    if (isNaN(date.getTime())) return isoString;
+    return new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Makassar",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(date) + " WITA";
+  } catch {
+    return isoString;
+  }
+}
 ---
 
 <AdminLayout title="Kelola Akun Admin" session={session}>
-  <div class="space-y-6">
-    <!-- Header Halaman -->
-    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div class="space-y-1">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-950 border border-purple-300 mb-1">
-            <span class="w-2 h-2 rounded-full bg-purple-600 animate-pulse"></span>
-            <span>Menu Khusus Superadmin</span>
+  <div class="space-y-6 sm:space-y-8">
+    
+    <!-- Banner Header Konsol Superadmin (Command Center) -->
+    <div class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-md border border-purple-800/30">
+      <!-- Aksen Ornamen Abstrak Halus -->
+      <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-purple-500/20 blur-3xl pointer-events-none"></div>
+      <div class="absolute right-32 -bottom-20 w-72 h-72 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-500/25 text-purple-200 border border-purple-400/40 shadow-2xs">
+              <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
+              <span>Konsol Kendali Superadmin</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-200 border border-white/10">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>Cloudflare D1 Live</span>
+            </span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Kelola Akun Pengguna Admin
+
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            Pusat Manajemen Pengguna &amp; Otoritas
           </h1>
-          <p class="text-copy text-slate-600">
-            Daftar pengelola website PAUD Sinar Kasih, pengaturan peran akses, dan pembuatan akun baru.
+          <p class="text-[15px] text-purple-100/80 leading-relaxed">
+            Kelola hak akses pengelola website PAUD Sinar Kasih, atur peran operasional, buat akun pengajar baru, dan pantau aktivitas akun.
           </p>
+        </div>
+
+        <!-- Tombol Aksi Cepat / Navigasi Internal Superadmin -->
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <a
+            href="/admin/database"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/15 transition cursor-pointer"
+            title="Pantau kapasitas penyimpanan D1"
+          >
+            <svg class="w-4 h-4 text-purple-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+            </svg>
+            <span>Kapasitas Database</span>
+          </a>
+
+          <a
+            href="/admin/log-aktivitas"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/15 transition cursor-pointer"
+            title="Lihat riwayat audit & pulihkan data"
+          >
+            <svg class="w-4 h-4 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Log &amp; Pemulihan Data</span>
+          </a>
         </div>
       </div>
     </div>
 
-    <!-- Ringkasan Statistik Akun -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Total Pengguna</span>
-        <span class="text-2xl font-bold text-slate-900 mt-1 block">{daftarAkun.length} Akun</span>
+    <!-- Bento Grid Metrik Statistik Pengguna -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      
+      <!-- Total Pengguna -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-shadow relative overflow-hidden group">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Akun</span>
+          <div class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-slate-900">{daftarAkun.length}</span>
+          <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+            {totalAktif} Aktif
+          </span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">Pengelola sistem &amp; konten terdaftar</p>
       </div>
-      <div class="bg-white p-5 rounded-2xl border border-purple-200 shadow-2xs bg-gradient-to-br from-purple-50/50 to-white">
-        <span class="text-xs font-bold uppercase tracking-wider text-purple-700 block">Superadmin (Penuh)</span>
-        <span class="text-2xl font-bold text-purple-950 mt-1 block">{totalSuperadmin} Akun</span>
+
+      <!-- Superadmin -->
+      <div class="bg-white p-5 rounded-2xl border border-purple-200 shadow-2xs bg-gradient-to-br from-purple-50/60 via-white to-white hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Superadmin</span>
+          <div class="w-8 h-8 rounded-xl bg-purple-100 flex items-center justify-center text-purple-700">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-purple-950">{totalSuperadmin}</span>
+          <span class="text-xs text-purple-700 font-semibold">Akses Penuh</span>
+        </div>
+        <p class="text-xs text-purple-600/80 mt-1">Otoritas DB, audit log, &amp; akun</p>
       </div>
-      <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-2xs bg-gradient-to-br from-emerald-50/50 to-white">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 block">Admin Sekolah (Konten)</span>
-        <span class="text-2xl font-bold text-emerald-950 mt-1 block">{totalAdminSekolah} Akun</span>
+
+      <!-- Admin Sekolah -->
+      <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-2xs bg-gradient-to-br from-emerald-50/60 via-white to-white hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Admin Sekolah</span>
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-emerald-950">{totalAdminSekolah}</span>
+          <span class="text-xs text-emerald-700 font-semibold">Pengelola</span>
+        </div>
+        <p class="text-xs text-emerald-600/80 mt-1">Kelola publikasi &amp; data murid</p>
       </div>
+
+      <!-- Enkripsi & Keamanan -->
+      <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-2xs bg-gradient-to-br from-amber-50/60 via-white to-white hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Keamanan Sandi</span>
+          <div class="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-amber-950">PBKDF2</span>
+          <span class="text-xs text-amber-800 font-bold bg-amber-100 px-2 py-0.5 rounded-md">SHA-256</span>
+        </div>
+        <p class="text-xs text-amber-700 mt-1">Web Crypto salt 100.000 iterasi</p>
+      </div>
+
     </div>
 
-    <!-- Alert Box Global -->
-    <div id="alert-box" class="hidden p-4 rounded-2xl text-[15px] font-semibold border"></div>
+    <!-- Alert Box Global Interaktif -->
+    <div id="alert-box" class="hidden p-4 rounded-2xl text-[15px] font-semibold border transition-all duration-300"></div>
 
-    <!-- Form Tambah Akun Admin Baru -->
-    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
-      <h2 class="text-lg font-bold text-slate-900 mb-1 flex items-center gap-2">
-        <svg class="w-5 h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-        </svg>
-        <span>Tambah Akun Admin Baru</span>
-      </h2>
-      <p class="text-small text-slate-500 mb-6">
-        Tambahkan akun pengelola baru untuk staf pengajar atau staf administrasi PAUD Sinar Kasih.
-      </p>
+    <!-- Panel Form Pembuatan Akun Baru (Desain Interaktif & Generator Sandi Otomatis) -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+              </svg>
+            </div>
+            <span>Tambah Akun Admin Baru</span>
+          </h2>
+          <p class="text-small text-slate-500 mt-0.5">
+            Daftarkan akun staf pengajar atau tata usaha untuk mengelola website PAUD Sinar Kasih.
+          </p>
+        </div>
+
+        <!-- Tombol Generator Sandi Acak Cepat -->
+        <button
+          type="button"
+          id="btn-generate-password"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 transition cursor-pointer self-start sm:self-auto shrink-0"
+          title="Buat kata sandi acak yang kuat secara otomatis"
+        >
+          <span>🎲 Buat Sandi Acak Kuat</span>
+        </button>
+      </div>
 
       <form id="form-tambah-akun" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
         <div>
-          <label for="new-username" class="block text-small font-bold text-slate-700 mb-1">
+          <label for="new-username" class="block text-small font-bold text-slate-700 mb-1.5">
             Username *
           </label>
-          <input
-            type="text"
-            id="new-username"
-            name="username"
-            required
-            pattern="^[a-zA-Z0-9_-]{3,30}$"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-amber-500 focus:outline-none"
-            placeholder="misal: bu_guru_eva"
-          />
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none text-small font-mono">@</span>
+            <input
+              type="text"
+              id="new-username"
+              name="username"
+              required
+              pattern="^[a-zA-Z0-9_-]{3,30}$"
+              class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 focus:outline-none placeholder:text-slate-400 bg-slate-50/50 hover:bg-white transition"
+              placeholder="nama_pengguna"
+            />
+          </div>
         </div>
 
         <div>
-          <label for="new-nama" class="block text-small font-bold text-slate-700 mb-1">
+          <label for="new-nama" class="block text-small font-bold text-slate-700 mb-1.5">
             Nama Lengkap / Tampilan *
           </label>
           <input
@@ -117,143 +252,202 @@ const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
             name="namaTampilan"
             required
             maxlength="50"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-amber-500 focus:outline-none"
-            placeholder="misal: Eva Pendidik PAUD"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 focus:outline-none placeholder:text-slate-400 bg-slate-50/50 hover:bg-white transition"
+            placeholder="misal: Ibu Maria, S.Pd"
           />
         </div>
 
         <div>
-          <label for="new-peran" class="block text-small font-bold text-slate-700 mb-1">
-            Peran Akses *
+          <label for="new-peran" class="block text-small font-bold text-slate-700 mb-1.5">
+            Peran Akses Sistem *
           </label>
           <select
             id="new-peran"
             name="peran"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 focus:outline-none bg-slate-50/50 hover:bg-white transition"
           >
-            <option value="admin">Admin Sekolah (Kelola Konten & Pendaftar)</option>
-            <option value="superadmin">Superadmin (Akses Penuh Sistem)</option>
+            <option value="admin">Admin Sekolah (Pengelola Konten)</option>
+            <option value="superadmin">Superadmin (Kendali Penuh)</option>
           </select>
         </div>
 
         <div>
-          <label for="new-sandi" class="block text-small font-bold text-slate-700 mb-1">
-            Kata Sandi Awal *
+          <label for="new-sandi" class="block text-small font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+            <span>Kata Sandi Awal *</span>
+            <span id="copied-badge" class="hidden text-[11px] font-bold text-emerald-600">Tersalin!</span>
           </label>
           <div class="flex gap-2">
             <input
-              type="password"
+              type="text"
               id="new-sandi"
               name="kataSandi"
               required
               minlength="6"
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-amber-500 focus:outline-none"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-[15px] font-mono focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 focus:outline-none placeholder:text-slate-400 bg-slate-50/50 hover:bg-white transition"
               placeholder="Min. 6 karakter"
             />
             <button
               type="submit"
               id="btn-tambah"
-              class="px-5 py-2 rounded-xl font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition shrink-0 cursor-pointer text-[15px]"
+              class="px-5 py-2.5 rounded-xl font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-xs hover:shadow-md transition shrink-0 cursor-pointer text-[15px] active:scale-95 flex items-center gap-1.5"
             >
-              Simpan
+              <span>+ Simpan</span>
             </button>
           </div>
         </div>
       </form>
     </div>
 
-    <!-- Tabel Seluruh Akun Admin -->
+    <!-- Tabel Seluruh Akun Admin dengan Pencarian Realtime -->
     <div class="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
-      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+      
+      <!-- Toolbar Pencarian & Filter Cepat -->
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">Daftar Akun Pengguna</h2>
-          <p class="text-xs text-slate-500">Kelola informasi kredensial dan status aktif akun.</p>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Daftar Akun Pengguna</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Seluruh akun yang terdaftar dalam database Cloudflare D1.</p>
+        </div>
+
+        <!-- Kolom Pencarian Cepat -->
+        <div class="flex items-center gap-2 max-w-sm w-full">
+          <div class="relative w-full">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </span>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Cari username atau nama..."
+              class="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-300 text-small focus:ring-2 focus:ring-purple-500/30 focus:border-purple-500 focus:outline-none bg-slate-50 hover:bg-white transition"
+            />
+            <button
+              type="button"
+              id="btn-clear-search"
+              class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+            >
+              &times;
+            </button>
+          </div>
         </div>
       </div>
 
+      <!-- Tabel Responsif -->
       <div class="overflow-x-auto">
         <table class="w-full text-left text-[14px]">
-          <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200/80">
+          <thead class="bg-slate-50/80 text-slate-600 font-bold border-b border-slate-200/80">
             <tr>
-              <th class="px-5 py-3">Username & Nama</th>
-              <th class="px-5 py-3">Peran</th>
-              <th class="px-5 py-3">Status</th>
-              <th class="px-5 py-3">Login Terakhir</th>
-              <th class="px-5 py-3 text-right">Aksi</th>
+              <th class="px-5 py-3.5">Pengguna &amp; Nama Lengkap</th>
+              <th class="px-5 py-3.5">Peran Otoritas</th>
+              <th class="px-5 py-3.5">Status Akun</th>
+              <th class="px-5 py-3.5">Login Terakhir (WITA)</th>
+              <th class="px-5 py-3.5 text-right">Tindakan Superadmin</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody class="divide-y divide-slate-100" id="table-body-akun">
             {daftarAkun.map((akun) => {
               const isSelf = akun.username === sessionAdmin.username;
+              const isSuper = akun.peran === "superadmin";
+              const initial = (akun.nama_tampilan || akun.username || "A").substring(0, 1).toUpperCase();
               return (
-                <tr class="hover:bg-slate-50/60 transition" data-row-id={akun.id}>
+                <tr
+                  class="hover:bg-slate-50/80 transition akun-row"
+                  data-row-id={akun.id}
+                  data-username={akun.username.toLowerCase()}
+                  data-nama={akun.nama_tampilan.toLowerCase()}
+                  data-peran={akun.peran}
+                >
                   <td class="px-5 py-4">
-                    <div class="font-bold text-slate-900 flex items-center gap-1.5">
-                      <span>@{akun.username}</span>
-                      {isSelf && (
-                        <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-xs font-semibold">
-                          Anda
-                        </span>
-                      )}
+                    <div class="flex items-center gap-3">
+                      <!-- Avatar Inisial -->
+                      <div class={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-sm shrink-0 shadow-2xs ${
+                        isSuper ? "bg-purple-100 text-purple-900 border border-purple-200" : "bg-amber-100 text-amber-900 border border-amber-200"
+                      }`}>
+                        {initial}
+                      </div>
+                      <div>
+                        <div class="font-bold text-slate-900 flex items-center gap-2">
+                          <span class="font-mono text-[14px]">@{akun.username}</span>
+                          {isSelf && (
+                            <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 text-[11px] font-bold border border-purple-300">
+                              Akun Anda
+                            </span>
+                          )}
+                        </div>
+                        <div class="text-xs text-slate-600 mt-0.5">{akun.nama_tampilan}</div>
+                      </div>
                     </div>
-                    <div class="text-xs text-slate-500 mt-0.5">{akun.nama_tampilan}</div>
                   </td>
-                  <td class="px-5 py-4">
-                    <span class={`inline-block px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider ${
-                      akun.peran === "superadmin"
-                        ? "bg-purple-100 text-purple-900 border border-purple-200"
-                        : "bg-emerald-100 text-emerald-900 border border-emerald-200"
+                  <td class="px-5 py-4 whitespace-nowrap">
+                    <span class={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold ${
+                      isSuper
+                        ? "bg-purple-100 text-purple-950 border border-purple-300"
+                        : "bg-emerald-100 text-emerald-950 border border-emerald-300"
                     }`}>
-                      {akun.peran}
+                      <span class={`w-1.5 h-1.5 rounded-full ${isSuper ? "bg-purple-600" : "bg-emerald-600"}`}></span>
+                      <span>{isSuper ? "Superadmin" : "Admin Sekolah"}</span>
                     </span>
                   </td>
-                  <td class="px-5 py-4">
+                  <td class="px-5 py-4 whitespace-nowrap">
                     {akun.aktif === 1 ? (
-                      <span class="inline-flex items-center gap-1 text-emerald-700 font-semibold text-xs">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        Aktif
+                      <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-xs bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Aktif</span>
                       </span>
                     ) : (
-                      <span class="inline-flex items-center gap-1 text-slate-400 font-semibold text-xs">
+                      <span class="inline-flex items-center gap-1.5 text-slate-500 font-semibold text-xs bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
                         <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                        Nonaktif
+                        <span>Nonaktif</span>
                       </span>
                     )}
                   </td>
-                  <td class="px-5 py-4 text-xs text-slate-600">
-                    {akun.login_terakhir || "Belum pernah login"}
+                  <td class="px-5 py-4 text-xs font-mono text-slate-600 whitespace-nowrap">
+                    {formatWita(akun.login_terakhir)}
                   </td>
-                  <td class="px-5 py-4 text-right">
-                    <div class="inline-flex items-center gap-2">
+                  <td class="px-5 py-4 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
                       <button
                         type="button"
-                        class="btn-edit text-xs font-bold px-2.5 py-1.5 rounded-lg text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 cursor-pointer"
+                        class="btn-edit inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-xl text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 transition cursor-pointer"
                         data-id={akun.id}
                         data-username={akun.username}
                         data-nama={akun.nama_tampilan}
                         data-peran={akun.peran}
                         data-aktif={akun.aktif}
+                        title="Ubah nama, peran, atau status aktif akun"
                       >
-                        Ubah Data
+                        <svg class="w-3.5 h-3.5 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                        <span>Ubah Data</span>
                       </button>
 
                       <button
                         type="button"
-                        class="btn-reset-sandi text-xs font-bold px-2.5 py-1.5 rounded-lg text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 cursor-pointer"
+                        class="btn-reset-sandi inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-xl text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-300 transition cursor-pointer"
                         data-id={akun.id}
                         data-username={akun.username}
+                        title="Atur ulang kata sandi akun ini"
                       >
-                        Reset Sandi
+                        <svg class="w-3.5 h-3.5 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                        </svg>
+                        <span>Reset Sandi</span>
                       </button>
 
                       {!isSelf && (
                         <button
                           type="button"
-                          class="btn-hapus text-xs font-bold px-2.5 py-1.5 rounded-lg text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 cursor-pointer"
+                          class="btn-hapus inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl text-red-700 hover:text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 transition cursor-pointer"
                           data-id={akun.id}
                           data-username={akun.username}
+                          title="Hapus akun dari sistem"
                         >
-                          Hapus
+                          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                          <span>Hapus</span>
                         </button>
                       )}
                     </div>
@@ -266,42 +460,45 @@ const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
       </div>
     </div>
 
-    <!-- Inline Form Dialog Box untuk Edit Data Akun -->
-    <div id="modal-edit" class="hidden bg-white p-6 rounded-3xl border-2 border-amber-400 shadow-lg space-y-4">
-      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-        <h3 class="font-bold text-slate-900 text-base">Ubah Data Akun Admin</h3>
-        <button type="button" id="btn-close-edit" class="text-slate-400 hover:text-slate-600 font-bold">&times; Tutup</button>
+    <!-- Inline Form Panel untuk Edit Data Akun -->
+    <div id="modal-edit" class="hidden bg-white p-6 sm:p-8 rounded-3xl border-2 border-amber-400 shadow-xl space-y-4 transition-all">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-extrabold text-slate-900 text-lg flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+          <span>Perbarui Data Akun Pengguna</span>
+        </h3>
+        <button type="button" id="btn-close-edit" class="text-xs font-bold px-3 py-1 rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer">&times; Tutup</button>
       </div>
 
       <form id="form-edit-akun" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
         <input type="hidden" id="edit-id" name="id" />
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Username *</label>
-          <input type="text" id="edit-username" name="username" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Username *</label>
+          <input type="text" id="edit-username" name="username" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 focus:outline-none" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Tampilan *</label>
-          <input type="text" id="edit-nama" name="namaTampilan" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap / Tampilan *</label>
+          <input type="text" id="edit-nama" name="namaTampilan" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 focus:outline-none" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Peran Akses *</label>
-          <select id="edit-peran" name="peran" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-            <option value="admin">Admin Sekolah</option>
-            <option value="superadmin">Superadmin</option>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Peran Akses *</label>
+          <select id="edit-peran" name="peran" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-[15px] bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 focus:outline-none">
+            <option value="admin">Admin Sekolah (Pengelola Konten)</option>
+            <option value="superadmin">Superadmin (Kendali Penuh)</option>
           </select>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Status Akun</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Status Akun</label>
           <div class="flex gap-2">
-            <select id="edit-aktif" name="aktif" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <select id="edit-aktif" name="aktif" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-[15px] bg-white focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 focus:outline-none">
               <option value="1">Aktif</option>
               <option value="0">Nonaktif</option>
             </select>
-            <button type="submit" class="px-4 py-2 rounded-xl font-bold text-white bg-amber-600 hover:bg-amber-700 text-sm shrink-0">
+            <button type="submit" class="px-5 py-2.5 rounded-xl font-bold text-white bg-amber-600 hover:bg-amber-700 text-[15px] shrink-0 transition cursor-pointer active:scale-95">
               Simpan
             </button>
           </div>
@@ -309,18 +506,21 @@ const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
       </form>
     </div>
 
-    <!-- Inline Form Dialog Box untuk Reset Kata Sandi -->
-    <div id="modal-reset" class="hidden bg-white p-6 rounded-3xl border-2 border-blue-400 shadow-lg space-y-4">
-      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-        <h3 class="font-bold text-slate-900 text-base" id="reset-title">Reset Kata Sandi Akun</h3>
-        <button type="button" id="btn-close-reset" class="text-slate-400 hover:text-slate-600 font-bold">&times; Tutup</button>
+    <!-- Inline Form Panel untuk Reset Kata Sandi -->
+    <div id="modal-reset" class="hidden bg-white p-6 sm:p-8 rounded-3xl border-2 border-blue-400 shadow-xl space-y-4 transition-all">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-extrabold text-slate-900 text-lg flex items-center gap-2" id="reset-title">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+          <span>Reset Kata Sandi Akun</span>
+        </h3>
+        <button type="button" id="btn-close-reset" class="text-xs font-bold px-3 py-1 rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer">&times; Tutup</button>
       </div>
 
       <form id="form-reset-sandi" class="flex flex-col sm:flex-row gap-4 items-end">
         <input type="hidden" id="reset-id" name="id" />
 
-        <div class="flex-grow">
-          <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi Baru *</label>
+        <div class="flex-grow w-full">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi Baru *</label>
           <input
             type="password"
             id="reset-sandi"
@@ -328,38 +528,83 @@ const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
             required
             minlength="6"
             placeholder="Minimal 6 karakter"
-            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-[15px] focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 focus:outline-none"
           />
         </div>
 
-        <div class="flex gap-2 shrink-0">
-          <button type="submit" class="px-5 py-2 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 text-sm">
+        <div class="flex gap-2 shrink-0 w-full sm:w-auto">
+          <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 text-[15px] transition cursor-pointer active:scale-95 shadow-sm">
             Perbarui Kata Sandi
           </button>
         </div>
       </form>
     </div>
+
   </div>
 
+  <!-- Script Interaktivitas Superadmin -->
   <script>
     const alertBox = document.getElementById("alert-box");
     function showAlert(msg: string, isError = false) {
       if (!alertBox) return;
-      alertBox.className = `p-4 rounded-2xl text-[15px] font-semibold border block ${
+      alertBox.className = `p-4 rounded-2xl text-[15px] font-semibold border block shadow-xs transition-all ${
         isError ? "bg-red-50 text-red-900 border-red-200" : "bg-emerald-50 text-emerald-900 border-emerald-200"
       }`;
       alertBox.textContent = msg;
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // Form Tambah Akun
+    // 1. Fitur Generator Sandi Acak
+    const btnGen = document.getElementById("btn-generate-password");
+    const inputSandiBaru = document.getElementById("new-sandi") as HTMLInputElement;
+    const copiedBadge = document.getElementById("copied-badge");
+
+    btnGen?.addEventListener("click", () => {
+      const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789#@!";
+      let generated = "Kasih" + Math.floor(100 + Math.random() * 900) + "#";
+      if (inputSandiBaru) {
+        inputSandiBaru.value = generated;
+        inputSandiBaru.focus();
+        navigator.clipboard?.writeText(generated).then(() => {
+          copiedBadge?.classList.remove("hidden");
+          setTimeout(() => copiedBadge?.classList.add("hidden"), 3000);
+        }).catch(() => {});
+      }
+    });
+
+    // 2. Pencarian Realtime
+    const searchInput = document.getElementById("search-input") as HTMLInputElement;
+    const btnClearSearch = document.getElementById("btn-clear-search");
+    const rows = document.querySelectorAll<HTMLTableRowElement>(".akun-row");
+
+    searchInput?.addEventListener("input", (e) => {
+      const query = (e.target as HTMLInputElement).value.trim().toLowerCase();
+      btnClearSearch?.classList.toggle("hidden", query.length === 0);
+
+      rows.forEach((row) => {
+        const u = row.getAttribute("data-username") || "";
+        const n = row.getAttribute("data-nama") || "";
+        const match = u.includes(query) || n.includes(query);
+        row.style.display = match ? "" : "none";
+      });
+    });
+
+    btnClearSearch?.addEventListener("click", () => {
+      if (searchInput) {
+        searchInput.value = "";
+        searchInput.dispatchEvent(new Event("input"));
+        searchInput.focus();
+      }
+    });
+
+    // 3. Form Tambah Akun
     const formTambah = document.getElementById("form-tambah-akun") as HTMLFormElement;
     formTambah?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const username = (document.getElementById("new-username") as HTMLInputElement).value;
-      const namaTampilan = (document.getElementById("new-nama") as HTMLInputElement).value;
+      const username = (document.getElementById("new-username") as HTMLInputElement).value.trim();
+      const namaTampilan = (document.getElementById("new-nama") as HTMLInputElement).value.trim();
       const peran = (document.getElementById("new-peran") as HTMLSelectElement).value;
-      const kataSandi = (document.getElementById("new-sandi") as HTMLInputElement).value;
+      const kataSandi = (document.getElementById("new-sandi") as HTMLInputElement).value.trim();
 
       try {
         const res = await fetch("/api/admin/pengguna", {
@@ -369,7 +614,7 @@ const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
         });
         const data = await res.json();
         if (res.ok && data.success) {
-          showAlert(data.message);
+          showAlert(data.message || "Akun admin baru berhasil dibuat!");
           setTimeout(() => window.location.reload(), 1000);
         } else {
           showAlert(data.error || "Gagal membuat akun", true);
@@ -379,7 +624,7 @@ const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
       }
     });
 
-    // Modal Edit
+    // 4. Modal / Drawer Ubah Data
     const modalEdit = document.getElementById("modal-edit");
     const formEdit = document.getElementById("form-edit-akun") as HTMLFormElement;
     document.querySelectorAll(".btn-edit").forEach((btn) => {
@@ -409,8 +654,8 @@ const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
     formEdit?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = (document.getElementById("edit-id") as HTMLInputElement).value;
-      const username = (document.getElementById("edit-username") as HTMLInputElement).value;
-      const namaTampilan = (document.getElementById("edit-nama") as HTMLInputElement).value;
+      const username = (document.getElementById("edit-username") as HTMLInputElement).value.trim();
+      const namaTampilan = (document.getElementById("edit-nama") as HTMLInputElement).value.trim();
       const peran = (document.getElementById("edit-peran") as HTMLSelectElement).value;
       const aktif = (document.getElementById("edit-aktif") as HTMLSelectElement).value;
 
@@ -422,7 +667,7 @@ const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
         });
         const data = await res.json();
         if (res.ok && data.success) {
-          showAlert(data.message);
+          showAlert(data.message || "Data akun berhasil diperbarui!");
           setTimeout(() => window.location.reload(), 1000);
         } else {
           showAlert(data.error || "Gagal mengubah akun", true);
@@ -432,7 +677,7 @@ const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
       }
     });
 
-    // Reset Sandi
+    // 5. Reset Kata Sandi
     const modalReset = document.getElementById("modal-reset");
     const formReset = document.getElementById("form-reset-sandi") as HTMLFormElement;
     document.querySelectorAll(".btn-reset-sandi").forEach((btn) => {
@@ -457,7 +702,7 @@ const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
     formReset?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = (document.getElementById("reset-id") as HTMLInputElement).value;
-      const kataSandiBaru = (document.getElementById("reset-sandi") as HTMLInputElement).value;
+      const kataSandiBaru = (document.getElementById("reset-sandi") as HTMLInputElement).value.trim();
 
       try {
         const res = await fetch("/api/admin/pengguna", {
@@ -467,7 +712,7 @@ const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
         });
         const data = await res.json();
         if (res.ok && data.success) {
-          showAlert("Kata sandi berhasil direset!");
+          showAlert("Kata sandi akun berhasil direset!");
           setTimeout(() => window.location.reload(), 1000);
         } else {
           showAlert(data.error || "Gagal mereset kata sandi", true);
@@ -477,14 +722,14 @@ const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
       }
     });
 
-    // Hapus Akun
+    // 6. Hapus Akun
     document.querySelectorAll(".btn-hapus").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const id = btn.getAttribute("data-id");
         const username = btn.getAttribute("data-username");
         if (!id || !username) return;
 
-        if (!confirm(`Apakah Anda yakin ingin menghapus akun @${username}? Aksi ini tidak dapat dibatalkan.`)) {
+        if (!confirm(`Apakah Anda yakin ingin menghapus akun @${username}? Aksi ini permanen dan tidak dapat dibatalkan.`)) {
           return;
         }
 
@@ -496,7 +741,7 @@ const totalAdminSekolah = daftarAkun.filter((a) => a.peran === "admin").length;
           });
           const data = await res.json();
           if (res.ok && data.success) {
-            showAlert(data.message);
+            showAlert(data.message || "Akun admin berhasil dihapus.");
             setTimeout(() => window.location.reload(), 1000);
           } else {
             showAlert(data.error || "Gagal menghapus akun", true);

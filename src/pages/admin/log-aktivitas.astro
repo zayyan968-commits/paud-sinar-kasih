@@ -75,6 +75,17 @@ function formatWita(isoString: string): string {
   }
 }
 
+function hitungSisaHari(kedaluwarsaPada: string): number {
+  if (!kedaluwarsaPada) return 0;
+  try {
+    const expDate = new Date(kedaluwarsaPada.replace(" ", "T") + "Z");
+    const diffMs = expDate.getTime() - Date.now();
+    return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+  } catch {
+    return 0;
+  }
+}
+
 function formatSisaWaktu(kedaluwarsaPada: string): string {
   if (!kedaluwarsaPada) return "-";
   try {
@@ -83,7 +94,7 @@ function formatSisaWaktu(kedaluwarsaPada: string): string {
     if (diffMs <= 0) return "Segera dihapus";
     const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    if (days > 0) return `${days} hari ${hours} jam lagi`;
+    if (days > 0) return `${days} hari ${hours} jam`;
     return `${hours} jam lagi`;
   } catch {
     return kedaluwarsaPada;
@@ -91,193 +102,390 @@ function formatSisaWaktu(kedaluwarsaPada: string): string {
 }
 ---
 
-<AdminLayout title="Log Aktivitas" session={session}>
-  <div class="space-y-6">
-    <!-- Header Halaman -->
-    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div class="space-y-1">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-950 border border-purple-300 mb-1">
-            <span class="w-2 h-2 rounded-full bg-purple-600 animate-pulse"></span>
-            <span>Jejak Audit Sistem</span>
+<AdminLayout title="Log Aktivitas & Pemulihan Data" session={session}>
+  <div class="space-y-8">
+    
+    <!-- Hero Command Center Header -->
+    <div class="relative overflow-hidden bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-purple-800/40">
+      <div class="absolute -right-16 -top-16 w-64 h-64 bg-purple-500/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute right-40 -bottom-20 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-purple-500/20 text-purple-200 border border-purple-400/30 backdrop-blur-md">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Audit Trail & Data Recovery</span>
+            <span class="text-purple-400">•</span>
+            <span class="text-purple-300 font-mono">Cloudflare D1 Live</span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Log Aktivitas Pengguna
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-display">
+            Log Aktivitas & Pemulihan Data (Undo)
           </h1>
-          <p class="text-copy text-slate-600">
-            Riwayat transparansi 100 aktivitas terakhir pengelola sistem admin PAUD Sinar Kasih (Waktu WITA / Kupang).
+          <p class="text-slate-300 text-[15px] max-w-2xl leading-relaxed">
+            Pusat pemantauan audit keamanan 100 aktivitas terkini dan fasilitas pemulihan data terhapus dengan retensi otomatis 7 hari.
           </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-3">
           <button
             type="button"
             onclick="window.location.reload()"
-            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200/80 transition cursor-pointer"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/20 transition-all cursor-pointer backdrop-blur-md shadow-sm active:scale-95"
+            title="Muat ulang rekaman aktivitas terbaru"
           >
-            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg class="w-4 h-4 text-purple-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
             <span>Segarkan Log</span>
           </button>
         </div>
       </div>
+
+      <!-- Bento Telemetry Row -->
+      <div class="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-purple-500/20">
+        <div class="bg-white/5 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+          <span class="text-xs font-semibold text-purple-300 uppercase tracking-wider block">Total Log Audit</span>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-2xl font-bold font-mono text-white">{daftarLog.length}</span>
+            <span class="text-xs text-slate-400">/ 100 batas</span>
+          </div>
+          <span class="text-[11px] text-emerald-400 font-medium block mt-0.5">● Tercatat real-time</span>
+        </div>
+
+        <div class="bg-white/5 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+          <span class="text-xs font-semibold text-purple-300 uppercase tracking-wider block">Data Dalam Retensi</span>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-2xl font-bold font-mono text-amber-300">{daftarArsip.length}</span>
+            <span class="text-xs text-slate-400">item dicadangkan</span>
+          </div>
+          <span class="text-[11px] text-amber-300 font-medium block mt-0.5">Dapat dipulihkan kapan saja</span>
+        </div>
+
+        <div class="bg-white/5 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+          <span class="text-xs font-semibold text-purple-300 uppercase tracking-wider block">Masa Retensi Otomatis</span>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-2xl font-bold font-mono text-emerald-300">7 Hari</span>
+            <span class="text-xs text-slate-400">siklus aman</span>
+          </div>
+          <span class="text-[11px] text-slate-300 font-medium block mt-0.5">Auto-purge Cloudflare D1</span>
+        </div>
+
+        <div class="bg-white/5 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+          <span class="text-xs font-semibold text-purple-300 uppercase tracking-wider block">Zona Waktu Sistem</span>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span class="text-xl font-bold font-mono text-white">WITA (UTC+8)</span>
+          </div>
+          <span class="text-[11px] text-purple-300 font-medium block mt-0.5">Kota Kupang, NTT</span>
+        </div>
+      </div>
     </div>
 
-    <!-- Kartu Pemulihan Data Terhapus (Retensi 7 Hari) -->
+    <!-- SEKSI 1: KOTAK CADANGAN / PEMULIHAN DATA TERHAPUS (RETENSI 7 HARI) -->
     <div class="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
-      <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-gradient-to-r from-amber-50/50 via-white to-purple-50/30">
-        <div>
-          <div class="flex items-center gap-2 mb-1">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-            <h2 class="text-lg font-bold text-slate-900">Pemulihan Data Terhapus (Retensi 7 Hari)</h2>
+      <!-- Header Kotak Cadangan -->
+      <div class="p-6 border-b border-slate-100 bg-gradient-to-r from-amber-50/70 via-white to-purple-50/40">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-700">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </div>
+              <h2 class="text-lg font-bold text-slate-900">
+                Pemulihan Data Terhapus (Recycle Bin • Retensi 7 Hari)
+              </h2>
+            </div>
+            <p class="text-xs sm:text-[14px] text-slate-600 leading-relaxed max-w-3xl">
+              Jika admin sekolah tidak sengaja menghapus konten atau data pendaftar, data diamankan di sini selama 7 hari sebelum dibersihkan permanen. Superadmin dapat memulihkan (Undo) data kapan saja.
+            </p>
           </div>
-          <p class="text-xs text-slate-600">
-            Item yang dihapus oleh admin dicadangkan selama 7 hari sebelum dihapus permanen. Superadmin dapat memulihkan (Undo) data kapan saja.
-          </p>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <!-- Search Arsip -->
+            <div class="relative w-full sm:w-64">
+              <input
+                type="text"
+                id="search-arsip"
+                placeholder="Cari data terhapus..."
+                class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 transition placeholder:text-slate-400"
+              />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <span class="text-xs font-bold px-3 py-1.5 bg-amber-100 text-amber-950 border border-amber-300 rounded-xl whitespace-nowrap">
+              {daftarArsip.length} Item Tersimpan
+            </span>
+          </div>
         </div>
-        <span class="text-xs font-bold px-3 py-1 bg-amber-100 text-amber-950 border border-amber-300 rounded-full self-start sm:self-auto shrink-0">
-          {daftarArsip.length} Item Tersimpan
-        </span>
       </div>
 
       <!-- Notifikasi Alert Hasil Aksi -->
-      <div id="alert-sampah" class="hidden m-4 p-3.5 rounded-xl text-xs font-semibold"></div>
+      <div id="alert-sampah" class="hidden m-4 p-4 rounded-2xl text-xs font-semibold"></div>
 
+      <!-- Tabel Arsip -->
       <div class="overflow-x-auto">
         <table class="w-full text-left text-[14px]">
           <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200/80">
             <tr>
-              <th class="px-5 py-3">Nama / Judul Data</th>
-              <th class="px-5 py-3">Jenis Data</th>
-              <th class="px-5 py-3">Dihapus Oleh</th>
-              <th class="px-5 py-3">Waktu Dihapus</th>
-              <th class="px-5 py-3">Sisa Retensi</th>
-              <th class="px-5 py-3 text-right">Aksi Superadmin</th>
+              <th class="px-5 py-3.5">Nama / Judul Data</th>
+              <th class="px-5 py-3.5">Jenis Data</th>
+              <th class="px-5 py-3.5">Dihapus Oleh</th>
+              <th class="px-5 py-3.5">Waktu Dihapus</th>
+              <th class="px-5 py-3.5">Sisa Waktu Retensi</th>
+              <th class="px-5 py-3.5 text-right">Aksi Superadmin</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100" id="tabel-arsip-body">
             {daftarArsip.length === 0 ? (
-              <tr>
-                <td colspan="6" class="px-5 py-8 text-center text-slate-500 font-medium">
-                  Tidak ada data terhapus dalam masa retensi 7 hari. Semua data sekolah aman.
+              <tr id="row-arsip-kosong">
+                <td colspan="6" class="px-5 py-12 text-center">
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center mb-2">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <p class="font-bold text-slate-800 text-sm">Tidak ada data terhapus dalam masa retensi 7 hari</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Semua data kegiatan, guru, fasilitas, dan pendaftar sekolah tersimpan utuh dan aman.</p>
                 </td>
               </tr>
             ) : (
-              daftarArsip.map((item) => (
-                <tr class="hover:bg-slate-50/60 transition" id={`arsip-row-${item.id}`}>
-                  <td class="px-5 py-3.5 font-bold text-slate-900 max-w-xs truncate">
-                    {item.judul_ringkas}
-                    <div class="text-[11px] font-mono font-normal text-slate-400">ID: {item.id_data_asal}</div>
-                  </td>
-                  <td class="px-5 py-3.5 whitespace-nowrap">
-                    <span class={`inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold ${
-                      item.tabel_asal === "pendaftar"
-                        ? "bg-blue-100 text-blue-900 border border-blue-200"
-                        : "bg-amber-100 text-amber-950 border border-amber-300"
-                    }`}>
-                      {item.tabel_asal === "pendaftar" ? "Pendaftar Murid" : `Konten (${item.tipe_atau_kelompok || "umum"})`}
-                    </span>
-                  </td>
-                  <td class="px-5 py-3.5 font-mono text-xs text-slate-700 whitespace-nowrap">
-                    @{item.dihapus_oleh}
-                  </td>
-                  <td class="px-5 py-3.5 text-xs font-mono text-slate-600 whitespace-nowrap">
-                    {formatWita(item.dihapus_pada)}
-                  </td>
-                  <td class="px-5 py-3.5 whitespace-nowrap">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200">
-                      <svg class="w-3 h-3 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="9" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2" />
-                      </svg>
-                      <span>{formatSisaWaktu(item.kedaluwarsa_pada)}</span>
-                    </span>
-                  </td>
-                  <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
-                    <button
-                      type="button"
-                      class="btn-pulihkan inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 transition cursor-pointer"
-                      data-id={item.id}
-                      data-judul={item.judul_ringkas}
-                      title="Kembalikan data ini ke tabel aslinya"
-                    >
-                      <span>↩ Kembalikan (Undo)</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="btn-hapus-permanen inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-red-700 hover:text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 transition cursor-pointer"
-                      data-id={item.id}
-                      data-judul={item.judul_ringkas}
-                      title="Hapus permanen tanpa menunggu 7 hari"
-                    >
-                      <span>Hapus Permanen</span>
-                    </button>
-                  </td>
-                </tr>
-              ))
+              daftarArsip.map((item) => {
+                const sisaHari = hitungSisaHari(item.kedaluwarsa_pada);
+                const sisaText = formatSisaWaktu(item.kedaluwarsa_pada);
+                return (
+                  <tr class="hover:bg-slate-50/70 transition group arsip-row-item" id={`arsip-row-${item.id}`} data-arsip-judul={item.judul_ringkas.toLowerCase()} data-arsip-id={item.id_data_asal.toLowerCase()}>
+                    <td class="px-5 py-4 font-bold text-slate-900 max-w-xs">
+                      <div class="truncate text-[15px]">{item.judul_ringkas}</div>
+                      <div class="text-[11px] font-mono font-normal text-slate-400 mt-0.5 flex items-center gap-1.5">
+                        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold text-[10px]">ID ASAL</span>
+                        <span>{item.id_data_asal}</span>
+                      </div>
+                    </td>
+                    <td class="px-5 py-4 whitespace-nowrap">
+                      <span class={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${
+                        item.tabel_asal === "pendaftar"
+                          ? "bg-blue-100 text-blue-900 border border-blue-200"
+                          : "bg-amber-100 text-amber-950 border border-amber-300"
+                      }`}>
+                        <span class={`w-1.5 h-1.5 rounded-full ${item.tabel_asal === "pendaftar" ? "bg-blue-600" : "bg-amber-600"}`}></span>
+                        <span>{item.tabel_asal === "pendaftar" ? "Pendaftar Murid" : `Konten (${item.tipe_atau_kelompok || "umum"})`}</span>
+                      </span>
+                    </td>
+                    <td class="px-5 py-4 font-mono text-xs text-slate-700 whitespace-nowrap">
+                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold">
+                        @{item.dihapus_oleh}
+                      </span>
+                    </td>
+                    <td class="px-5 py-4 text-xs font-mono text-slate-600 whitespace-nowrap">
+                      {formatWita(item.dihapus_pada)}
+                    </td>
+                    <td class="px-5 py-4 whitespace-nowrap">
+                      {sisaHari > 3 ? (
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                          <span>{sisaText}</span>
+                        </span>
+                      ) : sisaHari >= 1 ? (
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300">
+                          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                          <span>{sisaText}</span>
+                        </span>
+                      ) : (
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 text-red-800 border border-red-300">
+                          <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>
+                          <span>{sisaText} (Segera Terhapus)</span>
+                        </span>
+                      )}
+                    </td>
+                    <td class="px-5 py-4 text-right whitespace-nowrap space-x-2">
+                      <button
+                        type="button"
+                        class="btn-pulihkan inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 border border-emerald-300 transition-all cursor-pointer shadow-2xs hover:shadow-xs"
+                        data-id={item.id}
+                        data-judul={item.judul_ringkas}
+                        title="Kembalikan data ini ke tabel aslinya"
+                      >
+                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2m-15-7l4-4m-4 4l4 4" />
+                        </svg>
+                        <span>↩ Kembalikan (Undo)</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-hapus-permanen inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-red-700 hover:text-red-800 bg-red-50 hover:bg-red-100 active:bg-red-200 border border-red-200 transition-all cursor-pointer shadow-2xs hover:shadow-xs"
+                        data-id={item.id}
+                        data-judul={item.judul_ringkas}
+                        title="Hapus permanen tanpa menunggu 7 hari"
+                      >
+                        <svg class="w-3.5 h-3.5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        <span>Hapus Permanen</span>
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
       </div>
     </div>
 
-    <!-- Tabel Riwayat Log -->
+    <!-- SEKSI 2: RIWAYAT TERKINI LOG AKTIVITAS (AUDIT TRAIL) -->
     <div class="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
-      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Riwayat Terkini</h2>
-          <p class="text-xs text-slate-500">Mencatat autentikasi login, perubahan data sekolah, dan konfigurasi akun.</p>
+      <!-- Toolbar Header Log -->
+      <div class="p-6 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-purple-50/20">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-700">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h2 class="text-lg font-bold text-slate-900">Jejak Rekaman Aktivitas Pengguna</h2>
+            </div>
+            <p class="text-xs sm:text-[14px] text-slate-600 mt-1">
+              Audit jejak digital login/logout, penambahan dan perubahan data sekolah, serta konfigurasi akun.
+            </p>
+          </div>
+
+          <!-- Real-Time Search & Stats -->
+          <div class="flex items-center gap-3">
+            <div class="relative w-full sm:w-72">
+              <input
+                type="text"
+                id="search-log"
+                placeholder="Cari user, aksi, kata kunci..."
+                class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition placeholder:text-slate-400"
+              />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <span class="text-xs font-semibold px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-slate-700 whitespace-nowrap" id="log-count-badge">
+              {daftarLog.length} Rekaman
+            </span>
+          </div>
         </div>
-        <span class="text-xs font-semibold px-2.5 py-1 bg-slate-100 rounded-lg text-slate-600">
-          Total: {daftarLog.length} Rekaman
-        </span>
+
+        <!-- Filter Kategori Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 mt-4 pt-3 border-t border-slate-100" id="filter-pills">
+          <button type="button" class="filter-pill active px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white transition cursor-pointer" data-kategori="semua">
+            Semua ({daftarLog.length})
+          </button>
+          <button type="button" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer" data-kategori="login">
+            Autentikasi & Sesi
+          </button>
+          <button type="button" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer" data-kategori="konten">
+            Kelola Konten Sekolah
+          </button>
+          <button type="button" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer" data-kategori="akun">
+            Manajemen Akun Admin
+          </button>
+          <button type="button" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer" data-kategori="sampah">
+            Pemulihan & Sampah
+          </button>
+        </div>
       </div>
 
+      <!-- Tabel Log -->
       <div class="overflow-x-auto">
         <table class="w-full text-left text-[14px]">
           <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200/80">
             <tr>
-              <th class="px-5 py-3">Waktu (WITA)</th>
-              <th class="px-5 py-3">Pengguna</th>
-              <th class="px-5 py-3">Peran</th>
-              <th class="px-5 py-3">Aktivitas</th>
-              <th class="px-5 py-3">Keterangan / Detail</th>
+              <th class="px-5 py-3.5">Waktu (WITA)</th>
+              <th class="px-5 py-3.5">Pengguna</th>
+              <th class="px-5 py-3.5">Peran</th>
+              <th class="px-5 py-3.5">Aktivitas</th>
+              <th class="px-5 py-3.5">Keterangan / Detail</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody class="divide-y divide-slate-100" id="tabel-log-body">
             {daftarLog.length === 0 ? (
-              <tr>
-                <td colspan="5" class="px-5 py-8 text-center text-slate-500 font-medium">
-                  Belum ada log aktivitas yang tercatat.
+              <tr id="row-log-kosong">
+                <td colspan="5" class="px-5 py-12 text-center text-slate-500 font-medium">
+                  Belum ada log aktivitas yang tercatat di database.
                 </td>
               </tr>
             ) : (
-              daftarLog.map((log) => (
-                <tr class="hover:bg-slate-50/60 transition">
-                  <td class="px-5 py-3.5 text-xs font-mono text-slate-600 whitespace-nowrap">
-                    {formatWita(log.dibuat_pada)}
-                  </td>
-                  <td class="px-5 py-3.5 font-bold text-slate-900 whitespace-nowrap">
-                    @{log.username}
-                  </td>
-                  <td class="px-5 py-3.5 whitespace-nowrap">
-                    <span class={`inline-block px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider ${
-                      log.peran === "superadmin"
-                        ? "bg-purple-100 text-purple-900 border border-purple-200"
-                        : "bg-emerald-100 text-emerald-900 border border-emerald-200"
-                    }`}>
-                      {log.peran}
-                    </span>
-                  </td>
-                  <td class="px-5 py-3.5 font-semibold text-slate-800 whitespace-nowrap">
-                    {log.aksi}
-                  </td>
-                  <td class="px-5 py-3.5 text-xs text-slate-600 max-w-lg">
-                    {log.detail || "-"}
-                  </td>
-                </tr>
-              ))
+              daftarLog.map((log) => {
+                const aksiLower = log.aksi.toLowerCase();
+                const isLogin = aksiLower.includes("login") || aksiLower.includes("keluar") || aksiLower.includes("sesi");
+                const isAkun = aksiLower.includes("akun") || aksiLower.includes("sandi") || aksiLower.includes("pengguna");
+                const isSampah = aksiLower.includes("pulih") || aksiLower.includes("permanen") || aksiLower.includes("arsip") || aksiLower.includes("sampah");
+                const isKonten = !isLogin && !isAkun && !isSampah;
+
+                let tagKategori = "konten";
+                if (isLogin) tagKategori = "login";
+                else if (isAkun) tagKategori = "akun";
+                else if (isSampah) tagKategori = "sampah";
+
+                const initial = (log.username || "A").substring(0, 1).toUpperCase();
+
+                return (
+                  <tr class="hover:bg-slate-50/70 transition log-row-item" data-kategori={tagKategori} data-search={`${log.username} ${log.peran} ${log.aksi} ${log.detail || ""}`.toLowerCase()}>
+                    <td class="px-5 py-4 text-xs font-mono text-slate-600 whitespace-nowrap">
+                      {formatWita(log.dibuat_pada)}
+                    </td>
+                    <td class="px-5 py-4 whitespace-nowrap">
+                      <div class="flex items-center gap-2.5">
+                        <div class={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs ${
+                          log.peran === "superadmin"
+                            ? "bg-purple-100 text-purple-800"
+                            : "bg-emerald-100 text-emerald-800"
+                        }`}>
+                          {initial}
+                        </div>
+                        <span class="font-bold text-slate-900 text-[14px]">@{log.username}</span>
+                      </div>
+                    </td>
+                    <td class="px-5 py-4 whitespace-nowrap">
+                      <span class={`inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider ${
+                        log.peran === "superadmin"
+                          ? "bg-purple-100 text-purple-900 border border-purple-200"
+                          : "bg-emerald-100 text-emerald-900 border border-emerald-200"
+                      }`}>
+                        {log.peran}
+                      </span>
+                    </td>
+                    <td class="px-5 py-4 whitespace-nowrap">
+                      <div class="flex items-center gap-2">
+                        {isLogin ? (
+                          <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                        ) : isAkun ? (
+                          <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                        ) : isSampah ? (
+                          <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                        ) : (
+                          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        )}
+                        <span class="font-bold text-slate-800 text-[14px]">{log.aksi}</span>
+                      </div>
+                    </td>
+                    <td class="px-5 py-4 text-xs text-slate-600 max-w-lg">
+                      <div class="flex items-start justify-between gap-2 group/detail">
+                        <span class="leading-relaxed">{log.detail || "-"}</span>
+                        {log.detail && (
+                          <button
+                            type="button"
+                            class="opacity-0 group-hover/detail:opacity-100 p-1 hover:bg-slate-200 rounded transition cursor-pointer text-slate-400 hover:text-slate-700 shrink-0"
+                            title="Salin keterangan"
+                            onclick={`navigator.clipboard.writeText('${encodeURIComponent(log.detail)}').then(() => alert('Detail log tersalin ke clipboard!'))`}
+                          >
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -292,8 +500,8 @@ function formatSisaWaktu(kedaluwarsaPada: string): string {
       if (!alertBox) return;
       alertBox.innerText = msg;
       alertBox.className = success
-        ? "m-4 p-3.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 block"
-        : "m-4 p-3.5 rounded-xl text-xs font-semibold bg-red-50 text-red-900 border border-red-200 block";
+        ? "m-4 p-4 rounded-2xl text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 block shadow-2xs"
+        : "m-4 p-4 rounded-2xl text-xs font-semibold bg-red-50 text-red-900 border border-red-200 block shadow-2xs";
       setTimeout(() => alertBox.classList.add("hidden"), 5000);
     }
 
@@ -372,6 +580,64 @@ function formatSisaWaktu(kedaluwarsaPada: string): string {
           (btn as HTMLButtonElement).disabled = false;
           (btn as HTMLButtonElement).innerText = originalText;
         }
+      });
+    });
+
+    // Real-Time Live Search untuk Kotak Arsip/Sampah
+    const searchArsip = document.getElementById("search-arsip") as HTMLInputElement | null;
+    searchArsip?.addEventListener("input", () => {
+      const q = searchArsip.value.toLowerCase().trim();
+      document.querySelectorAll<HTMLTableRowElement>(".arsip-row-item").forEach((row) => {
+        const judul = row.getAttribute("data-arsip-judul") || "";
+        const idAsal = row.getAttribute("data-arsip-id") || "";
+        if (!q || judul.includes(q) || idAsal.includes(q)) {
+          row.style.display = "";
+        } else {
+          row.style.display = "none";
+        }
+      });
+    });
+
+    // Real-Time Filter & Search untuk Log Aktivitas
+    const searchLog = document.getElementById("search-log") as HTMLInputElement | null;
+    const filterPills = document.querySelectorAll<HTMLButtonElement>(".filter-pill");
+    let activeKategori = "semua";
+
+    function applyLogFilters() {
+      const q = searchLog?.value.toLowerCase().trim() || "";
+      let visibleCount = 0;
+
+      document.querySelectorAll<HTMLTableRowElement>(".log-row-item").forEach((row) => {
+        const rowKategori = row.getAttribute("data-kategori") || "";
+        const rowSearch = row.getAttribute("data-search") || "";
+
+        const matchKategori = activeKategori === "semua" || rowKategori === activeKategori;
+        const matchSearch = !q || rowSearch.includes(q);
+
+        if (matchKategori && matchSearch) {
+          row.style.display = "";
+          visibleCount++;
+        } else {
+          row.style.display = "none";
+        }
+      });
+
+      const badge = document.getElementById("log-count-badge");
+      if (badge) {
+        badge.innerText = `${visibleCount} Rekaman`;
+      }
+    }
+
+    searchLog?.addEventListener("input", applyLogFilters);
+
+    filterPills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        filterPills.forEach((p) => {
+          p.className = "filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+        });
+        pill.className = "filter-pill active px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-600 text-white transition cursor-pointer";
+        activeKategori = pill.getAttribute("data-kategori") || "semua";
+        applyLogFilters();
       });
     });
   </script>
