@@ -99,7 +99,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // 2. Proteksi Rute API Khusus Superadmin
   if (
     pathname.startsWith("/api/admin/pengguna") ||
-    pathname.startsWith("/api/admin/database")
+    pathname.startsWith("/api/admin/database") ||
+    pathname.startsWith("/api/admin/sampah")
   ) {
     if (!session || session.peran !== "superadmin") {
       return new Response(

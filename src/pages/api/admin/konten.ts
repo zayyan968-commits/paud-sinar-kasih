@@ -8,6 +8,7 @@ import {
   validateCsrf,
   recordActivity,
 } from "../../../lib/auth";
+import { simpanKeArsip } from "../../../lib/sampah";
 import {
   KONTEN_DEFINISI,
   validateKontenByType,
@@ -462,14 +463,34 @@ export const DELETE: APIRoute = async ({ request, locals }) => {
   }
 
   try {
-    await db.prepare("DELETE FROM konten WHERE id = ?").bind(id).run();
     const adminUser = (locals as any)?.admin || (session?.data ? (typeof session.data === "string" ? JSON.parse(session.data) : session.data) : null);
+
+    // Ambil data sebelum dihapus dan simpan ke arsip pemulihan 7 hari
+    const existing: any = await db.prepare("SELECT * FROM konten WHERE id = ? LIMIT 1").bind(id).first();
+    if (existing) {
+      let judul = id;
+      try {
+        const parsedData = typeof existing.data === "string" ? JSON.parse(existing.data) : existing.data;
+        judul = parsedData?.nama || parsedData?.judul || parsedData?.tanya || id;
+      } catch {}
+
+      await simpanKeArsip(db, {
+        tabelAsal: "konten",
+        idDataAsal: id,
+        tipe: existing.tipe,
+        judulRingkas: String(judul),
+        payload: existing,
+        dihapusOleh: adminUser?.username || "admin",
+      });
+    }
+
+    await db.prepare("DELETE FROM konten WHERE id = ?").bind(id).run();
     await recordActivity(
       db,
       adminUser?.username || "admin",
       adminUser?.peran || "admin",
       "Hapus Konten",
-      `Menghapus konten ID "${id}"`
+      `Menghapus konten ID "${id}" (tersimpan di arsip retensi 7 hari)`
     );
 
     return new Response(

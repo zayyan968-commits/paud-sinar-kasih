@@ -232,6 +232,22 @@ export async function ensureDefaultAdminAccounts(db: any): Promise<void> {
 
     await db
       .prepare(`
+        CREATE TABLE IF NOT EXISTS arsip_terhapus (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          tabel_asal TEXT NOT NULL CHECK (tabel_asal IN ('konten', 'pendaftar')),
+          id_data_asal TEXT NOT NULL,
+          tipe_atau_kelompok TEXT,
+          judul_ringkas TEXT NOT NULL,
+          payload_json TEXT NOT NULL,
+          dihapus_oleh TEXT NOT NULL,
+          dihapus_pada TEXT NOT NULL DEFAULT (datetime('now')),
+          kedaluwarsa_pada TEXT NOT NULL DEFAULT (datetime('now', '+7 days'))
+        );
+      `)
+      .run();
+
+    await db
+      .prepare(`
         INSERT OR IGNORE INTO akun_admin (id, username, nama_tampilan, peran, sandi_hash, aktif, dibuat_pada, diperbarui_pada)
         VALUES 
           (1, 'superadmin', 'Super Administrator', 'superadmin', 'pbkdf2:20000:706175645f73757065725f73616c74:bff0119917fbc49d9f9050f14fa23a31baadd63a914787cf9079ea0b026c5063', 1, datetime('now'), datetime('now')),

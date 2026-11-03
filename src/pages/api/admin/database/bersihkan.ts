@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { resolveDb, isD1Available } from "../../../../lib/db";
 import { getSessionCookie, validateSession, recordActivity } from "../../../../lib/auth";
+import { bersihkanArsipKedaluwarsa } from "../../../../lib/sampah";
 
 export const prerender = false;
 
@@ -46,7 +47,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
       .run();
     const sesiDihapus = resSesi.meta?.changes || 0;
 
-    // 2. Deteksi dan bersihkan media yatim (orphan media)
+    // 2. Bersihkan item arsip terhapus yang sudah lewat 7 hari
+    const arsipDihapus = await bersihkanArsipKedaluwarsa(db);
+
+    // 3. Deteksi dan bersihkan media yatim (orphan media)
     // Ambil seluruh path media yang terdaftar di basis data
     let mediaDihapus = 0;
     try {
@@ -58,9 +62,15 @@ export const POST: APIRoute = async ({ request, locals }) => {
         const kontenRows: any = await db.prepare("SELECT data FROM konten").all();
         const combinedKonten = (kontenRows.results || []).map((r: any) => r.data).join(" ");
 
+        // Ambil juga seluruh arsip terhapus yang masih dalam masa retensi 7 hari
+        const arsipRows: any = await db.prepare("SELECT payload_json FROM arsip_terhapus WHERE kedaluwarsa_pada > datetime('now')").all();
+        const combinedArsip = (arsipRows.results || []).map((r: any) => r.payload_json).join(" ");
+
+        const combinedUsage = `${combinedKonten} ${combinedArsip}`;
+
         const orphanIds: number[] = [];
         for (const item of allMedia) {
-          if (item.path && !combinedKonten.includes(item.path)) {
+          if (item.path && !combinedUsage.includes(item.path)) {
             orphanIds.push(item.id);
           }
         }
@@ -83,15 +93,17 @@ export const POST: APIRoute = async ({ request, locals }) => {
       admin.username,
       admin.peran,
       "Pembersihan Database",
-      `Berhasil menghapus ${sesiDihapus} sesi kedaluwarsa dan ${mediaDihapus} berkas media yatim.`
+      `Berhasil menghapus ${sesiDihapus} sesi kedaluwarsa, ${arsipDihapus} arsip lewat 7 hari, dan ${mediaDihapus} berkas media yatim.`
     );
 
     return new Response(
       JSON.stringify({
         success: true,
+        ok: true,
         sesiDihapus,
+        arsipDihapus,
         mediaDihapus,
-        message: `Pembersihan selesai: ${sesiDihapus} sesi kedaluwarsa dan ${mediaDihapus} media yatim berhasil dihapus.`,
+        message: `Pembersihan selesai: ${sesiDihapus} sesi kedaluwarsa, ${arsipDihapus} arsip lewat 7 hari, dan ${mediaDihapus} media yatim berhasil dihapus.`,
       }),
       { status: 200, headers: { "Content-Type": "application/json" } }
     );

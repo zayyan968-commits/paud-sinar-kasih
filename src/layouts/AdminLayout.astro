@@ -184,18 +184,18 @@ const menuSuperadmin = [
         <!-- Brand Link -->
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
           <a
-            href="/admin"
+            href={isSuperadmin ? "/admin/pengguna" : "/admin"}
             class="text-[#0F172A] font-bold text-[16px] sm:text-[18px] tracking-tight hover:text-amber-700 flex items-center gap-2.5 truncate group transition"
           >
-            <div class="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0 group-hover:bg-amber-500/20 transition">
-              <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <div class={`w-8 h-8 rounded-xl ${isSuperadmin ? "bg-purple-500/10 border-purple-500/20 group-hover:bg-purple-500/20" : "bg-amber-500/10 border-amber-500/20 group-hover:bg-amber-500/20"} border flex items-center justify-center shrink-0 transition`}>
+              <svg class={`w-4 h-4 ${isSuperadmin ? "text-purple-600" : "text-amber-600"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                 <rect x="3" y="3" width="7" height="7" rx="1.5" />
                 <rect x="14" y="3" width="7" height="7" rx="1.5" />
                 <rect x="14" y="14" width="7" height="7" rx="1.5" />
                 <rect x="3" y="14" width="7" height="7" rx="1.5" />
               </svg>
             </div>
-            <span class="truncate">Admin PAUD Sinar Kasih</span>
+            <span class="truncate">{isSuperadmin ? "Superadmin PAUD Sinar Kasih" : "Admin PAUD Sinar Kasih"}</span>
           </a>
         </div>
 
@@ -224,9 +224,10 @@ const menuSuperadmin = [
             <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">&nearr;</span>
           </a>
 
-          <form action="/api/admin/keluar" method="POST" class="inline m-0">
+          <form id="form-keluar-admin" action="/api/admin/keluar" method="POST" class="inline m-0">
             <button
               type="submit"
+              id="btn-keluar-admin"
               class="inline-flex items-center gap-1.5 text-[15px] font-bold text-red-700 hover:text-red-800 bg-red-50 hover:bg-red-100 px-3.5 py-1.5 rounded-xl border border-red-200 transition-all cursor-pointer"
             >
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
@@ -244,108 +245,135 @@ const menuSuperadmin = [
     <details class="md:hidden bg-white/75 backdrop-blur-xl border-b border-slate-200/80 group select-none">
       <summary class="px-4 py-3 font-bold text-[15px] text-slate-800 flex items-center justify-between cursor-pointer list-none select-none hover:bg-slate-50 transition">
         <span class="flex items-center gap-2">
-          <svg class="w-5 h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <svg class={`w-5 h-5 ${isSuperadmin ? "text-purple-600" : "text-amber-600"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
-          <span>Menu Navigasi Admin</span>
+          <span>{isSuperadmin ? "Menu Navigasi Superadmin" : "Menu Navigasi Admin"}</span>
         </span>
-        <span class="text-xs px-2.5 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-lg font-semibold">
+        <span class={`text-xs px-2.5 py-1 ${isSuperadmin ? "bg-purple-50 text-purple-900 border-purple-200" : "bg-amber-50 text-amber-900 border-amber-200"} border rounded-lg font-semibold`}>
           Buka / Tutup ▾
         </span>
       </summary>
       <div class="p-4 border-t border-slate-100 space-y-4 bg-slate-50/50">
-        <!-- Menu Utama Mobile -->
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-1">
-            Utama
-          </span>
-          <div class="space-y-1">
-            {menuUtama.map((item) => (
-              <a
-                href={item.href}
-                aria-current={item.active ? "page" : undefined}
-                class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
-                  item.active
-                    ? "active bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/25 border border-amber-400/40"
-                    : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
-                }`}
-              >
-                <Fragment set:html={item.icon} />
-                <span>{item.label}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <!-- Menu Kelola Isi Website Mobile -->
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-1">
-            Kelola Isi Website
-          </span>
-          <div class="space-y-1">
-            {menuIsiWebsite.map((item) => (
-              <a
-                href={item.href}
-                aria-current={item.active ? "page" : undefined}
-                class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
-                  item.active
-                    ? "active bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/25 border border-amber-400/40"
-                    : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
-                }`}
-              >
-                <Fragment set:html={item.icon} />
-                <span>{item.label}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <!-- Menu Akun Saya Mobile -->
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-1">
-            Akun Saya
-          </span>
-          <div class="space-y-1">
-            {menuAkunSaya.map((item) => (
-              <a
-                href={item.href}
-                aria-current={item.active ? "page" : undefined}
-                class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
-                  item.active
-                    ? "active bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/25 border border-amber-400/40"
-                    : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
-                }`}
-              >
-                <Fragment set:html={item.icon} />
-                <span>{item.label}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <!-- Menu Sistem & Superadmin Mobile (Hanya Superadmin) -->
-        {isSuperadmin && (
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-purple-700 block mb-2 px-1">
-              Sistem & Superadmin
-            </span>
-            <div class="space-y-1">
-              {menuSuperadmin.map((item) => (
-                <a
-                  href={item.href}
-                  aria-current={item.active ? "page" : undefined}
-                  class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
-                    item.active
-                      ? "active bg-purple-600 text-white font-bold shadow-xs shadow-purple-600/25 border border-purple-400/40"
-                      : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
-                  }`}
-                >
-                  <Fragment set:html={item.icon} />
-                  <span>{item.label}</span>
-                </a>
-              ))}
+        {isSuperadmin ? (
+          <>
+            <!-- Menu Sistem & Superadmin Mobile -->
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-700 block mb-2 px-1">
+                Sistem & Superadmin
+              </span>
+              <div class="space-y-1">
+                {menuSuperadmin.map((item) => (
+                  <a
+                    href={item.href}
+                    aria-current={item.active ? "page" : undefined}
+                    class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
+                      item.active
+                        ? "active bg-purple-600 text-white font-bold shadow-xs shadow-purple-600/25 border border-purple-400/40"
+                        : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
+                    }`}
+                  >
+                    <Fragment set:html={item.icon} />
+                    <span>{item.label}</span>
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
+
+            <!-- Menu Akun Saya Mobile -->
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-1">
+                Akun Saya
+              </span>
+              <div class="space-y-1">
+                {menuAkunSaya.map((item) => (
+                  <a
+                    href={item.href}
+                    aria-current={item.active ? "page" : undefined}
+                    class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
+                      item.active
+                        ? "active bg-purple-600 text-white font-bold shadow-xs shadow-purple-600/25 border border-purple-400/40"
+                        : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
+                    }`}
+                  >
+                    <Fragment set:html={item.icon} />
+                    <span>{item.label}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <!-- Menu Utama Mobile -->
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-1">
+                Utama
+              </span>
+              <div class="space-y-1">
+                {menuUtama.map((item) => (
+                  <a
+                    href={item.href}
+                    aria-current={item.active ? "page" : undefined}
+                    class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
+                      item.active
+                        ? "active bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/25 border border-amber-400/40"
+                        : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
+                    }`}
+                  >
+                    <Fragment set:html={item.icon} />
+                    <span>{item.label}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <!-- Menu Kelola Isi Website Mobile -->
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-1">
+                Kelola Isi Website
+              </span>
+              <div class="space-y-1">
+                {menuIsiWebsite.map((item) => (
+                  <a
+                    href={item.href}
+                    aria-current={item.active ? "page" : undefined}
+                    class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
+                      item.active
+                        ? "active bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/25 border border-amber-400/40"
+                        : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
+                    }`}
+                  >
+                    <Fragment set:html={item.icon} />
+                    <span>{item.label}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <!-- Menu Akun Saya Mobile -->
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-1">
+                Akun Saya
+              </span>
+              <div class="space-y-1">
+                {menuAkunSaya.map((item) => (
+                  <a
+                    href={item.href}
+                    aria-current={item.active ? "page" : undefined}
+                    class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
+                      item.active
+                        ? "active bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/25 border border-amber-400/40"
+                        : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
+                    }`}
+                  >
+                    <Fragment set:html={item.icon} />
+                    <span>{item.label}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </>
         )}
       </div>
     </details>
@@ -366,113 +394,143 @@ const menuSuperadmin = [
             aria-hidden="true"
           ></div>
 
-          <!-- Bagian 1: Menu Utama -->
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-2.5">
-              Utama
-            </span>
-            <div class="space-y-1">
-              {menuUtama.map((item) => (
-                <a
-                  href={item.href}
-                  data-sidebar-link
-                  aria-current={item.active ? "page" : undefined}
-                  class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
-                    item.active
-                      ? "active bg-gradient-to-b from-amber-500 to-amber-600 text-white font-bold shadow-sm shadow-amber-500/25 border-amber-400/40"
-                      : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
-                  }`}
-                >
-                  <span class="flex items-center gap-3 w-full">
-                    <Fragment set:html={item.icon} />
-                    <span class="truncate">{item.label}</span>
+          {isSuperadmin ? (
+            <>
+              <!-- Bagian Khusus Superadmin: Sistem & Superadmin -->
+              <div>
+                <div class="flex items-center gap-1.5 px-2.5 mb-2">
+                  <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-purple-700 block">
+                    Sistem & Superadmin
                   </span>
-                </a>
-              ))}
-            </div>
-          </div>
+                </div>
+                <div class="space-y-1">
+                  {menuSuperadmin.map((item) => (
+                    <a
+                      href={item.href}
+                      data-sidebar-link
+                      aria-current={item.active ? "page" : undefined}
+                      class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
+                        item.active
+                          ? "active bg-gradient-to-b from-purple-600 to-purple-700 text-white font-bold shadow-sm shadow-purple-600/25 border-purple-400/40"
+                          : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
+                      }`}
+                    >
+                      <span class="flex items-center gap-3 w-full">
+                        <Fragment set:html={item.icon} />
+                        <span class="truncate">{item.label}</span>
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
 
-          <!-- Bagian 2: Kelola Isi Website -->
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-2.5">
-              Kelola Isi Website
-            </span>
-            <div class="space-y-1">
-              {menuIsiWebsite.map((item) => (
-                <a
-                  href={item.href}
-                  data-sidebar-link
-                  aria-current={item.active ? "page" : undefined}
-                  class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
-                    item.active
-                      ? "active bg-gradient-to-b from-amber-500 to-amber-600 text-white font-bold shadow-sm shadow-amber-500/25 border-amber-400/40"
-                      : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
-                  }`}
-                >
-                  <span class="flex items-center gap-3 w-full">
-                    <Fragment set:html={item.icon} />
-                    <span class="truncate">{item.label}</span>
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <!-- Bagian 3: Akun Saya -->
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-2.5">
-              Akun Saya
-            </span>
-            <div class="space-y-1">
-              {menuAkunSaya.map((item) => (
-                <a
-                  href={item.href}
-                  data-sidebar-link
-                  aria-current={item.active ? "page" : undefined}
-                  class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
-                    item.active
-                      ? "active bg-gradient-to-b from-amber-500 to-amber-600 text-white font-bold shadow-sm shadow-amber-500/25 border-amber-400/40"
-                      : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
-                  }`}
-                >
-                  <span class="flex items-center gap-3 w-full">
-                    <Fragment set:html={item.icon} />
-                    <span class="truncate">{item.label}</span>
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <!-- Bagian 4: Sistem & Superadmin (Hanya Superadmin) -->
-          {isSuperadmin && (
-            <div>
-              <div class="flex items-center gap-1.5 px-2.5 mb-2">
-                <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-                <span class="text-xs font-bold uppercase tracking-wider text-purple-700 block">
-                  Sistem & Superadmin
+              <!-- Bagian Khusus Superadmin: Akun Saya -->
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-2.5">
+                  Akun Saya
                 </span>
+                <div class="space-y-1">
+                  {menuAkunSaya.map((item) => (
+                    <a
+                      href={item.href}
+                      data-sidebar-link
+                      aria-current={item.active ? "page" : undefined}
+                      class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
+                        item.active
+                          ? "active bg-gradient-to-b from-purple-600 to-purple-700 text-white font-bold shadow-sm shadow-purple-600/25 border-purple-400/40"
+                          : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
+                      }`}
+                    >
+                      <span class="flex items-center gap-3 w-full">
+                        <Fragment set:html={item.icon} />
+                        <span class="truncate">{item.label}</span>
+                      </span>
+                    </a>
+                  ))}
+                </div>
               </div>
-              <div class="space-y-1">
-                {menuSuperadmin.map((item) => (
-                  <a
-                    href={item.href}
-                    data-sidebar-link
-                    aria-current={item.active ? "page" : undefined}
-                    class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
-                      item.active
-                        ? "active bg-gradient-to-b from-purple-600 to-purple-700 text-white font-bold shadow-sm shadow-purple-600/25 border-purple-400/40"
-                        : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
-                    }`}
-                  >
-                    <span class="flex items-center gap-3 w-full">
-                      <Fragment set:html={item.icon} />
-                      <span class="truncate">{item.label}</span>
-                    </span>
-                  </a>
-                ))}
+            </>
+          ) : (
+            <>
+              <!-- Bagian 1: Menu Utama -->
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-2.5">
+                  Utama
+                </span>
+                <div class="space-y-1">
+                  {menuUtama.map((item) => (
+                    <a
+                      href={item.href}
+                      data-sidebar-link
+                      aria-current={item.active ? "page" : undefined}
+                      class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
+                        item.active
+                          ? "active bg-gradient-to-b from-amber-500 to-amber-600 text-white font-bold shadow-sm shadow-amber-500/25 border-amber-400/40"
+                          : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
+                      }`}
+                    >
+                      <span class="flex items-center gap-3 w-full">
+                        <Fragment set:html={item.icon} />
+                        <span class="truncate">{item.label}</span>
+                      </span>
+                    </a>
+                  ))}
+                </div>
               </div>
-            </div>
+
+              <!-- Bagian 2: Kelola Isi Website -->
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-2.5">
+                  Kelola Isi Website
+                </span>
+                <div class="space-y-1">
+                  {menuIsiWebsite.map((item) => (
+                    <a
+                      href={item.href}
+                      data-sidebar-link
+                      aria-current={item.active ? "page" : undefined}
+                      class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
+                        item.active
+                          ? "active bg-gradient-to-b from-amber-500 to-amber-600 text-white font-bold shadow-sm shadow-amber-500/25 border-amber-400/40"
+                          : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
+                      }`}
+                    >
+                      <span class="flex items-center gap-3 w-full">
+                        <Fragment set:html={item.icon} />
+                        <span class="truncate">{item.label}</span>
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <!-- Bagian 3: Akun Saya -->
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-2.5">
+                  Akun Saya
+                </span>
+                <div class="space-y-1">
+                  {menuAkunSaya.map((item) => (
+                    <a
+                      href={item.href}
+                      data-sidebar-link
+                      aria-current={item.active ? "page" : undefined}
+                      class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
+                        item.active
+                          ? "active bg-gradient-to-b from-amber-500 to-amber-600 text-white font-bold shadow-sm shadow-amber-500/25 border-amber-400/40"
+                          : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
+                      }`}
+                    >
+                      <span class="flex items-center gap-3 w-full">
+                        <Fragment set:html={item.icon} />
+                        <span class="truncate">{item.label}</span>
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </>
           )}
         </nav>
 
@@ -669,6 +727,24 @@ const menuSuperadmin = [
 
         window.addEventListener("hashchange", syncSambutanHash);
         syncSambutanHash();
+
+        // 3. Penanganan Tombol Keluar Admin agar selalu mengarahkan ke /admin/masuk
+        const formKeluar = document.getElementById("form-keluar-admin") as HTMLFormElement;
+        if (formKeluar) {
+          formKeluar.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            try {
+              const res = await fetch("/api/admin/keluar", {
+                method: "POST",
+                headers: { "Accept": "application/json" }
+              });
+              const data = await res.json().catch(() => null);
+              window.location.href = data?.redirect || "/admin/masuk";
+            } catch {
+              window.location.href = "/admin/masuk";
+            }
+          });
+        }
       }
 
       document.addEventListener("astro:page-load", initAdminSidebar);

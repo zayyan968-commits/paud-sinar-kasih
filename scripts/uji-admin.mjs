@@ -1091,7 +1091,7 @@ async function runTestSuite() {
     const resPubNav = await fetch(`${BASE_URL}/`, { redirect: "follow" });
     const htmlPubNav = await resPubNav.text();
     const hasMasukAdminBtn = htmlPubNav.includes("/admin/masuk") && (htmlPubNav.includes("Masuk Admin") || htmlPubNav.includes("Masuk"));
-    uji("Tombol 'Masuk Admin' tersedia di kanan atas navigasi publik", hasMasukAdminBtn);
+    uji("Tautan subtle 'Masuk' tersedia di kanan atas navigasi publik", hasMasukAdminBtn);
 
     // 6.8.2 Tombol navigasi publik saat sesi aktif
     const resPubNavWithSession = await fetch(`${BASE_URL}/`, {
@@ -1099,8 +1099,8 @@ async function runTestSuite() {
       redirect: "follow",
     });
     const htmlPubNavWithSession = await resPubNavWithSession.text();
-    const hasDashboardAdminBtn = htmlPubNavWithSession.includes("/admin") && htmlPubNavWithSession.includes("Dashboard Admin");
-    uji("Tombol navigasi publik berubah menjadi 'Dashboard Admin' saat memiliki sesi login aktif", hasDashboardAdminBtn);
+    const hasDashboardAdminBtn = htmlPubNavWithSession.includes("/admin") && (htmlPubNavWithSession.includes("Dashboard Admin") || htmlPubNavWithSession.includes("Dashboard"));
+    uji("Tautan subtle navigasi publik berubah menjadi 'Dashboard' saat memiliki sesi login aktif", hasDashboardAdminBtn);
 
     // 6.8.3 Login Superadmin dengan username + password
     const resLoginSuperadmin = await fetch(`${BASE_URL}/api/admin/masuk`, {
@@ -1109,7 +1109,8 @@ async function runTestSuite() {
       body: JSON.stringify({ username: "superadmin", kataSandi: "superadmin123" }),
     });
     const jsonLoginSuperadmin = await resLoginSuperadmin.json();
-            const setCookieSuper = resLoginSuperadmin.headers.get("set-cookie") || "";
+    const csrfSuperadmin = jsonLoginSuperadmin.csrfToken || "";
+    const setCookieSuper = resLoginSuperadmin.headers.get("set-cookie") || "";
     const superMatch = setCookieSuper.match(/admin_sesi=([^;]+)/);
     const superadminCookie = superMatch ? `admin_sesi=${superMatch[1]}` : "";
     uji(
@@ -1124,6 +1125,7 @@ async function runTestSuite() {
       body: JSON.stringify({ username: "admin", kataSandi: "admin123" }),
     });
     const jsonLoginAdmin = await resLoginAdmin.json();
+    const csrfAdmin = jsonLoginAdmin.csrfToken || "";
     const setCookieAdmin = resLoginAdmin.headers.get("set-cookie") || "";
     const adminMatch = setCookieAdmin.match(/admin_sesi=([^;]+)/);
     const adminSekolahCookie = adminMatch ? `admin_sesi=${adminMatch[1]}` : "";
@@ -1219,6 +1221,141 @@ async function runTestSuite() {
       csvText.includes("Nama Anak") &&
       csvText.includes("Nomor WhatsApp");
     uji("Endpoint unduh data pendaftar (/api/admin/pendaftar/unduh) merespons HTTP 200 dengan CSV ber-BOM UTF-8", isCsvValid);
+
+    // 6.8.10 Pengujian Pemisahan Menu Superadmin vs Admin
+    const rawSuperToAdmin = await rawHttpRequest(`${BASE_URL}/admin`, { headers: { Cookie: superadminCookie } });
+    uji("Superadmin diarahkan otomatis ke /admin/pengguna saat membuka /admin (HTTP 302)", rawSuperToAdmin.status === 302 && rawSuperToAdmin.location === "/admin/pengguna");
+
+    const resSuperHtmlView = await fetch(`${BASE_URL}/admin/pengguna`, { headers: { Cookie: superadminCookie } });
+    const htmlSuperView = await resSuperHtmlView.text();
+    const superHasNoSchoolMenu = !htmlSuperView.includes('href="/admin/pendaftar"') && !htmlSuperView.includes('href="/admin/kegiatan"');
+    uji("Menu operasional sekolah (Pendaftar, Kegiatan) disembunyikan dari sidebar untuk role Superadmin", superHasNoSchoolMenu);
+
+    // 6.8.11 Pengujian Soft-delete, Arsip Terhapus, & Undo (Pemulihan Data)
+    // a. Buat kegiatan dummy
+    const dummyKegiatanId = `kegiatan-arsip-${Date.now()}`;
+    const dummyTitle = `Kegiatan Uji Arsip ${Date.now()}`;
+    const resCreateKegiatan = await fetch(`${BASE_URL}/api/admin/konten`, {
+      method: "POST",
+      headers: {
+        Cookie: adminSekolahCookie,
+        "Content-Type": "application/json",
+        Origin: BASE_URL,
+        "X-CSRF-Token": csrfAdmin,
+      },
+      body: JSON.stringify({
+        tipe: "kegiatan",
+        id: dummyKegiatanId,
+        data: {
+          slug: `arsip-${Date.now()}`,
+          judul: dummyTitle,
+          tanggal: "03 November 2026",
+          kategoriProgram: "kegiatan-rutin",
+          ringkasan: "Ringkasan uji coba arsip terhapus",
+          deskripsi: "Deskripsi kegiatan uji coba pemulihan data terhapus.",
+          foto: [
+            {
+              gambar: {
+                sumber: "berkas",
+                path: "/images/galeri/field-school-pengenalan-profesi-1.jpg",
+              },
+              keterangan: "Foto uji coba",
+            },
+          ],
+          tampilkan: true,
+          urutan: 99,
+        },
+      }),
+    });
+    const jsonCreateKegiatan = await resCreateKegiatan.json().catch(() => ({}));
+    uji("Admin berhasil membuat data kegiatan dummy untuk pengujian arsip (HTTP 200)", resCreateKegiatan.status === 200 && jsonCreateKegiatan.ok === true);
+
+    // b. Admin menghapus kegiatan dummy -> data masuk ke arsip_terhapus
+    const resHapusKegiatan = await fetch(`${BASE_URL}/api/admin/konten`, {
+      method: "DELETE",
+      headers: {
+        Cookie: adminSekolahCookie,
+        "Content-Type": "application/json",
+        Origin: BASE_URL,
+        "X-CSRF-Token": csrfAdmin,
+      },
+      body: JSON.stringify({ id: dummyKegiatanId, konfirmasi: true }),
+    });
+    const jsonHapusKegiatan = await resHapusKegiatan.json().catch(() => ({}));
+    uji("Penghapusan data konten mencadangkan data ke arsip_terhapus (HTTP 200)", resHapusKegiatan.status === 200 && jsonHapusKegiatan.ok === true);
+
+    // c. Superadmin melihat data di halaman log-aktivitas / daftar arsip
+    const resPageLogWithArsip = await fetch(`${BASE_URL}/admin/log-aktivitas`, { headers: { Cookie: superadminCookie } });
+    const htmlLogWithArsip = await resPageLogWithArsip.text();
+    const arsipMatch = htmlLogWithArsip.match(/data-id="(\d+)"[^>]*data-judul="[^"]*Kegiatan Uji Arsip/);
+    const arsipId = arsipMatch ? Number(arsipMatch[1]) : 0;
+    uji("Halaman Log Aktivitas memuat item arsip terhapus dengan ID valid", arsipId > 0 && htmlLogWithArsip.includes(dummyTitle));
+
+    // d. Role Admin Sekolah DITOLAK memulihkan sampah (HTTP 403)
+    const resForbiddenPulihkan = await fetch(`${BASE_URL}/api/admin/sampah/pulihkan`, {
+      method: "POST",
+      headers: {
+        Cookie: adminSekolahCookie,
+        "Content-Type": "application/json",
+        Origin: BASE_URL,
+        "X-CSRF-Token": csrfAdmin,
+      },
+      body: JSON.stringify({ id: arsipId }),
+    });
+    uji("Admin Sekolah ditolak (HTTP 403) saat mencoba memulihkan arsip data", resForbiddenPulihkan.status === 403);
+
+    // e. Superadmin memulihkan (Undo) data kegiatan dari arsip
+    const resPulihkan = await fetch(`${BASE_URL}/api/admin/sampah/pulihkan`, {
+      method: "POST",
+      headers: {
+        Cookie: superadminCookie,
+        "Content-Type": "application/json",
+        Origin: BASE_URL,
+        "X-CSRF-Token": csrfSuperadmin,
+      },
+      body: JSON.stringify({ id: arsipId }),
+    });
+    const jsonPulihkan = await resPulihkan.json().catch(() => ({}));
+    uji("Superadmin berhasil memulihkan data (Undo) dari arsip_terhapus (HTTP 200)", resPulihkan.status === 200 && jsonPulihkan.success === true);
+
+    // f. Verifikasi data kegiatan yang dipulihkan kembali ada di sistem
+    const resPageKegiatan = await fetch(`${BASE_URL}/kegiatan`);
+    const htmlKegiatan = await resPageKegiatan.text();
+    uji("Data kegiatan yang dipulihkan kembali ada di sistem (HTTP 200)", resPageKegiatan.status === 200 && htmlKegiatan.includes(dummyTitle));
+
+    // g. Hapus kembali kegiatan dummy
+    await fetch(`${BASE_URL}/api/admin/konten`, {
+      method: "DELETE",
+      headers: {
+        Cookie: adminSekolahCookie,
+        "Content-Type": "application/json",
+        Origin: BASE_URL,
+        "X-CSRF-Token": csrfAdmin,
+      },
+      body: JSON.stringify({ id: dummyKegiatanId, konfirmasi: true }),
+    });
+
+    // Cari ID arsip baru setelah dihapus ulang
+    const resPageLog2 = await fetch(`${BASE_URL}/admin/log-aktivitas`, { headers: { Cookie: superadminCookie } });
+    const htmlLog2 = await resPageLog2.text();
+    const arsipMatch2 = htmlLog2.match(/data-id="(\d+)"[^>]*data-judul="[^"]*Kegiatan Uji Arsip/);
+    const arsipId2 = arsipMatch2 ? Number(arsipMatch2[1]) : 0;
+
+    // h. Superadmin menghapus arsip secara permanen
+    if (arsipId2 > 0) {
+      const resHapusPermanen = await fetch(`${BASE_URL}/api/admin/sampah/hapus-permanen`, {
+        method: "POST",
+        headers: {
+          Cookie: superadminCookie,
+          "Content-Type": "application/json",
+          Origin: BASE_URL,
+          "X-CSRF-Token": csrfSuperadmin,
+        },
+        body: JSON.stringify({ id: arsipId2 }),
+      });
+      const jsonHapusPermanen = await resHapusPermanen.json().catch(() => ({}));
+      uji("Superadmin berhasil menghapus permanen data di arsip_terhapus (HTTP 200)", resHapusPermanen.status === 200 && jsonHapusPermanen.success === true);
+    }
 
   } finally {
     emulator.stop();

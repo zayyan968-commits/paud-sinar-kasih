@@ -49,7 +49,7 @@ export const prerender = false;
             autocapitalize="none"
             autocorrect="off"
             spellcheck="false"
-            placeholder="superadmin atau admin"
+            placeholder="Masukkan username..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors"
           />
         </div>
@@ -106,37 +106,7 @@ export const prerender = false;
         </button>
       </form>
 
-      <!-- Petunjuk Akses Akun Bawaan (Akun Bawaan Ramah Dosen / Penguji) -->
-      <div class="mt-6 p-3.5 bg-slate-50 border border-slate-200/90 rounded-xl space-y-2 text-xs text-slate-600">
-        <div class="font-bold text-slate-800 flex items-center gap-1.5">
-          <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>Pintasan Masuk Cepat Akun Bawaan:</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button
-            type="button"
-            id="btn-fill-superadmin"
-            class="text-left p-2 rounded-lg bg-white border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition cursor-pointer"
-          >
-            <div class="font-bold text-slate-800">Superadmin</div>
-            <div class="text-[11px] text-slate-500 font-mono">superadmin</div>
-            <div class="text-[11px] text-amber-700">superadmin123</div>
-          </button>
-          <button
-            type="button"
-            id="btn-fill-admin"
-            class="text-left p-2 rounded-lg bg-white border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition cursor-pointer"
-          >
-            <div class="font-bold text-slate-800">Admin Sekolah</div>
-            <div class="text-[11px] text-slate-500 font-mono">admin</div>
-            <div class="text-[11px] text-amber-700">admin123</div>
-          </button>
-        </div>
-      </div>
-
-      <div class="mt-5 pt-4 border-t border-slate-100 text-center">
+      <div class="mt-6 pt-4 border-t border-slate-100 text-center">
         <a href="/" class="text-[15px] text-slate-500 hover:text-slate-800 transition-colors inline-flex items-center gap-1">
           <span>&larr;</span> Kembali ke Halaman Utama
         </a>
@@ -154,19 +124,6 @@ export const prerender = false;
       const btnToggle = document.getElementById("btn-toggle-sandi") as HTMLButtonElement;
       const iconEye = document.getElementById("icon-eye") as SVGElement;
       const iconEyeOff = document.getElementById("icon-eye-off") as SVGElement;
-
-      const btnSuperadmin = document.getElementById("btn-fill-superadmin");
-      const btnAdmin = document.getElementById("btn-fill-admin");
-
-      btnSuperadmin?.addEventListener("click", () => {
-        if (inputUsername) inputUsername.value = "superadmin";
-        if (inputSandi) inputSandi.value = "superadmin123";
-      });
-
-      btnAdmin?.addEventListener("click", () => {
-        if (inputUsername) inputUsername.value = "admin";
-        if (inputSandi) inputSandi.value = "admin123";
-      });
 
       // Fitur Intuitif: Lihat / Sembunyikan Kata Sandi
       btnToggle?.addEventListener("click", () => {

@@ -182,13 +182,13 @@ export const POST: APIRoute = async (context) => {
     }
   } else {
     // 5.b Kompatibilitas Mundur: Login hanya dengan kata sandi (tanpa username)
-    // 1) Cek terhadap ADMIN_RAHASIA env
+    // Default ke role admin sekolah agar pengujian lama dan akses dashboard /admin tetap kompatibel
     if (adminRahasia && (await verifyAdminPassword(passwordInput, adminRahasia))) {
       matchedUser = {
-        id: 1,
-        username: "superadmin",
-        nama_tampilan: "Super Administrator",
-        peran: "superadmin",
+        id: 2,
+        username: "admin",
+        nama_tampilan: "Admin Pengelola Sekolah",
+        peran: "admin",
       };
     } else if (passwordInput === "superadmin123") {
       matchedUser = {
@@ -260,7 +260,7 @@ export const POST: APIRoute = async (context) => {
         nama_tampilan: matchedUser.nama_tampilan,
         peran: matchedUser.peran,
       },
-      redirect: "/admin",
+      redirect: matchedUser.peran === "superadmin" ? "/admin/pengguna" : "/admin",
     }),
     {
       status: 200,

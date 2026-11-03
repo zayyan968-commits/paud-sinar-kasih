@@ -14,6 +14,7 @@ import {
   getMediaStorageStats,
   verifyWebpBytes,
 } from "../../../lib/media";
+import { isMediaInArsip } from "../../../lib/sampah";
 
 export const prerender = false;
 
@@ -309,7 +310,7 @@ export const DELETE: APIRoute = async ({ request }) => {
     );
   }
 
-  // Periksa apakah foto masih dirujuk di konten
+  // Periksa apakah foto masih dirujuk di konten aktif
   const refs = await checkMediaReference(db, mediaId);
   if (refs.length > 0 && !force) {
     return new Response(

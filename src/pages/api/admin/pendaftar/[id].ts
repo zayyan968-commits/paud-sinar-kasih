@@ -6,7 +6,9 @@ import {
   getSessionCookieFromRequest,
   validateSession,
   validateCsrf,
+  recordActivity,
 } from "../../../../lib/auth";
+import { simpanKeArsip } from "../../../../lib/sampah";
 import {
   getPendaftarById,
   updatePendaftarAdmin,
@@ -212,6 +214,18 @@ export const DELETE: APIRoute = async ({ params, request, locals }) => {
     );
   }
 
+  const adminUser = (locals as any)?.admin || (session?.data ? (typeof session.data === "string" ? JSON.parse(session.data) : session.data) : null);
+
+  // Simpan data ke arsip pemulihan sebelum dihapus (retensi 7 hari)
+  await simpanKeArsip(db, {
+    tabelAsal: "pendaftar",
+    idDataAsal: id,
+    tipe: "pendaftar",
+    judulRingkas: existing.nama_anak ? `${existing.nama_anak} (Ortu: ${existing.nama_orang_tua || "-"})` : id,
+    payload: existing,
+    dihapusOleh: adminUser?.username || "admin",
+  });
+
   const deleted = await deletePendaftar(db, id);
   if (!deleted) {
     return new Response(
@@ -220,8 +234,16 @@ export const DELETE: APIRoute = async ({ params, request, locals }) => {
     );
   }
 
+  await recordActivity(
+    db,
+    adminUser?.username || "admin",
+    adminUser?.peran || "admin",
+    "Hapus Pendaftar",
+    `Menghapus data pendaftar "${existing.nama_anak}" (tersimpan di arsip retensi 7 hari)`
+  );
+
   return new Response(
-    JSON.stringify({ ok: true, pesan: "Data pendaftar berhasil dihapus secara permanen." }),
+    JSON.stringify({ ok: true, pesan: "Data pendaftar berhasil dihapus (tersimpan di arsip 7 hari)." }),
     { status: 200, headers: SECURITY_HEADERS }
   );
 };

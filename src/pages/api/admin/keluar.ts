@@ -24,6 +24,25 @@ export const POST: APIRoute = async ({ request }) => {
     await destroySession(db, cookie, sesiKunci);
   }
 
+  const accept = request.headers.get("accept") || "";
+  const contentType = request.headers.get("content-type") || "";
+  const isFormSubmit =
+    contentType.includes("application/x-www-form-urlencoded") ||
+    contentType.includes("multipart/form-data") ||
+    request.headers.get("sec-fetch-dest") === "document" ||
+    (accept.includes("text/html") && !accept.includes("application/json"));
+
+  if (isFormSubmit) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: "/admin/masuk",
+        "Set-Cookie": clearSessionCookieHeader(),
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
   return new Response(
     JSON.stringify({
       ok: true,

@@ -10,6 +10,11 @@ import {
 
 export const prerender = false;
 
+const admin = (Astro.locals as any)?.admin;
+if (admin?.peran === "superadmin") {
+  return Astro.redirect("/admin/pengguna");
+}
+
 const db = await getDb();
 
 // Ambil jumlah entri tiap jenis konten untuk metrik
@@ -60,19 +65,19 @@ const nowWita = getNowWita();
       <!-- Pintasan Aksi Cepat (Quick Action Buttons) -->
       <div class="flex flex-wrap items-center gap-2.5 shrink-0">
         <a
-          href="/admin/kegiatan/baru"
+          href="/admin/kegiatan"
           class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold text-small shadow-xs transition cursor-pointer"
         >
-          <span>+ Tambah Kegiatan</span>
+          <span>Data Kegiatan</span>
         </a>
         <a
-          href="/admin/guru/baru"
+          href="/admin/guru"
           class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-small border border-slate-200 shadow-xs transition cursor-pointer"
         >
-          <span>+ Tambah Guru</span>
+          <span>Data Guru &amp; Staf</span>
         </a>
         <a
-          href="/admin/pengaturan"
+          href="/admin/pengaturan-pendaftaran"
           class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-small border border-slate-200 transition cursor-pointer"
         >
           <span>Pengaturan Pendaftaran</span>
