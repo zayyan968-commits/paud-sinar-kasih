@@ -50,7 +50,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     // 2. Bersihkan item arsip terhapus yang sudah lewat 7 hari
     const arsipDihapus = await bersihkanArsipKedaluwarsa(db);
 
-    // 3. Deteksi dan bersihkan media yatim (orphan media)
+    // 3. Deteksi dan bersihkan berkas foto tak terpakai (orphan media)
     // Ambil seluruh path media yang terdaftar di basis data
     let mediaDihapus = 0;
     try {
@@ -76,7 +76,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         }
 
         if (orphanIds.length > 0) {
-          // Hapus media yatim
+          // Hapus media tak terpakai
           for (const mId of orphanIds) {
             await db.prepare("DELETE FROM media WHERE id = ?").bind(mId).run();
           }
@@ -84,7 +84,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         }
       }
     } catch (e) {
-      console.warn("Pemeriksaan media yatim dilewati / gagal:", e);
+      console.warn("Pemeriksaan foto tak terpakai dilewati / gagal:", e);
     }
 
     // Catat log aktivitas
@@ -93,7 +93,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       admin.username,
       admin.peran,
       "Pembersihan Database",
-      `Berhasil menghapus ${sesiDihapus} sesi kedaluwarsa, ${arsipDihapus} arsip lewat 7 hari, dan ${mediaDihapus} berkas media yatim.`
+      `Berhasil menghapus ${sesiDihapus} sesi kedaluwarsa, ${arsipDihapus} arsip lewat 7 hari, dan ${mediaDihapus} berkas foto tak terpakai.`
     );
 
     return new Response(
@@ -103,7 +103,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         sesiDihapus,
         arsipDihapus,
         mediaDihapus,
-        message: `Pembersihan selesai: ${sesiDihapus} sesi kedaluwarsa, ${arsipDihapus} arsip lewat 7 hari, dan ${mediaDihapus} media yatim berhasil dihapus.`,
+        message: `Pembersihan selesai: ${sesiDihapus} sesi kedaluwarsa, ${arsipDihapus} arsip lewat 7 hari, dan ${mediaDihapus} foto tak terpakai berhasil dihapus.`,
       }),
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
