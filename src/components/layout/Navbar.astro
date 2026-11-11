@@ -2,7 +2,7 @@
 /**
  * Komponen Reusable: Navbar
  * Navigasi utama dengan:
- * 1. Desktop: Sliding Hover Pill & Gliding Underline Indicator
+ * 1. Desktop: Liquid Glass Waterdrop Pill & Gliding Underline Indicator dengan Fluid Elastic Stretch Physics
  * 2. Mobile: Tombol Garis 3 (Hamburger) dengan animasi Morphing ke 'X',
  *    Panel Menu Slide-Down halus (CSS Grid transition), dan Staggered Item Reveal bersih tanpa emotikon.
  */
@@ -20,7 +20,6 @@ const normalizePath = (p: string) => p.replace(/\/+$/, "") || "/";
 const currentPath = normalizePath(Astro.url.pathname);
 const admin = Astro.locals.admin;
 ---
-
 
 <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-xs border-b border-slate-200">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-20 bg-white/95 backdrop-blur-md">
@@ -53,15 +52,20 @@ const admin = Astro.locals.admin;
         class="hidden lg:flex items-center gap-0.5 xl:gap-1 relative py-1 shrink-0"
         aria-label="Navigasi Utama"
       >
-        <!-- Elemen Outline Mengambang & Bergeser (Sliding Outline Indicator) -->
+        <!-- Elemen Tetesan Kaca Cair Mengambang & Meregang Elastis (Liquid Glass Waterdrop Pill) -->
         <span
           id="nav-sliding-outline"
-          class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-xl border border-amber-300 bg-amber-50/80 shadow-2xs opacity-0 transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] z-0"
-        ></span>
+          class="nav-liquid-pill pointer-events-none absolute top-1 bottom-1 left-0 rounded-xl opacity-0 z-0 overflow-hidden"
+        >
+          <!-- Kilauan Cahaya Meniskus Air (Specular Meniscus Highlight) -->
+          <span class="nav-liquid-sheen absolute inset-0 pointer-events-none"></span>
+          <!-- Gelombang Riak Air Saat Klik (Tap Ripple Wave) -->
+          <span id="nav-liquid-ripple" class="nav-liquid-ripple pointer-events-none absolute w-8 h-8 rounded-full bg-amber-400/30 scale-0 opacity-0 -translate-x-1/2 -translate-y-1/2"></span>
+        </span>
         <!-- Elemen Garis Bawah Aksen Oranye Mengambang (Gliding Accent Line) -->
         <span
           id="nav-sliding-line"
-          class="pointer-events-none absolute bottom-1.5 left-0 h-[2.5px] rounded-full bg-amber-500 opacity-0 transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] z-10"
+          class="nav-liquid-line pointer-events-none absolute bottom-1.5 left-0 h-[2.5px] rounded-full bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 opacity-0 z-10 shadow-[0_1px_5px_rgba(245,158,11,0.5)]"
         ></span>
 
         {navLinks.map((link) => {
@@ -73,7 +77,7 @@ const admin = Astro.locals.admin;
               data-nav-item
               data-active={isActive ? "true" : "false"}
               aria-current={isActive ? "page" : undefined}
-              class={`relative z-10 px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-small font-medium whitespace-nowrap shrink-0 transition-colors duration-200 select-none active:scale-95 focus-visible:outline-2 focus-visible:outline-amber-500 ${
+              class={`relative z-10 px-2.5 xl:px-3 py-1.5 rounded-xl text-small font-medium whitespace-nowrap shrink-0 transition-colors duration-200 select-none active:scale-95 focus-visible:outline-2 focus-visible:outline-amber-500 ${
                 isActive
                   ? "text-amber-800 font-semibold"
                   : "text-slate-600 hover:text-amber-800"
@@ -148,17 +152,14 @@ const admin = Astro.locals.admin;
           ></span>
         </div>
       </button>
-
     </div>
-  </div>
 
-  <!-- Menu Dropdown Mobile (Teks Bersih Tanpa Emotikon) -->
-  <div
-    id="mobile-menu-wrapper"
-    class="lg:hidden grid grid-rows-[0fr] opacity-0 pointer-events-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-t border-transparent bg-white shadow-xl relative z-20"
-  >
-    <div class="overflow-hidden">
-      <div class="px-4 pt-3 pb-5 space-y-1">
+    <!-- Panel Drawer Menu Mobile (Accordion Halus CSS Grid 0fr -> 1fr) -->
+    <div
+      id="mobile-menu-wrapper"
+      class="lg:hidden grid grid-rows-[0fr] opacity-0 pointer-events-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden border-t border-transparent"
+    >
+      <div id="mobile-menu-content" class="min-h-0 py-4 px-2 space-y-1">
         {navLinks.map((link, index) => {
           const isHome = link.href === "/";
           const isActive = isHome ? currentPath === "/" : currentPath.startsWith(link.href);
@@ -167,64 +168,62 @@ const admin = Astro.locals.admin;
               href={link.href}
               data-mobile-item
               style={`transition-delay: ${index * 35}ms`}
-              aria-current={isActive ? "page" : undefined}
-              class={`flex items-center justify-between px-4 py-3 rounded-xl text-small font-semibold opacity-0 -translate-x-3 transition-all duration-300 active:scale-98 ${
+              class={`flex items-center justify-between px-4 py-3 rounded-2xl text-[16px] font-medium transition-all duration-300 opacity-0 -translate-x-3 select-none active:scale-98 ${
                 isActive
-                  ? "text-amber-800 bg-amber-50 border-l-4 border-amber-500"
-                  : "text-slate-700 hover:text-amber-600 hover:bg-slate-50 hover:translate-x-1"
+                  ? "bg-amber-50 text-amber-900 font-bold border border-amber-200/80 shadow-2xs"
+                  : "text-slate-700 hover:text-amber-800 hover:bg-slate-50"
               }`}
             >
               <span>{link.label}</span>
-              <span class={`text-small transition-transform duration-200 ${isActive ? "text-amber-600 font-bold" : "text-slate-400"}`}>
-                →
-              </span>
+              <span
+                class={`w-2 h-2 rounded-full transition-transform duration-300 ${
+                  isActive ? "bg-amber-500 scale-125" : "bg-transparent scale-0"
+                }`}
+                aria-hidden="true"
+              ></span>
             </a>
           );
         })}
 
-        <div
-          data-mobile-item
-          style={`transition-delay: ${navLinks.length * 35}ms`}
-          class="pt-2 opacity-0 -translate-x-3 transition-all duration-300"
-        >
+        <!-- Tombol Aksi Kontak Mobile -->
+        <div class="pt-3 pb-1 border-t border-slate-100 mt-2 space-y-2">
           <a
             href="/#kontak"
-            class="flex items-center justify-center gap-2 w-full text-center px-4 py-3.5 text-small font-bold text-white bg-amber-500 hover:bg-amber-600 rounded-xl shadow-sm shadow-amber-500/25 btn-interactive"
+            data-mobile-item
+            style={`transition-delay: ${navLinks.length * 35}ms`}
+            class="flex items-center justify-center gap-2 w-full py-3 px-4 text-center text-[15px] font-semibold text-white bg-amber-500 hover:bg-amber-600 active:scale-98 rounded-2xl shadow-xs transition-all duration-300 opacity-0 -translate-x-3"
           >
             <span>Hubungi Sekolah</span>
-            <span>→</span>
+            <span aria-hidden="true">&rarr;</span>
           </a>
-        </div>
 
-        <div
-          data-mobile-item
-          style={`transition-delay: ${(navLinks.length + 1) * 35}ms`}
-          class="pt-3 text-center border-t border-slate-100 mt-2 opacity-0 -translate-x-3 transition-all duration-300"
-        >
-          {admin ? (
-            <a
-              href="/admin"
-              class="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 py-1 transition-colors"
-            >
-              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                <rect x="14" y="14" width="7" height="7" rx="1.5" />
-                <rect x="3" y="14" width="7" height="7" rx="1.5" />
-              </svg>
-              <span>Dashboard Admin</span>
-            </a>
-          ) : (
-            <a
-              href="/admin/masuk"
-              class="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 py-1 transition-colors"
-            >
-              <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-              <span>Masuk Admin</span>
-            </a>
-          )}
+          <!-- Tautan Pengelola Mobile (Subtle) -->
+          <div class="flex items-center justify-center pt-2">
+            {admin ? (
+              <a
+                href="/admin"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition"
+              >
+                <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                </svg>
+                <span>Dashboard Pengelola</span>
+              </a>
+            ) : (
+              <a
+                href="/admin/masuk"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition"
+              >
+                <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <span>Masuk Pengelola</span>
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -239,40 +238,87 @@ const admin = Astro.locals.admin;
 
 <script>
   function initNavbarInteractions() {
-    // 1. Desktop Gliding Outline & Underline Indicator
+    // 1. Desktop Liquid Glass Elastic Pill & Underline Indicator
     const nav = document.getElementById("desktop-nav");
     const outline = document.getElementById("nav-sliding-outline");
     const line = document.getElementById("nav-sliding-line");
+    const ripple = document.getElementById("nav-liquid-ripple");
     const items = nav ? Array.from(nav.querySelectorAll<HTMLAnchorElement>("[data-nav-item]")) : [];
 
     if (nav && items.length > 0) {
       let activeItem = items.find((el) => el.getAttribute("data-active") === "true") || items[0];
+      let prevLeft: number | null = null;
+      let stretchTimeout: number | undefined;
 
       function moveIndicatorTo(target: HTMLElement, isHover = false) {
         if (!nav) return;
         const navRect = nav.getBoundingClientRect();
         const itemRect = target.getBoundingClientRect();
 
-        const left = itemRect.left - navRect.left;
-        const width = itemRect.width;
+        const targetLeft = itemRect.left - navRect.left;
+        const targetWidth = itemRect.width;
 
-        // Animasikan outline / pill yang membungkus teks menu
-        if (outline) {
-          outline.style.width = `${width}px`;
-          outline.style.transform = `translateX(${left}px)`;
-          outline.style.opacity = "1";
+        if (prevLeft === null) {
+          prevLeft = targetLeft;
         }
 
-        // Animasikan garis bawah aksen oranye
-        if (line) {
+        const dx = targetLeft - prevLeft;
+        const distance = Math.abs(dx);
+
+        // Fisika Peregangan Tetesan Air Saat Menggeser (Fluid Stretch Physics)
+        if (distance > 12 && outline && line) {
+          window.clearTimeout(stretchTimeout);
+
+          // Hitung faktor regangan dinamis sesuai jarak lompatan
+          const stretch = Math.min(distance / 200, 0.28);
+          const squashY = Math.max(1 - stretch * 0.4, 0.88);
+
+          // Arah regangan: jika geser ke kanan anchor di kiri, jika ke kiri anchor di kanan
+          outline.style.transformOrigin = dx > 0 ? "left center" : "right center";
+          line.style.transformOrigin = dx > 0 ? "left center" : "right center";
+
+          // Fase 1: Meregangkan bentuk cairan ke arah target
+          outline.style.width = `${targetWidth}px`;
+          outline.style.transform = `translateX(${targetLeft}px) scaleX(${1 + stretch}) scaleY(${squashY})`;
+          outline.style.opacity = "1";
+
           const linePadding = 10;
-          const lineWidth = Math.max(width - linePadding * 2, 20);
-          const lineLeft = left + linePadding;
+          const lineWidth = Math.max(targetWidth - linePadding * 2, 20);
+          const lineLeft = targetLeft + linePadding;
 
           line.style.width = `${lineWidth}px`;
-          line.style.transform = `translateX(${lineLeft}px)`;
-          line.style.opacity = isHover ? "0.9" : "1";
+          line.style.transform = `translateX(${lineLeft}px) scaleX(${1 + stretch * 0.75})`;
+          line.style.opacity = isHover ? "0.95" : "1";
+
+          // Fase 2: Pegas elastis mengembalikan ke ukuran normal (elastic snap-back)
+          stretchTimeout = window.setTimeout(() => {
+            if (outline) {
+              outline.style.transform = `translateX(${targetLeft}px) scaleX(1) scaleY(1)`;
+            }
+            if (line) {
+              line.style.transform = `translateX(${lineLeft}px) scaleX(1)`;
+            }
+          }, 85);
+        } else {
+          // Posisi awal atau perpindahan mikro
+          if (outline) {
+            outline.style.width = `${targetWidth}px`;
+            outline.style.transform = `translateX(${targetLeft}px) scaleX(1) scaleY(1)`;
+            outline.style.opacity = "1";
+          }
+
+          if (line) {
+            const linePadding = 10;
+            const lineWidth = Math.max(targetWidth - linePadding * 2, 20);
+            const lineLeft = targetLeft + linePadding;
+
+            line.style.width = `${lineWidth}px`;
+            line.style.transform = `translateX(${lineLeft}px) scaleX(1)`;
+            line.style.opacity = isHover ? "0.95" : "1";
+          }
         }
+
+        prevLeft = targetLeft;
       }
 
       requestAnimationFrame(() => {
@@ -286,9 +332,22 @@ const admin = Astro.locals.admin;
           moveIndicatorTo(item, item !== activeItem);
         });
 
-        item.addEventListener("click", () => {
+        item.addEventListener("click", (e) => {
           activeItem = item;
           moveIndicatorTo(item, false);
+
+          // Animasi Riak Air (Meniscus Water Ripple) saat item diklik
+          if (ripple && outline) {
+            const pillRect = outline.getBoundingClientRect();
+            const clickX = e.clientX - pillRect.left;
+            const clickY = e.clientY - pillRect.top;
+
+            ripple.style.left = `${clickX}px`;
+            ripple.style.top = `${clickY}px`;
+            ripple.classList.remove("rippling");
+            void ripple.offsetWidth; // Force CSS reflow
+            ripple.classList.add("rippling");
+          }
         });
       });
 
@@ -383,3 +442,55 @@ const admin = Astro.locals.admin;
 
   document.addEventListener("astro:page-load", initNavbarInteractions);
 </script>
+
+<style>
+  /* Gaya Kaca Cair Transparan & Kilauan Meniskus (Liquid Glass Drop Pill) */
+  .nav-liquid-pill {
+    will-change: transform, width;
+    background: radial-gradient(120% 140% at 30% 0%, rgba(255, 255, 255, 0.95), rgba(254, 243, 199, 0.55) 55%), rgba(255, 251, 235, 0.85);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2) brightness(1.04);
+    backdrop-filter: blur(10px) saturate(1.2) brightness(1.04);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    box-shadow: 
+      inset 0 1px 1.5px rgba(255, 255, 255, 0.95),
+      inset 0 -2px 5px rgba(245, 158, 11, 0.18),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+      0 6px 16px -4px rgba(217, 119, 6, 0.2);
+    transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1), width 300ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease;
+  }
+
+  .nav-liquid-sheen {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 50%, rgba(245, 158, 11, 0.08) 100%);
+  }
+
+  .nav-liquid-line {
+    will-change: transform, width;
+    transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1), width 300ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease;
+  }
+
+  /* Animasi Riak Gelombang Air Saat Klik (Meniscus Ripple) */
+  .nav-liquid-ripple.rippling {
+    animation: navRipple 600ms cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
+  }
+
+  @keyframes navRipple {
+    0% {
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0.85;
+    }
+    60% {
+      opacity: 0.4;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(3.5);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-liquid-pill,
+    .nav-liquid-line {
+      transition: none !important;
+    }
+  }
+</style>

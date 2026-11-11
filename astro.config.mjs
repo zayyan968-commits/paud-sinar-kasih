@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import cloudflare from '@astrojs/cloudflare';
 
+import react from '@astrojs/react';
+
 /**
  * Plugin untuk memastikan tidak ada file rahasia (.dev.vars, .env)
  * yang tersalin atau tertinggal di dalam folder dist/ (dist/client maupun dist/server).
@@ -52,7 +54,7 @@ export default defineConfig({
       persist: true,
     },
   }),
-  integrations: [cleanDistSecretsIntegration()],
+  integrations: [cleanDistSecretsIntegration(), react()],
   vite: {
     plugins: [tailwindcss()],
   },
