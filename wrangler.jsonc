@@ -1,12 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "paud-sinar-kasih",
+  "account_id": "e443f72b3a4d73ec8fe15b24992cb227",
   "compatibility_date": "2026-10-18",
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "paud_sinar_kasih_db",
-      "database_id": "37eaffa1-f5c0-4e92-827b-f7455b7ecd3c",
+      "database_id": "7786bcf3-8f19-4185-aec1-07f2b568cae1",
       "migrations_dir": "migrations"
     }
   ]
