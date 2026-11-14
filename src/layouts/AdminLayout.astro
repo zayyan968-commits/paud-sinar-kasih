@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/admin-dark.css";
 import type { SessionData } from "../lib/auth";
 
 interface Props {
@@ -167,7 +168,7 @@ const menuSuperadmin = [
 ---
 
 <!DOCTYPE html>
-<html lang="id" class="h-full bg-[#FAF7F2]">
+<html lang="id" class="h-full bg-[#FAF7F2] dark:bg-slate-950">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -175,17 +176,34 @@ const menuSuperadmin = [
     <meta name="csrf-token" content={csrfToken} />
     <title>{title} | Admin PAUD Sinar Kasih</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Skrip Anti-FOUC (Pencegah Kilatan Terang Saat Load Halaman Admin) -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem("admin-theme");
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var isDark = saved === "dark" || (!saved && prefersDark);
+          if (isDark) {
+            document.documentElement.classList.add("dark");
+            document.documentElement.style.colorScheme = "dark";
+          } else {
+            document.documentElement.classList.remove("dark");
+            document.documentElement.style.colorScheme = "light";
+          }
+        } catch (_) {}
+      })();
+    </script>
   </head>
-  <body class="min-h-full flex flex-col font-sans text-slate-800 bg-[#FAF7F2] antialiased">
+  <body class="min-h-full flex flex-col font-sans text-slate-800 dark:text-slate-200 bg-[#FAF7F2] dark:bg-slate-950 antialiased">
     <!-- Header Admin Atas (Sticky Pinned & Transparan Frosted Glass) -->
-    <header class="bg-white/70 backdrop-blur-2xl border-b border-slate-200/80 sticky top-0 z-30 shadow-2xs">
+    <header class="bg-white/70 dark:bg-slate-900/85 backdrop-blur-2xl border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30 shadow-2xs">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         
         <!-- Brand Link -->
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
           <a
             href={isSuperadmin ? "/admin/pengguna" : "/admin"}
-            class="text-[#0F172A] font-bold text-[16px] sm:text-[18px] tracking-tight hover:text-amber-700 flex items-center gap-2.5 truncate group transition"
+            class="text-[#0F172A] dark:text-slate-100 font-bold text-[16px] sm:text-[18px] tracking-tight hover:text-amber-700 dark:hover:text-amber-400 flex items-center gap-2.5 truncate group transition"
           >
             <div class={`w-8 h-8 rounded-xl ${isSuperadmin ? "bg-purple-500/10 border-purple-500/20 group-hover:bg-purple-500/20" : "bg-amber-500/10 border-amber-500/20 group-hover:bg-amber-500/20"} border flex items-center justify-center shrink-0 transition`}>
               <svg class={`w-4 h-4 ${isSuperadmin ? "text-purple-600" : "text-amber-600"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
@@ -202,17 +220,52 @@ const menuSuperadmin = [
         <!-- Tombol Aksi Cepat (Lihat Situs & Logout) -->
         <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <!-- Identitas Akun Login Aktif & Peran -->
-          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-slate-100/90 rounded-xl border border-slate-200/80 text-xs">
+          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-slate-100/90 dark:bg-slate-800 rounded-xl border border-slate-200/80 dark:border-slate-700/80 text-xs">
             <span class={`w-2.5 h-2.5 rounded-full ${isSuperadmin ? "bg-purple-600 animate-pulse" : "bg-emerald-600"}`}></span>
-            <span class="font-bold text-slate-800 tracking-tight">{admin.nama_tampilan || admin.username}</span>
+            <span class="font-bold text-slate-800 dark:text-slate-200 tracking-tight">{admin.nama_tampilan || admin.username}</span>
             <span class={`px-2 py-0.5 rounded-md font-bold text-[11px] ${
               isSuperadmin
-                ? "bg-purple-100 text-purple-900 border border-purple-300"
-                : "bg-emerald-100 text-emerald-900 border border-emerald-300"
+                ? "bg-purple-100 text-purple-900 border border-purple-300 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-700"
+                : "bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-700"
             }`}>
               {isSuperadmin ? "Superadmin" : "Admin Sekolah"}
             </span>
           </div>
+
+          <!-- Switch Mode Malam Aksesibel (Desktop & HP) -->
+          <button
+            type="button"
+            role="switch"
+            id="btn-admin-theme-toggle"
+            aria-checked="false"
+            aria-label="Mode malam"
+            title="Beralih Mode Malam / Terang"
+            class="inline-flex items-center gap-2 px-3 py-1.5 min-h-[44px] min-w-[44px] sm:min-h-[38px] rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 transition-all cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 active:scale-95 group"
+          >
+            <!-- Ikon Matahari (Mode Terang) -->
+            <span class="theme-icon-sun flex items-center justify-center w-5 h-5 text-amber-500">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m14.14-14.14l-1.41 1.41" />
+              </svg>
+            </span>
+            <!-- Ikon Bulan (Mode Malam) -->
+            <span class="theme-icon-moon hidden flex items-center justify-center w-5 h-5 text-amber-300">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+            </span>
+            
+            <!-- Track & Thumb Switch -->
+            <span class="w-8 h-4.5 bg-slate-300 dark:bg-slate-900 rounded-full p-0.5 flex items-center transition-colors pointer-events-none" aria-hidden="true">
+              <span class="theme-thumb w-3.5 h-3.5 rounded-full bg-white dark:bg-amber-400 shadow-xs transition-transform transform translate-x-0 dark:translate-x-3.5"></span>
+            </span>
+
+            <!-- Label Teks Guru PAUD -->
+            <span class="text-xs font-bold tracking-tight hidden lg:inline">
+              <span class="theme-label-text">Mode Malam</span>
+            </span>
+          </button>
 
           <a
             href="/"
@@ -242,24 +295,24 @@ const menuSuperadmin = [
     </header>
 
     <!-- Navigasi Lipat Ramah HP (Hanya di Layar Kecil, Tanpa Modal Overlay) -->
-    <details class="md:hidden bg-white/75 backdrop-blur-xl border-b border-slate-200/80 group select-none">
-      <summary class="px-4 py-3 font-bold text-[15px] text-slate-800 flex items-center justify-between cursor-pointer list-none select-none hover:bg-slate-50 transition">
+    <details class="md:hidden bg-white/75 dark:bg-slate-900/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 group select-none">
+      <summary class="px-4 py-3 font-bold text-[15px] text-slate-800 dark:text-slate-100 flex items-center justify-between cursor-pointer list-none select-none hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
         <span class="flex items-center gap-2">
           <svg class={`w-5 h-5 ${isSuperadmin ? "text-purple-600" : "text-amber-600"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
           <span>{isSuperadmin ? "Menu Navigasi Superadmin" : "Menu Navigasi Admin"}</span>
         </span>
-        <span class={`text-xs px-2.5 py-1 ${isSuperadmin ? "bg-purple-50 text-purple-900 border-purple-200" : "bg-amber-50 text-amber-900 border-amber-200"} border rounded-lg font-semibold`}>
+        <span class={`text-xs px-2.5 py-1 ${isSuperadmin ? "bg-purple-50 text-purple-900 border-purple-200 dark:bg-purple-900/40 dark:text-purple-300 dark:border-purple-700" : "bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-700"} border rounded-lg font-semibold`}>
           Buka / Tutup ▾
         </span>
       </summary>
-      <div class="p-4 border-t border-slate-100 space-y-4 bg-slate-50/50">
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-4 bg-slate-50/50 dark:bg-slate-900/90">
         {isSuperadmin ? (
           <>
             <!-- Menu Sistem & Superadmin Mobile -->
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-purple-700 block mb-2 px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400 block mb-2 px-1">
                 Sistem & Superadmin
               </span>
               <div class="space-y-1">
@@ -270,7 +323,7 @@ const menuSuperadmin = [
                     class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
                       item.active
                         ? "active bg-purple-600 text-white font-bold shadow-xs shadow-purple-600/25 border border-purple-400/40"
-                        : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
+                        : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 font-medium"
                     }`}
                   >
                     <Fragment set:html={item.icon} />
@@ -282,7 +335,7 @@ const menuSuperadmin = [
 
             <!-- Menu Akun Saya Mobile -->
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-2 px-1">
                 Akun Saya
               </span>
               <div class="space-y-1">
@@ -293,7 +346,7 @@ const menuSuperadmin = [
                     class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
                       item.active
                         ? "active bg-purple-600 text-white font-bold shadow-xs shadow-purple-600/25 border border-purple-400/40"
-                        : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
+                        : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 font-medium"
                     }`}
                   >
                     <Fragment set:html={item.icon} />
@@ -307,7 +360,7 @@ const menuSuperadmin = [
           <>
             <!-- Menu Utama Mobile -->
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-2 px-1">
                 Utama
               </span>
               <div class="space-y-1">
@@ -318,7 +371,7 @@ const menuSuperadmin = [
                     class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
                       item.active
                         ? "active bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/25 border border-amber-400/40"
-                        : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
+                        : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 font-medium"
                     }`}
                   >
                     <Fragment set:html={item.icon} />
@@ -330,7 +383,7 @@ const menuSuperadmin = [
 
             <!-- Menu Kelola Isi Website Mobile -->
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-2 px-1">
                 Kelola Isi Website
               </span>
               <div class="space-y-1">
@@ -341,7 +394,7 @@ const menuSuperadmin = [
                     class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
                       item.active
                         ? "active bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/25 border border-amber-400/40"
-                        : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
+                        : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 font-medium"
                     }`}
                   >
                     <Fragment set:html={item.icon} />
@@ -353,7 +406,7 @@ const menuSuperadmin = [
 
             <!-- Menu Akun Saya Mobile -->
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-2 px-1">
                 Akun Saya
               </span>
               <div class="space-y-1">
@@ -364,7 +417,7 @@ const menuSuperadmin = [
                     class={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[15px] transition select-none ${
                       item.active
                         ? "active bg-amber-500 text-white font-bold shadow-xs shadow-amber-500/25 border border-amber-400/40"
-                        : "text-slate-700 hover:text-slate-900 hover:bg-white font-medium"
+                        : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 font-medium"
                     }`}
                   >
                     <Fragment set:html={item.icon} />
@@ -375,6 +428,31 @@ const menuSuperadmin = [
             </div>
           </>
         )}
+
+        <!-- Opsi Mode Malam Ramah HP di Menu Lipat -->
+        <div class="px-3 py-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+            </div>
+            <div>
+              <span class="text-[15px] font-bold text-slate-800 dark:text-slate-200 block leading-tight">Mode Malam</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Tampilan gelap yang nyaman di mata</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            id="btn-admin-theme-toggle-mobile"
+            aria-checked="false"
+            aria-label="Mode malam"
+            class="w-12 h-7 bg-slate-300 dark:bg-amber-500 rounded-full p-1 flex items-center transition-colors cursor-pointer select-none min-h-[44px] min-w-[44px] justify-start focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+          >
+            <span class="theme-thumb-mobile w-5 h-5 rounded-full bg-white shadow-xs transition-transform transform translate-x-0 dark:translate-x-5 pointer-events-none"></span>
+          </button>
+        </div>
       </div>
     </details>
 
@@ -384,9 +462,9 @@ const menuSuperadmin = [
       <!-- Sidebar Tetap di Layar Desktop/Tablet (Sticky & Scroll Mandiri dengan Desain Transparan Frosted Glass) -->
       <aside
         id="admin-sidebar"
-        class="hidden md:block w-72 shrink-0 bg-white/60 backdrop-blur-2xl border-r border-slate-200/80 sticky top-16 md:sticky md:top-16 h-[calc(100vh-4rem)] md:h-[calc(100vh-4rem)] overflow-y-auto md:overflow-y-auto p-3.5 space-y-6 relative select-none self-start shadow-xs"
+        class="hidden md:block w-72 shrink-0 bg-white/60 dark:bg-slate-900/85 backdrop-blur-2xl border-r border-slate-200/80 dark:border-slate-800 sticky top-16 md:sticky md:top-16 h-[calc(100vh-4rem)] md:h-[calc(100vh-4rem)] overflow-y-auto md:overflow-y-auto p-3.5 space-y-6 relative select-none self-start shadow-xs"
       >
-        <nav id="admin-sidebar-nav" class="relative space-y-5 bg-slate-900/[0.03] backdrop-blur-md border border-slate-900/[0.06] rounded-2xl p-2 shadow-2xs" aria-label="Navigasi Menu Admin">
+        <nav id="admin-sidebar-nav" class="relative space-y-5 bg-slate-900/[0.03] dark:bg-slate-800/40 backdrop-blur-md border border-slate-900/[0.06] dark:border-slate-700/40 rounded-2xl p-2 shadow-2xs" aria-label="Navigasi Menu Admin">
           <!-- Elemen Indikator Meluncur Transparan Abu-abu dengan Fisika Pegas Elastis (Sliding Neutral Frosted Pill) -->
           <div
             id="sidebar-hover-pill"
@@ -405,7 +483,7 @@ const menuSuperadmin = [
               <div>
                 <div class="flex items-center gap-1.5 px-2.5 mb-2">
                   <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-                  <span class="text-xs font-bold uppercase tracking-wider text-purple-700 block">
+                  <span class="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400 block">
                     Sistem & Superadmin
                   </span>
                 </div>
@@ -418,7 +496,7 @@ const menuSuperadmin = [
                       class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
                         item.active
                           ? "active bg-gradient-to-b from-purple-600 to-purple-700 text-white font-bold shadow-sm shadow-purple-600/25 border-purple-400/40"
-                          : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
+                          : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-medium border-transparent"
                       }`}
                     >
                       <span class="flex items-center gap-3 w-full">
@@ -432,7 +510,7 @@ const menuSuperadmin = [
 
               <!-- Bagian Khusus Superadmin: Akun Saya -->
               <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-2 px-2.5">
                   Akun Saya
                 </span>
                 <div class="space-y-1">
@@ -444,7 +522,7 @@ const menuSuperadmin = [
                       class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
                         item.active
                           ? "active bg-gradient-to-b from-purple-600 to-purple-700 text-white font-bold shadow-sm shadow-purple-600/25 border-purple-400/40"
-                          : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
+                          : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-medium border-transparent"
                       }`}
                     >
                       <span class="flex items-center gap-3 w-full">
@@ -460,7 +538,7 @@ const menuSuperadmin = [
             <>
               <!-- Bagian 1: Menu Utama -->
               <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-2 px-2.5">
                   Utama
                 </span>
                 <div class="space-y-1">
@@ -472,7 +550,7 @@ const menuSuperadmin = [
                       class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
                         item.active
                           ? "active bg-gradient-to-b from-amber-500 to-amber-600 text-white font-bold shadow-sm shadow-amber-500/25 border-amber-400/40"
-                          : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
+                          : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-medium border-transparent"
                       }`}
                     >
                       <span class="flex items-center gap-3 w-full">
@@ -486,7 +564,7 @@ const menuSuperadmin = [
 
               <!-- Bagian 2: Kelola Isi Website -->
               <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-2 px-2.5">
                   Kelola Isi Website
                 </span>
                 <div class="space-y-1">
@@ -498,7 +576,7 @@ const menuSuperadmin = [
                       class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
                         item.active
                           ? "active bg-gradient-to-b from-amber-500 to-amber-600 text-white font-bold shadow-sm shadow-amber-500/25 border-amber-400/40"
-                          : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
+                          : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-medium border-transparent"
                       }`}
                     >
                       <span class="flex items-center gap-3 w-full">
@@ -512,7 +590,7 @@ const menuSuperadmin = [
 
               <!-- Bagian 3: Akun Saya -->
               <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 block mb-2 px-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block mb-2 px-2.5">
                   Akun Saya
                 </span>
                 <div class="space-y-1">
@@ -524,7 +602,7 @@ const menuSuperadmin = [
                       class={`sidebar-nav-link relative z-10 flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] border transition-colors duration-150 select-none ${
                         item.active
                           ? "active bg-gradient-to-b from-amber-500 to-amber-600 text-white font-bold shadow-sm shadow-amber-500/25 border-amber-400/40"
-                          : "text-slate-700 hover:text-slate-900 font-medium border-transparent"
+                          : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-medium border-transparent"
                       }`}
                     >
                       <span class="flex items-center gap-3 w-full">
@@ -540,7 +618,7 @@ const menuSuperadmin = [
         </nav>
 
         <!-- Bantuan Cepat di Bawah Sidebar -->
-        <div class="pt-4 border-t border-slate-100 text-small text-slate-500 space-y-2 px-2">
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 text-small text-slate-500 dark:text-slate-400 space-y-2 px-2">
           <p class="leading-relaxed">
             Perubahan data langsung tampil di website sekolah setelah disimpan.
           </p>
@@ -548,7 +626,7 @@ const menuSuperadmin = [
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 text-amber-700 hover:text-amber-800 font-semibold"
+            class="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 font-semibold"
           >
             <span>Buka Tampilan Publik &nearr;</span>
           </a>
@@ -560,10 +638,10 @@ const menuSuperadmin = [
       <main class="flex-grow p-4 sm:p-5 lg:p-6 min-w-0 max-w-full">
         <!-- Breadcrumb jika bukan dashboard -->
         {activeTipe && (
-          <nav aria-label="Breadcrumb Admin" class="mb-5 flex items-center gap-2 text-small text-slate-500 font-medium">
-            <a href="/admin" class="hover:text-amber-700 transition">Admin</a>
+          <nav aria-label="Breadcrumb Admin" class="mb-5 flex items-center gap-2 text-small text-slate-500 dark:text-slate-400 font-medium">
+            <a href="/admin" class="hover:text-amber-700 dark:hover:text-amber-400 transition">Admin</a>
             <span>/</span>
-            <span class="text-slate-800 font-bold truncate">{title}</span>
+            <span class="text-slate-800 dark:text-slate-100 font-bold truncate">{title}</span>
           </nav>
         )}
 
@@ -573,10 +651,10 @@ const menuSuperadmin = [
     </div>
 
     <!-- Footer Admin Ramah Awam -->
-    <footer class="border-t border-slate-200 bg-white py-4 text-center text-[15px] text-slate-500">
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 text-center text-[15px] text-slate-500 dark:text-slate-400">
       <div class="max-w-[1440px] mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
         <span>Sistem Administrasi Website &bull; PAUD Sinar Kasih (Kota Kupang)</span>
-        <span class="text-[13px] text-slate-400">Perubahan data langsung tampil di website</span>
+        <span class="text-[13px] text-slate-400 dark:text-slate-500">Perubahan data langsung tampil di website</span>
       </div>
     </footer>
 
@@ -610,6 +688,16 @@ const menuSuperadmin = [
       /* Kilauan Meniskus Halus */
       .sidebar-hover-sheen {
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.05) 100%);
+      }
+
+      html.dark #sidebar-hover-pill {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      }
+
+      html.dark .sidebar-hover-sheen {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.02) 100%);
       }
 
       /* Riak Gelombang Lembut Saat Klik */
@@ -808,6 +896,88 @@ const menuSuperadmin = [
             }
           });
         }
+        // 4. Pengelola Mode Malam (Dark Mode) Area Admin
+        function initAdminTheme() {
+          function getIsDark() {
+            try {
+              const saved = localStorage.getItem("admin-theme");
+              if (saved === "dark") return true;
+              if (saved === "light") return false;
+              return window.matchMedia("(prefers-color-scheme: dark)").matches;
+            } catch (_) {
+              return false;
+            }
+          }
+
+          function applyTheme(isDark: boolean) {
+            if (isDark) {
+              document.documentElement.classList.add("dark");
+              document.documentElement.style.colorScheme = "dark";
+            } else {
+              document.documentElement.classList.remove("dark");
+              document.documentElement.style.colorScheme = "light";
+            }
+
+            const btns = [
+              document.getElementById("btn-admin-theme-toggle"),
+              document.getElementById("btn-admin-theme-toggle-mobile"),
+            ];
+
+            btns.forEach((btn) => {
+              if (!btn) return;
+              btn.setAttribute("aria-checked", isDark ? "true" : "false");
+              const sunIcon = btn.querySelector(".theme-icon-sun");
+              const moonIcon = btn.querySelector(".theme-icon-moon");
+              const labelText = btn.querySelector(".theme-label-text");
+              const thumb = btn.querySelector(".theme-thumb");
+
+              if (sunIcon) sunIcon.classList.toggle("hidden", isDark);
+              if (moonIcon) moonIcon.classList.toggle("hidden", !isDark);
+              if (labelText) labelText.textContent = isDark ? "Mode Terang" : "Mode Malam";
+              if (thumb) {
+                thumb.classList.toggle("translate-x-3.5", isDark);
+                thumb.classList.toggle("translate-x-0", !isDark);
+              }
+            });
+
+            const mobBtn = document.getElementById("btn-admin-theme-toggle-mobile");
+            if (mobBtn) {
+              mobBtn.setAttribute("aria-checked", isDark ? "true" : "false");
+              const mobThumb = mobBtn.querySelector(".theme-thumb-mobile");
+              if (mobThumb) {
+                mobThumb.classList.toggle("translate-x-5", isDark);
+                mobThumb.classList.toggle("translate-x-0", !isDark);
+              }
+              mobBtn.classList.toggle("bg-amber-500", isDark);
+              mobBtn.classList.toggle("bg-slate-300", !isDark);
+            }
+          }
+
+          function toggleTheme() {
+            const isDark = document.documentElement.classList.contains("dark");
+            const nextDark = !isDark;
+            try {
+              localStorage.setItem("admin-theme", nextDark ? "dark" : "light");
+            } catch (_) {}
+            applyTheme(nextDark);
+          }
+
+          const btn = document.getElementById("btn-admin-theme-toggle");
+          if (btn) btn.onclick = toggleTheme;
+
+          const mobBtn = document.getElementById("btn-admin-theme-toggle-mobile");
+          if (mobBtn) mobBtn.onclick = toggleTheme;
+
+          applyTheme(getIsDark());
+
+          window.addEventListener("storage", (e) => {
+            if (e.key === "admin-theme") {
+              applyTheme(e.newValue === "dark");
+            }
+          });
+        }
+
+        initAdminTheme();
       }
 
       document.addEventListener("astro:page-load", initAdminSidebar);

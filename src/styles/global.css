@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Varian dark berbasis class untuk area admin (tidak mempengaruhi situs publik) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ==========================================================================
    0. FONT (Di-host sendiri, subset latin saja, tanpa CDN)
    ========================================================================== */

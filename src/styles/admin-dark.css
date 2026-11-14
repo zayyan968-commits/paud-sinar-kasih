@@ -1,0 +1,437 @@
+/**
+ * src/styles/admin-dark.css
+ * Sistem Desain Mode Malam (Dark Mode) khusus area /admin (Admin & Superadmin).
+ * Semua aturan terisolasi ketat di bawah selektor `html.dark` dan tidak bocor ke website publik.
+ */
+
+:root {
+  --admin-surface-page: #FAF7F2;
+  --admin-surface-card: #ffffff;
+  --admin-surface-subtle: #f8fafc; /* slate-50 */
+  --admin-surface-muted: #f1f5f9; /* slate-100 */
+  --admin-surface-elevated: #ffffff;
+  --admin-border-base: #e2e8f0; /* slate-200 */
+  --admin-border-subtle: #f1f5f9; /* slate-100 */
+  --admin-border-strong: #cbd5e1; /* slate-300 */
+  --admin-text-main: #0F172A;
+  --admin-text-body: #334155;
+  --admin-text-muted: #64748b;
+  --admin-text-faint: #94a3b8;
+}
+
+html.dark {
+  color-scheme: dark;
+  --admin-surface-page: #0B1220; /* Slate 950 netral-kebiruan */
+  --admin-surface-card: #0F172A; /* Slate 900 kartu utama */
+  --admin-surface-subtle: #1E293B; /* Slate 800 baris/elemen hover */
+  --admin-surface-muted: #1E293B; /* Slate 800 input/badge */
+  --admin-surface-elevated: #1E293B; /* Slate 800 dropdown/modal */
+  --admin-border-base: #1E293B; /* Slate 800 batas garis */
+  --admin-border-subtle: #1E293B; /* Slate 800 pemisah */
+  --admin-border-strong: #334155; /* Slate 700 batas input/fokus */
+  --admin-text-main: #F8FAFC; /* Slate 50 teks kontras tinggi */
+  --admin-text-body: #CBD5E1; /* Slate 300 teks isi jelas */
+  --admin-text-muted: #94A3B8; /* Slate 400 teks deskripsi */
+  --admin-text-faint: #64748b; /* Slate 500 teks sekunder */
+}
+
+/* Transisi halus saat berganti tema */
+html.dark body,
+html.dark header,
+html.dark aside,
+html.dark main,
+html.dark .admin-card,
+html.dark input,
+html.dark select,
+html.dark textarea,
+html.dark table {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.dark body,
+  html.dark header,
+  html.dark aside,
+  html.dark main,
+  html.dark .admin-card,
+  html.dark input,
+  html.dark select,
+  html.dark textarea,
+  html.dark table {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   1. LATAR BELAKANG & KONTUR KARTU (Surface & Elevation)
+   ========================================================================== */
+html.dark body {
+  background-color: var(--admin-surface-page) !important;
+  color: var(--admin-text-body) !important;
+}
+
+html.dark .bg-\[\#FAF7F2\] {
+  background-color: var(--admin-surface-page) !important;
+}
+
+html.dark .bg-white {
+  background-color: var(--admin-surface-card) !important;
+}
+
+html.dark .bg-white\/60,
+html.dark .bg-white\/70,
+html.dark .bg-white\/75,
+html.dark .bg-white\/80,
+html.dark .bg-white\/85,
+html.dark .bg-white\/90,
+html.dark .bg-white\/95,
+html.dark [class*="bg-white/"] {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+}
+
+html.dark #admin-sidebar {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+  border-color: #1E293B !important;
+}
+
+html.dark #admin-sidebar-nav {
+  background-color: rgba(30, 41, 59, 0.45) !important;
+  border-color: rgba(51, 65, 85, 0.45) !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50\/75,
+html.dark .bg-slate-50\/80 {
+  background-color: #111C30 !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80,
+html.dark .bg-slate-100\/90 {
+  background-color: #1E293B !important;
+}
+
+html.dark .bg-slate-200 {
+  background-color: #334155 !important;
+}
+
+/* Hover background states */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/60:hover,
+html.dark .hover\:bg-slate-50\/80:hover {
+  background-color: #1E293B !important;
+}
+
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-100\/80:hover,
+html.dark .hover\:bg-slate-200\/80:hover,
+html.dark .hover\:bg-white:hover {
+  background-color: #1E293B !important;
+}
+
+/* ==========================================================================
+   2. BATAS & GARIS PEMISAH (Borders & Dividers)
+   ========================================================================== */
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/60,
+html.dark .border-slate-200\/70,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/90 {
+  border-color: #1E293B !important;
+}
+
+html.dark .border-slate-300,
+html.dark .border-slate-300\/70,
+html.dark .border-slate-300\/80,
+html.dark .border-slate-300\/90 {
+  border-color: #334155 !important;
+}
+
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200\/80 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1E293B !important;
+}
+
+/* ==========================================================================
+   3. TIPOGRAFI & WARNA TEKS (WCAG AA Compliant >= 4.5:1)
+   ========================================================================== */
+html.dark .text-\[\#0F172A\] {
+  color: var(--admin-text-main) !important;
+}
+
+html.dark .text-slate-900 {
+  color: #F8FAFC !important;
+}
+
+html.dark .text-slate-800 {
+  color: #E2E8F0 !important;
+}
+
+html.dark .text-slate-700 {
+  color: #CBD5E1 !important;
+}
+
+html.dark .text-slate-600 {
+  color: #94A3B8 !important;
+}
+
+html.dark .text-slate-500 {
+  color: #94A3B8 !important;
+}
+
+html.dark .text-slate-400 {
+  color: #64748B !important;
+}
+
+html.dark .hover\:text-slate-900:hover {
+  color: #FFFFFF !important;
+}
+
+html.dark .hover\:text-slate-800:hover {
+  color: #F8FAFC !important;
+}
+
+html.dark .hover\:text-slate-700:hover {
+  color: #E2E8F0 !important;
+}
+
+/* Sidebar Link Non-Aktif Contrast Override */
+html.dark .sidebar-nav-link:not(.active) {
+  color: #CBD5E1 !important;
+}
+html.dark .sidebar-nav-link:not(.active):hover {
+  color: #FFFFFF !important;
+}
+
+/* ==========================================================================
+   4. KONTROL FORMULIR (Input, Textarea, Select, Checkbox)
+   ========================================================================== */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+html.dark select,
+html.dark textarea {
+  background-color: #0F172A !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"])::placeholder,
+html.dark textarea::placeholder {
+  color: #64748B !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):focus,
+html.dark select:focus,
+html.dark textarea:focus {
+  border-color: #F59E0B !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25) !important;
+}
+
+html.dark input:disabled,
+html.dark select:disabled,
+html.dark textarea:disabled {
+  background-color: #1E293B !important;
+  color: #64748B !important;
+  border-color: #334155 !important;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   5. TABEL DATA & EMPTY STATES
+   ========================================================================== */
+html.dark thead,
+html.dark th {
+  background-color: #111C30 !important;
+  color: #E2E8F0 !important;
+  border-color: #1E293B !important;
+}
+
+html.dark tbody tr {
+  border-color: #1E293B !important;
+}
+
+html.dark tbody tr:hover {
+  background-color: rgba(30, 41, 59, 0.55) !important;
+}
+
+html.dark table td {
+  border-color: #1E293B !important;
+}
+
+/* ==========================================================================
+   6. BADGE STATUS, AKUT, & AKSEN KHUSUS (Amber, Emerald, Red, Purple, Sky)
+   ========================================================================== */
+/* Amber (Aksen Admin Sekolah & Warning) */
+html.dark .bg-amber-50,
+html.dark .bg-amber-500\/10,
+html.dark .bg-amber-500\/15 {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+}
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.24) !important;
+}
+html.dark .text-amber-950,
+html.dark .text-amber-900 {
+  color: #FDE68A !important; /* amber-200 */
+}
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
+  color: #FBBF24 !important; /* amber-400 */
+}
+html.dark .border-amber-200,
+html.dark .border-amber-300,
+html.dark .border-amber-300\/60,
+html.dark .border-amber-400\/40 {
+  border-color: rgba(245, 158, 11, 0.38) !important;
+}
+
+/* Purple (Aksen Superadmin) */
+html.dark .bg-purple-50,
+html.dark .bg-purple-500\/10,
+html.dark .bg-purple-500\/15 {
+  background-color: rgba(168, 85, 247, 0.16) !important;
+}
+html.dark .bg-purple-100 {
+  background-color: rgba(168, 85, 247, 0.24) !important;
+}
+html.dark .text-purple-950,
+html.dark .text-purple-900 {
+  color: #E9D5FF !important; /* purple-200 */
+}
+html.dark .text-purple-800,
+html.dark .text-purple-700,
+html.dark .text-purple-600 {
+  color: #C084FC !important; /* purple-400 */
+}
+html.dark .border-purple-200,
+html.dark .border-purple-300,
+html.dark .border-purple-500\/20 {
+  border-color: rgba(168, 85, 247, 0.38) !important;
+}
+
+/* Emerald (Sukses & Aktif) */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-100,
+html.dark .bg-emerald-500\/10 {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+}
+html.dark .text-emerald-950,
+html.dark .text-emerald-900 {
+  color: #A7F3D0 !important; /* emerald-200 */
+}
+html.dark .text-emerald-800,
+html.dark .text-emerald-700,
+html.dark .text-emerald-600 {
+  color: #34D399 !important; /* emerald-400 */
+}
+html.dark .border-emerald-200,
+html.dark .border-emerald-300 {
+  border-color: rgba(16, 185, 129, 0.38) !important;
+}
+
+/* Red (Danger, Batal, Hapus, Non-aktif) */
+html.dark .bg-red-50,
+html.dark .bg-red-100,
+html.dark .bg-red-500\/10 {
+  background-color: rgba(239, 68, 68, 0.16) !important;
+}
+html.dark .text-red-900,
+html.dark .text-red-800,
+html.dark .text-red-700 {
+  color: #F87171 !important; /* red-400 */
+}
+html.dark .border-red-200,
+html.dark .border-red-300 {
+  border-color: rgba(239, 68, 68, 0.38) !important;
+}
+
+/* Sky / Blue / Indigo (Info) */
+html.dark .bg-sky-50,
+html.dark .bg-blue-50,
+html.dark .bg-sky-100 {
+  background-color: rgba(14, 165, 233, 0.16) !important;
+}
+html.dark .text-blue-950,
+html.dark .text-blue-900,
+html.dark .text-indigo-950,
+html.dark .text-indigo-900 {
+  color: #BAE6FD !important; /* sky-200 */
+}
+html.dark .text-sky-800,
+html.dark .text-sky-700,
+html.dark .text-blue-800,
+html.dark .text-blue-700 {
+  color: #38BDF8 !important; /* sky-400 */
+}
+html.dark .border-sky-200,
+html.dark .border-blue-200 {
+  border-color: rgba(14, 165, 233, 0.38) !important;
+}
+
+/* ==========================================================================
+   7. SIDEBAR ELEVATION & HOVER PILL LIQUID GLASS
+   ========================================================================== */
+html.dark #sidebar-hover-pill {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+}
+
+html.dark .sidebar-hover-sheen {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.02) 100%) !important;
+}
+
+html.dark #sidebar-hover-ripple,
+html.dark .sidebar-hover-ripple {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* ==========================================================================
+   8. ELEVASI BAYANGAN & GRADASI KARTU (Dark Mode Shadows & Gradients)
+   ========================================================================== */
+html.dark .shadow-2xs,
+html.dark .shadow-xs,
+html.dark .shadow-sm {
+  box-shadow: 0 2px 8px -1px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.dark .shadow-md,
+html.dark .shadow-lg,
+html.dark .shadow-xl {
+  box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.6) !important;
+}
+
+html.dark .from-purple-50\/60,
+html.dark .from-purple-50,
+html.dark .from-emerald-50\/60,
+html.dark .from-emerald-50,
+html.dark .from-amber-50\/60,
+html.dark .from-amber-50,
+html.dark .from-sky-50\/60,
+html.dark .from-sky-50 {
+  --tw-gradient-from: rgba(30, 41, 59, 0.7) !important;
+  --tw-gradient-to: rgba(15, 23, 42, 0) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+html.dark .via-white {
+  --tw-gradient-via: #0F172A !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important;
+}
+
+html.dark .to-white {
+  --tw-gradient-to: #0F172A !important;
+}
+
+/* Alert Boxes & Toast Notifications */
+html.dark #alert-box,
+html.dark #alert-sampah,
+html.dark #alert-notif,
+html.dark #alert-notifikasi,
+html.dark [id^="alert-"] {
+  background-color: #1E293B !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+}
