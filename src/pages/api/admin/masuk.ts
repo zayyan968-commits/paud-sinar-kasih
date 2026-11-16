@@ -72,10 +72,19 @@ export const POST: APIRoute = async (context) => {
   };
 
   if (!rateLimit.allowed) {
-    return new Response(JSON.stringify(PESAN_GAGAL_SERAGAM), {
-      status: 401,
-      headers: SECURITY_HEADERS,
-    });
+    return new Response(
+      JSON.stringify({
+        ok: false,
+        kode: "BATAS_PERCOBAAN_TERLAMPAUI",
+        pesan:
+          rateLimit.pesan ||
+          "Akses dibatasi sementara karena beberapa percobaan login gagal. Silakan tunggu beberapa saat.",
+      }),
+      {
+        status: 401,
+        headers: SECURITY_HEADERS,
+      }
+    );
   }
 
   // 4. Baca username dan kata sandi dari body (JSON atau form)

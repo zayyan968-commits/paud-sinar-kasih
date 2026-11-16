@@ -511,6 +511,12 @@ async function runAudit() {
   } finally {
     if (browser) await browser.close();
     emulator.stop();
+    try {
+      execSync('npx wrangler d1 execute DB --local --command="DELETE FROM login_gagal;"', {
+        stdio: "ignore",
+        cwd: rootDir,
+      });
+    } catch {}
   }
 }
 

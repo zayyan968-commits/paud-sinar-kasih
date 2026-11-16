@@ -1358,6 +1358,12 @@ async function runTestSuite() {
     }
 
   } finally {
+    try {
+      execSync('npx wrangler d1 execute DB --local --command="DELETE FROM login_gagal;"', {
+        stdio: "ignore",
+        cwd: rootDir,
+      });
+    } catch {}
     emulator.stop();
     console.log("\n[OK] Emulator Suite Utama dihentikan.");
   }
