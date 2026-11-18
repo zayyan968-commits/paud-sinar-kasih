@@ -45,6 +45,10 @@ const admin = (Astro.locals as any)?.admin || (session?.data ? (typeof session.d
 };
 const isSuperadmin = admin?.peran === "superadmin";
 
+// Deteksi sesi impersonasi (ambil alih akun)
+const impersonator = (Astro.locals as any)?.impersonator || session?.data?.impersonator || null;
+const isImpersonating = Boolean(impersonator);
+
 // Definisi menu sidebar ramah awam untuk guru PAUD
 const menuUtama = [
   {
@@ -197,6 +201,72 @@ const menuSuperadmin = [
   <body class="min-h-full flex flex-col font-sans text-slate-800 dark:text-slate-200 bg-[#FAF7F2] dark:bg-slate-950 antialiased">
     <!-- Header Admin Atas (Sticky Pinned & Transparan Frosted Glass) -->
     <header class="bg-white/70 dark:bg-slate-900/85 backdrop-blur-2xl border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30 shadow-2xs">
+      {isImpersonating && (
+        <aside
+          id="banner-impersonasi"
+          role="alert"
+          aria-label="Pemberitahuan mode ambil alih akun"
+          data-expires={session?.kedaluwarsa_pada || ""}
+          class="bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 text-slate-950 px-4 py-2.5 sm:px-6 shadow-md border-b border-amber-600/30 font-medium text-xs sm:text-small"
+        >
+          <div class="max-w-[1440px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-4">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-slate-950/15 flex items-center justify-center shrink-0 text-slate-950">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span class="font-extrabold uppercase tracking-wider text-[11px] px-2 py-0.5 rounded bg-slate-950 text-amber-300">
+                    Mode Ambil Alih
+                  </span>
+                  <span class="font-bold text-slate-950 truncate">
+                    Masuk sebagai: {admin.nama_tampilan} (@{admin.username})
+                  </span>
+                  <span class="text-slate-900/90 text-xs hidden lg:inline">
+                    • Superadmin: {impersonator?.nama_tampilan || impersonator?.username}
+                  </span>
+                  {impersonator?.alasan && (
+                    <span class="text-slate-900/80 text-xs hidden xl:inline truncate max-w-xs" title={impersonator.alasan}>
+                      • "{impersonator.alasan}"
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between md:justify-end gap-3 shrink-0">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/20 text-slate-950 font-mono text-xs font-bold" title="Sisa waktu sesi ambil alih">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Sisa:</span>
+                <span id="impersonasi-countdown">60:00</span>
+              </div>
+
+              <form id="form-kembali-superadmin" method="POST" action="/api/admin/impersonasi" class="inline m-0">
+                <input type="hidden" name="aksi" value="akhir" />
+                <input type="hidden" name="_csrf" value={csrfToken} />
+                <button
+                  type="submit"
+                  id="btn-kembali-superadmin"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-bold text-xs bg-slate-950 hover:bg-slate-900 text-amber-300 shadow-sm transition active:scale-95 cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                  </svg>
+                  <span id="btn-kembali-text">Kembali ke Superadmin</span>
+                  <svg id="btn-kembali-spinner" class="hidden w-3.5 h-3.5 animate-spin text-amber-300" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </aside>
+      )}
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         
         <!-- Brand Link -->
@@ -978,6 +1048,72 @@ const menuSuperadmin = [
         }
 
         initAdminTheme();
+        initImpersonasiBanner();
+      }
+
+      function initImpersonasiBanner() {
+        const banner = document.getElementById("banner-impersonasi");
+        if (!banner) return;
+
+        const countdownEl = document.getElementById("impersonasi-countdown");
+        const formKembali = document.getElementById("form-kembali-superadmin") as HTMLFormElement;
+        const btnKembali = document.getElementById("btn-kembali-superadmin") as HTMLButtonElement;
+        const btnKembaliText = document.getElementById("btn-kembali-text");
+        const btnKembaliSpinner = document.getElementById("btn-kembali-spinner");
+
+        // Countdown timer
+        const expiresStr = banner.getAttribute("data-expires");
+        const expiresAt = expiresStr ? new Date(expiresStr).getTime() : Date.now() + 3600 * 1000;
+
+        function updateCountdown() {
+          if (!countdownEl) return;
+          const remaining = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+          if (remaining <= 0) {
+            countdownEl.textContent = "00:00 (Selesai)";
+            window.location.href = "/admin/masuk";
+            return;
+          }
+          const m = Math.floor(remaining / 60);
+          const s = remaining % 60;
+          countdownEl.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // AJAX Kembali ke Superadmin
+        formKembali?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!btnKembali) return;
+
+          btnKembali.disabled = true;
+          if (btnKembaliText) btnKembaliText.textContent = "Mengalihkan...";
+          if (btnKembaliSpinner) btnKembaliSpinner.classList.remove("hidden");
+
+          const csrfToken = (formKembali.querySelector('input[name="_csrf"]') as HTMLInputElement)?.value || "";
+
+          try {
+            const res = await fetch("/api/admin/impersonasi", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-Token": csrfToken,
+              },
+              body: JSON.stringify({ aksi: "akhir" }),
+            });
+
+            const data = await res.json().catch(() => ({}));
+
+            if (res.ok && data.ok) {
+              window.location.href = data.redirect || "/admin/pengguna";
+            } else {
+              // Fallback
+              formKembali.submit();
+            }
+          } catch {
+            formKembali.submit();
+          }
+        });
       }
 
       document.addEventListener("astro:page-load", initAdminSidebar);

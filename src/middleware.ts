@@ -6,6 +6,8 @@ import {
   getAuthSecrets,
   getSessionCookieFromRequest,
   validateSession,
+  destroySession,
+  clearSessionCookieHeader,
 } from "./lib/auth";
 
 export const onRequest = defineMiddleware(async (context, next) => {
@@ -24,13 +26,58 @@ export const onRequest = defineMiddleware(async (context, next) => {
       const { sesiKunci } = getAuthSecrets();
       session = await validateSession(db, cookie, sesiKunci || "");
       if (session) {
-        context.locals.session = session;
-        context.locals.admin = {
-          id: session.akun_id,
-          username: session.username || "admin",
-          nama_tampilan: session.nama_tampilan || "Pengelola Sekolah",
-          peran: session.peran || "admin",
-        };
+        // Deteksi sesi impersonasi (ambil alih akun)
+        const impersonator = session.data?.impersonator || null;
+        if (impersonator) {
+          // Validasi integritas: pastikan Superadmin asli masih ada, aktif, dan perannya superadmin
+          const saRow = await db
+            .prepare("SELECT id, aktif, peran FROM akun_admin WHERE id = ?")
+            .bind(impersonator.akun_id)
+            .first();
+
+          if (!saRow || saRow.aktif !== 1 || saRow.peran !== "superadmin") {
+            // Sesi impersonasi batal karena akun Superadmin telah dinonaktifkan atau dihapus
+            await destroySession(db, cookie, sesiKunci || "");
+            session = null;
+            context.locals.session = null;
+            context.locals.admin = undefined as any;
+            context.locals.impersonator = null;
+
+            if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
+              if (pathname.startsWith("/api/admin")) {
+                return new Response(
+                  JSON.stringify({
+                    ok: false,
+                    kode: "SESI_KEDALUWARSA",
+                    pesan: "Sesi ambil alih dibatalkan karena akun Superadmin asal tidak lagi aktif.",
+                  }),
+                  {
+                    status: 401,
+                    headers: {
+                      "Content-Type": "application/json; charset=utf-8",
+                      "Set-Cookie": clearSessionCookieHeader(),
+                    },
+                  }
+                );
+              }
+              const redirectRes = context.redirect("/admin/masuk");
+              redirectRes.headers.set("Set-Cookie", clearSessionCookieHeader());
+              return redirectRes;
+            }
+          } else {
+            context.locals.impersonator = impersonator;
+          }
+        }
+
+        if (session) {
+          context.locals.session = session;
+          context.locals.admin = {
+            id: session.akun_id,
+            username: session.username || "admin",
+            nama_tampilan: session.nama_tampilan || "Pengelola Sekolah",
+            peran: session.peran || "admin",
+          };
+        }
       }
     } catch {
       // Abaikan galat pembacaan sesi di rute publik
@@ -120,8 +167,71 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
+  // 3. Proteksi Rute API Impersonasi (Ambil Alih Akun)
+  if (pathname.startsWith("/api/admin/impersonasi")) {
+    if (!session) {
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          kode: "TIDAK_TEROTENTIKASI",
+          pesan: "Sesi tidak ditemukan atau telah berakhir.",
+        }),
+        {
+          status: 401,
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "no-store",
+          },
+        }
+      );
+    }
+    if (session.peran !== "superadmin" && !context.locals.impersonator) {
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          kode: "AKSES_DITOLAK",
+          pesan: "Aksi ini memerlukan hak akses Superadmin.",
+        }),
+        {
+          status: 403,
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": "no-store",
+          },
+        }
+      );
+    }
+  }
+
+  // 4. Proteksi Mutasi Profil Akun Saat Sesi Impersonasi Aktif
+  if (
+    context.locals.impersonator &&
+    pathname.startsWith("/api/admin/profil-akun") &&
+    context.request.method !== "GET"
+  ) {
+    return new Response(
+      JSON.stringify({
+        ok: false,
+        kode: "AKSES_DITOLAK",
+        pesan: "Profil dan kredensial admin asli tidak dapat diubah selama sesi ambil alih akun.",
+      }),
+      {
+        status: 403,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+        },
+      }
+    );
+  }
+
   // Jalankan siklus permintaan di dalam AsyncLocalStorage requestCache
   return requestCache.run(new Map(), async () => {
+    const store = requestCache.getStore();
+    if (store && context.locals.impersonator) {
+      store.set("IMPERSONATOR", context.locals.impersonator);
+    }
+
     const response = await next();
 
     // Pasang header keamanan & privasi standar untuk semua respons server-rendered dan API

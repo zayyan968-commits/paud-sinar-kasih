@@ -8,7 +8,10 @@
  * - Proteksi CSRF (header khusus & origin check)
  */
 
-import { getDb } from "./konten";
+import { getDb, requestCache } from "./konten";
+
+export const DURASI_SESI_NORMAL_DETIK = 28800; // 8 jam (28800 detik)
+export const DURASI_SESI_IMPERSONASI_DETIK = 3600; // 60 menit (3600 detik)
 
 export interface SessionData {
   id: string;
@@ -174,21 +177,29 @@ export async function verifyPassword(password: string, storedHash: string): Prom
 
 /**
  * Mencatat riwayat audit aktivitas pengelola ke tabel log_aktivitas
+ * Jika sedang berada dalam sesi impersonasi, otomatis menambahkan label [diambil alih oleh ...]
  */
 export async function recordActivity(
   db: any,
   username: string,
   peran: string,
   aksi: string,
-  detail: string = ""
+  detail: string = "",
+  impersonatorUsername?: string | null
 ): Promise<void> {
   if (!db) return;
   try {
+    const impFromCache = requestCache.getStore()?.get("IMPERSONATOR")?.username;
+    const impUser = impersonatorUsername || impFromCache;
+    let finalDetail = detail;
+    if (impUser && !finalDetail.includes("[diambil alih oleh")) {
+      finalDetail = finalDetail ? `${finalDetail} [diambil alih oleh ${impUser}]` : `[diambil alih oleh ${impUser}]`;
+    }
     await db
       .prepare(
         "INSERT INTO log_aktivitas (username, peran, aksi, detail, dibuat_pada) VALUES (?, ?, ?, ?, datetime('now'))"
       )
-      .bind(username || "sistem", peran || "admin", aksi, detail)
+      .bind(username || "sistem", peran || "admin", aksi, finalDetail)
       .run();
   } catch (err) {
     console.warn("[auth] record_activity_error:", err);
@@ -422,12 +433,13 @@ export async function verifySessionCookie(cookieVal: string, sesiKunci: string):
 export async function createSession(
   db: any,
   sesiKunci: string,
-  extraData: Record<string, any> = {}
+  extraData: Record<string, any> = {},
+  durasiDetik: number = DURASI_SESI_NORMAL_DETIK
 ): Promise<{ sessionId: string; signedCookie: string; csrfToken: string; expiresAt: string }> {
   const sessionId = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
   const csrfToken = crypto.randomUUID().replace(/-/g, "");
-  // Kedaluwarsa 8 jam (28800 detik)
-  const expiresDate = new Date(Date.now() + 8 * 3600 * 1000);
+  // Kedaluwarsa sesuai durasi (default 8 jam / impersonasi 1 jam)
+  const expiresDate = new Date(Date.now() + durasiDetik * 1000);
   const expiresAt = expiresDate.toISOString();
 
   if (db) {

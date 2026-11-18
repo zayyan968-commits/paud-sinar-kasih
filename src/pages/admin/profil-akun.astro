@@ -38,6 +38,14 @@ const namaTampilan = userAccount?.nama_tampilan || sessionAdmin?.nama_tampilan |
 const peran = userAccount?.peran || sessionAdmin?.peran || "admin";
 const isSuperadmin = peran === "superadmin";
 
+// Deteksi apakah sedang dalam sesi ambil alih akun (impersonasi)
+const isImpersonating = Boolean(
+  (Astro.locals as any)?.impersonator ||
+  session?.data?.impersonator ||
+  (typeof session?.data === "string" && session.data.includes('"impersonator"'))
+);
+const impersonator = (Astro.locals as any)?.impersonator || session?.data?.impersonator;
+
 function formatWita(isoString: string): string {
   if (!isoString) return "-";
   try {
@@ -125,7 +133,23 @@ const initial = (namaTampilan || username || "A").substring(0, 1).toUpperCase();
 
     <!-- Form Pembaruan Profil & Kata Sandi -->
     <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs">
-      <form id="form-profil-akun" class="space-y-8">
+      {isImpersonating && (
+        <div class="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 flex items-start gap-3.5 mb-6">
+          <svg class="w-6 h-6 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div>
+            <h3 class="font-bold text-sm text-amber-950 dark:text-amber-100">
+              Mode Ambil Alih Akun Aktif
+            </h3>
+            <p class="text-xs sm:text-sm text-amber-800/90 dark:text-amber-300/90 mt-1 leading-relaxed">
+              Anda sedang mengelola sistem atas nama <strong>{namaTampilan} (@{username})</strong>. Perubahan nama tampilan dan kredensial kata sandi dinonaktifkan demi menjaga integritas keamanan akun asli.
+            </p>
+          </div>
+        </div>
+      )}
+
+      <form id="form-profil-akun" class="space-y-8" data-impersonating={isImpersonating ? "true" : "false"}>
         
         <!-- Alert Box -->
         <div id="alert-box" class="hidden p-4 rounded-2xl text-[15px] font-semibold border"></div>
@@ -152,7 +176,8 @@ const initial = (namaTampilan || username || "A").substring(0, 1).toUpperCase();
               value={namaTampilan}
               required
               maxlength="50"
-              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-[15px] text-slate-800 transition"
+              disabled={isImpersonating}
+              class={`w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-[15px] text-slate-800 transition ${isImpersonating ? "bg-slate-100 opacity-70 cursor-not-allowed" : ""}`}
               placeholder="Contoh: Admin Renier More Lenda"
             />
             <p class="text-xs text-slate-500 mt-1.5">
@@ -192,13 +217,15 @@ const initial = (namaTampilan || username || "A").substring(0, 1).toUpperCase();
                 type="password"
                 id="sandiLama"
                 name="sandiLama"
-                class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-[15px] text-slate-800 transition"
+                disabled={isImpersonating}
+                class={`w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-[15px] text-slate-800 transition ${isImpersonating ? "bg-slate-100 opacity-70 cursor-not-allowed" : ""}`}
                 placeholder="Masukkan kata sandi lama Anda"
                 autocomplete="current-password"
               />
               <button
                 type="button"
                 id="btn-toggle-lama"
+                disabled={isImpersonating}
                 class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition cursor-pointer p-1"
                 title="Tampilkan / sembunyikan sandi"
               >
@@ -224,13 +251,15 @@ const initial = (namaTampilan || username || "A").substring(0, 1).toUpperCase();
                   id="sandiBaru"
                   name="sandiBaru"
                   minlength="6"
-                  class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-[15px] text-slate-800 transition"
+                  disabled={isImpersonating}
+                  class={`w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-[15px] text-slate-800 transition ${isImpersonating ? "bg-slate-100 opacity-70 cursor-not-allowed" : ""}`}
                   placeholder="Minimal 6 karakter"
                   autocomplete="new-password"
                 />
                 <button
                   type="button"
                   id="btn-toggle-baru"
+                  disabled={isImpersonating}
                   class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition cursor-pointer p-1"
                   title="Tampilkan / sembunyikan sandi"
                 >
@@ -266,13 +295,15 @@ const initial = (namaTampilan || username || "A").substring(0, 1).toUpperCase();
                   id="konfirmasiSandi"
                   name="konfirmasiSandi"
                   minlength="6"
-                  class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-[15px] text-slate-800 transition"
+                  disabled={isImpersonating}
+                  class={`w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-[15px] text-slate-800 transition ${isImpersonating ? "bg-slate-100 opacity-70 cursor-not-allowed" : ""}`}
                   placeholder="Ketik ulang kata sandi baru"
                   autocomplete="new-password"
                 />
                 <button
                   type="button"
                   id="btn-toggle-konfirmasi"
+                  disabled={isImpersonating}
                   class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition cursor-pointer p-1"
                   title="Tampilkan / sembunyikan sandi"
                 >
@@ -300,13 +331,16 @@ const initial = (namaTampilan || username || "A").substring(0, 1).toUpperCase();
           <button
             type="submit"
             id="btn-simpan"
-            class={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl font-bold text-[15px] text-white ${
-              isSuperadmin
-                ? "bg-purple-600 hover:bg-purple-700 shadow-purple-600/30"
-                : "bg-amber-600 hover:bg-amber-700 shadow-amber-600/30"
-            } shadow-md transition-all cursor-pointer active:scale-98`}
+            disabled={isImpersonating}
+            class={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl font-bold text-[15px] ${
+              isImpersonating
+                ? "bg-slate-300 text-slate-500 cursor-not-allowed opacity-60 shadow-none"
+                : isSuperadmin
+                ? "bg-purple-600 hover:bg-purple-700 shadow-purple-600/30 text-white cursor-pointer active:scale-98 shadow-md"
+                : "bg-amber-600 hover:bg-amber-700 shadow-amber-600/30 text-white cursor-pointer active:scale-98 shadow-md"
+            } transition-all`}
           >
-            <span id="btn-text">Simpan Perubahan</span>
+            <span id="btn-text">{isImpersonating ? "Perubahan Dinonaktifkan" : "Simpan Perubahan"}</span>
             <svg id="btn-spinner" class="hidden w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -420,6 +454,12 @@ const initial = (namaTampilan || username || "A").substring(0, 1).toUpperCase();
     form?.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!alertBox || !btnSimpan) return;
+
+      if (form.getAttribute("data-impersonating") === "true") {
+        alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-amber-50 text-amber-900 border-amber-200 block shadow-2xs";
+        alertBox.textContent = "Profil dan kredensial admin asli tidak dapat diubah selama sesi ambil alih akun.";
+        return;
+      }
 
       const namaTampilan = (document.getElementById("namaTampilan") as HTMLInputElement).value;
       const sandiLama = sandiLamaInput.value;

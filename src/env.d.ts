@@ -27,5 +27,12 @@ declare namespace App {
       nama_tampilan: string;
       peran: "admin" | "superadmin";
     };
+    impersonator?: {
+      akun_id: number;
+      username: string;
+      nama_tampilan: string;
+      mulai: string;
+      alasan: string;
+    } | null;
   }
 }

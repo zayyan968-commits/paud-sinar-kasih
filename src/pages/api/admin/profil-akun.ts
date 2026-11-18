@@ -34,6 +34,25 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const currentUsername = rawSessionData?.username || "admin";
   const currentRole = rawSessionData?.peran || "admin";
 
+  // Tolak perubahan profil jika sedang dalam sesi impersonasi
+  const isImpersonating = Boolean(
+    (locals as any)?.impersonator ||
+    session.data?.impersonator ||
+    (typeof session.data === "string" && session.data.includes('"impersonator"'))
+  );
+
+  if (isImpersonating) {
+    return new Response(
+      JSON.stringify({
+        error: "Profil dan kredensial admin asli tidak dapat diubah selama sesi ambil alih akun.",
+      }),
+      {
+        status: 403,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }
+
   let body: any;
   try {
     body = await request.json();

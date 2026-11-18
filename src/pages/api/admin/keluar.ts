@@ -3,8 +3,10 @@ import { getDb } from "../../../lib/konten";
 import {
   getAuthSecrets,
   getSessionCookieFromRequest,
+  validateSession,
   destroySession,
   clearSessionCookieHeader,
+  recordActivity,
 } from "../../../lib/auth";
 
 export const prerender = false;
@@ -21,6 +23,17 @@ export const POST: APIRoute = async ({ request }) => {
   const cookie = getSessionCookieFromRequest(request);
 
   if (sesiKunci && cookie) {
+    const session = await validateSession(db, cookie, sesiKunci);
+    if (session?.data?.impersonator) {
+      const imp = session.data.impersonator;
+      await recordActivity(
+        db,
+        imp.username || "superadmin",
+        "superadmin",
+        "IMPERSONASI_AKHIR",
+        `Mengakhiri sesi ambil alih akun ${session.username} (${session.nama_tampilan}) lewat tombol keluar`
+      );
+    }
     await destroySession(db, cookie, sesiKunci);
   }
 
@@ -65,6 +78,17 @@ export const GET: APIRoute = async ({ request }) => {
   const cookie = getSessionCookieFromRequest(request);
 
   if (sesiKunci && cookie) {
+    const session = await validateSession(db, cookie, sesiKunci);
+    if (session?.data?.impersonator) {
+      const imp = session.data.impersonator;
+      await recordActivity(
+        db,
+        imp.username || "superadmin",
+        "superadmin",
+        "IMPERSONASI_AKHIR",
+        `Mengakhiri sesi ambil alih akun ${session.username} (${session.nama_tampilan}) lewat tombol keluar`
+      );
+    }
     await destroySession(db, cookie, sesiKunci);
   }
 

@@ -16,7 +16,8 @@
     "uji-tautan": "node scripts/uji-tautan.mjs",
     "uji-admin": "node scripts/uji-admin.mjs",
     "uji-pendaftaran-d1": "node scripts/uji-pendaftaran-d1.mjs",
-    "uji-dark": "node scripts/uji-dark-admin.mjs"
+    "uji-dark": "node scripts/uji-dark-admin.mjs",
+    "uji-impersonasi": "node scripts/uji-impersonasi.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.7",

@@ -257,6 +257,7 @@ paud-sinar-kasih/
 │   │   │   │   │   ├── [id].ts         <-- Endpoint GET/PATCH/DELETE pendaftar terlindungi CSRF
 │   │   │   │   │   └── index.ts        <-- Endpoint GET daftar pendaftar berfilter & terpaginasi
 │   │   │   │   ├── keluar.ts           <-- Endpoint logout admin (Hapus sesi D1 & bersihkan cookie)
+│   │   │   │   ├── impersonasi.ts      <-- Endpoint ambil alih akun Superadmin (mulai & akhir, 60m)
 │   │   │   │   ├── konten.ts           <-- Endpoint CRUD konten terlindungi CSRF
 │   │   │   │   ├── masuk.ts            <-- Endpoint login admin (Rate limit + SHA-256 session)
 │   │   │   │   ├── media.ts            <-- Endpoint upload & kelola foto WebP D1
@@ -287,7 +288,8 @@ paud-sinar-kasih/
 │   ├── cek-dummy.mjs                   <-- Audit kesiapan data & status rilis
 │   ├── deploy-demo.ps1                 <-- Skrip build & deploy Worker
 │   ├── seed-konten.mjs                 <-- Generator seed SQL idempoten
-│   ├── uji-admin.mjs                   <-- Uji 78 kasus dashboard admin di emulator
+│   ├── uji-admin.mjs                   <-- Uji 108 kasus dashboard admin di emulator
+│   ├── uji-impersonasi.mjs             <-- Uji 40 kasus fitur ambil alih akun (impersonasi)
 │   ├── uji-kontak.mjs                  <-- Uji 44 kasus kontak di emulator
 │   ├── uji-pendaftaran-d1.mjs          <-- Uji 79 kasus menyeluruh Task D di emulator
 │   ├── uji-pendaftaran.mjs             <-- Uji 41 kasus pendaftaran di emulator
@@ -304,6 +306,7 @@ paud-sinar-kasih/
 * **Noindex Aktif Penuh**: Dilindungi oleh meta tag `<meta name="robots" content="noindex, nofollow" />`, header middleware `X-Robots-Tag: noindex, nofollow` pada seluruh halaman server-rendered & API, serta header `public/_headers` pada seluruh aset statis.
 * **Pembersih Rahasia Otomatis**: Integrasi build `cleanDistSecretsIntegration` menjamin file `.dev.vars` dan `.env` tidak pernah tersalin ke direktori `dist/`.
 * **Zero PII Logging**: Tidak ada data pribadi anak/orang tua maupun API key yang tercatat di terminal/log.
+* **Fitur Ambil Alih Akun (Impersonasi)**: Superadmin dapat masuk sementara sebagai Admin Sekolah tanpa mengetahui kredensial asli. Sesi berlaku 60 menit, dilindungi pembatasan laju (maks 10x per 10 menit), otomatis memberi label audit `[diambil alih oleh <superadmin>]` pada setiap mutasi data, memblokir pengubahan profil target (HTTP 403), serta menyediakan banner non-dismissible dengan timer hitung mundur dan tombol pemulihan kembali ke akun Superadmin.
 * **Fallback Aman Tanpa 500**: Jika koneksi basis data D1 mengalami kendala, sistem secara anggun menyajikan data cadangan dari JSON hasil build tanpa melempar galat HTTP 500.
 
 ---

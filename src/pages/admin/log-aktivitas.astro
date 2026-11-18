@@ -395,6 +395,9 @@ function formatSisaWaktu(kedaluwarsaPada: string): string {
           <button type="button" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer" data-kategori="akun">
             Manajemen Akun Admin
           </button>
+          <button type="button" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer" data-kategori="impersonasi">
+            Ambil Alih Akun
+          </button>
           <button type="button" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer" data-kategori="sampah">
             Pemulihan & Sampah
           </button>
@@ -422,13 +425,15 @@ function formatSisaWaktu(kedaluwarsaPada: string): string {
             ) : (
               daftarLog.map((log) => {
                 const aksiLower = log.aksi.toLowerCase();
-                const isLogin = aksiLower.includes("login") || aksiLower.includes("keluar") || aksiLower.includes("sesi");
-                const isAkun = aksiLower.includes("akun") || aksiLower.includes("sandi") || aksiLower.includes("pengguna");
-                const isSampah = aksiLower.includes("pulih") || aksiLower.includes("permanen") || aksiLower.includes("arsip") || aksiLower.includes("sampah");
-                const isKonten = !isLogin && !isAkun && !isSampah;
+                const isImpersonasi = log.aksi.startsWith("IMPERSONASI_") || (Boolean(log.detail) && log.detail!.includes("[diambil alih oleh"));
+                const isLogin = !isImpersonasi && (aksiLower.includes("login") || aksiLower.includes("keluar") || aksiLower.includes("sesi"));
+                const isAkun = !isImpersonasi && (aksiLower.includes("akun") || aksiLower.includes("sandi") || aksiLower.includes("pengguna"));
+                const isSampah = !isImpersonasi && (aksiLower.includes("pulih") || aksiLower.includes("permanen") || aksiLower.includes("arsip") || aksiLower.includes("sampah"));
+                const isKonten = !isImpersonasi && !isLogin && !isAkun && !isSampah;
 
                 let tagKategori = "konten";
-                if (isLogin) tagKategori = "login";
+                if (isImpersonasi) tagKategori = "impersonasi";
+                else if (isLogin) tagKategori = "login";
                 else if (isAkun) tagKategori = "akun";
                 else if (isSampah) tagKategori = "sampah";
 
@@ -462,7 +467,9 @@ function formatSisaWaktu(kedaluwarsaPada: string): string {
                     </td>
                     <td class="px-4 py-3 sm:px-5 whitespace-nowrap">
                       <div class="flex items-center gap-2">
-                        {isLogin ? (
+                        {isImpersonasi ? (
+                          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        ) : isLogin ? (
                           <span class="w-2 h-2 rounded-full bg-blue-500"></span>
                         ) : isAkun ? (
                           <span class="w-2 h-2 rounded-full bg-purple-500"></span>
@@ -472,11 +479,31 @@ function formatSisaWaktu(kedaluwarsaPada: string): string {
                           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         )}
                         <span class="font-bold text-slate-800 text-xs sm:text-[13px]">{log.aksi}</span>
+                        {isImpersonasi && (
+                          <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-amber-100 text-amber-900 border border-amber-300">
+                            Ambil Alih
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td class="px-4 py-3 sm:px-5 text-xs text-slate-600 max-w-lg">
                       <div class="flex items-start justify-between gap-2 group/detail">
-                        <span class="leading-relaxed">{log.detail || "-"}</span>
+                        <span class="leading-relaxed">
+                          {log.detail ? (
+                            log.detail.includes("[diambil alih oleh") ? (
+                              <>
+                                <span>{log.detail.split("[diambil alih oleh")[0]}</span>
+                                <span class="inline-block mt-0.5 px-2 py-0.5 rounded font-mono text-[11px] font-bold bg-amber-100 text-amber-950 border border-amber-300">
+                                  [diambil alih oleh{log.detail.split("[diambil alih oleh")[1]}
+                                </span>
+                              </>
+                            ) : (
+                              log.detail
+                            )
+                          ) : (
+                            "-"
+                          )}
+                        </span>
                         {log.detail && (
                           <button
                             type="button"

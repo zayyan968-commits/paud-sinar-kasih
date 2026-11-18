@@ -918,3 +918,84 @@ html.dark #sidebar-hover-ripple,
 html.dark .sidebar-hover-ripple {
   background-color: rgba(255, 255, 255, 0.2) !important;
 }
+
+/* ==========================================================================
+   12. BANNER & MODAL IMPERSONASI (AMBIL ALIH AKUN)
+   ========================================================================== */
+html.dark #banner-impersonasi {
+  background: linear-gradient(to right, #78350f, #9a3412, #78350f) !important;
+  color: #fef3c7 !important;
+  border-bottom-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+html.dark #banner-impersonasi .text-slate-950,
+html.dark #banner-impersonasi .text-slate-900 {
+  color: #fef3c7 !important;
+}
+
+html.dark #banner-impersonasi .bg-slate-950\/15,
+html.dark #banner-impersonasi .bg-slate-950\/20 {
+  background-color: rgba(0, 0, 0, 0.35) !important;
+  color: #fef3c7 !important;
+}
+
+html.dark #banner-impersonasi #btn-kembali-superadmin {
+  background-color: #0f172a !important;
+  color: #fbbf24 !important;
+  border: 1px solid rgba(251, 191, 36, 0.4) !important;
+}
+
+html.dark #banner-impersonasi #btn-kembali-superadmin:hover {
+  background-color: #1e293b !important;
+  color: #fef08a !important;
+}
+
+/* Modal Ambil Alih Akun */
+html.dark #modal-impersonasi .bg-white {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+}
+
+html.dark #modal-impersonasi .bg-slate-50 {
+  background-color: #111c30 !important;
+  border-color: #334155 !important;
+}
+
+html.dark #modal-impersonasi .bg-purple-50\/60 {
+  background-color: rgba(147, 51, 234, 0.15) !important;
+  border-color: rgba(168, 85, 247, 0.3) !important;
+}
+
+html.dark #modal-impersonasi .text-purple-950,
+html.dark #modal-impersonasi .text-purple-900 {
+  color: #e9d5ff !important;
+}
+
+html.dark #modal-impersonasi .text-purple-900\/80 {
+  color: #d8b4fe !important;
+}
+
+html.dark #modal-impersonasi .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+html.dark #modal-impersonasi .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark #modal-impersonasi textarea {
+  background-color: #111c30 !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+html.dark #modal-impersonasi #btn-batal-impersonasi {
+  background-color: #1e293b !important;
+  color: #cbd5e1 !important;
+}
+
+html.dark #modal-impersonasi #btn-batal-impersonasi:hover {
+  background-color: #334155 !important;
+  color: #ffffff !important;
+}
+
