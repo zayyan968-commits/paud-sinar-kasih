@@ -100,6 +100,7 @@ async function main() {
     }
 
     // Klik tombol "Masuk sebagai" pada baris admin
+    await page.waitForSelector(".btn-impersonasi", { timeout: 10000 }).catch(() => null);
     const btnImp = page.locator(".btn-impersonasi").first();
     if (await btnImp.isVisible()) {
       await btnImp.click();
@@ -152,6 +153,23 @@ async function main() {
         path: path.join(screenshotDir, "04-banner-impersonasi-gelap.png"),
         fullPage: false,
       });
+
+      // Screenshot Banner Mobile HP 375px (Dark & Light)
+      await page.setViewportSize({ width: 375, height: 667 });
+      await page.waitForTimeout(200);
+      await page.screenshot({
+        path: path.join(screenshotDir, "03-banner-mobile-gelap.png"),
+        fullPage: false,
+      });
+      await page.evaluate(() => {
+        document.documentElement.classList.remove("dark");
+      });
+      await page.waitForTimeout(200);
+      await page.screenshot({
+        path: path.join(screenshotDir, "03-banner-mobile-terang.png"),
+        fullPage: false,
+      });
+      await page.setViewportSize({ width: 1440, height: 900 });
 
       // Switch back to light mode & goto /admin/profil-akun
       await page.evaluate(() => {

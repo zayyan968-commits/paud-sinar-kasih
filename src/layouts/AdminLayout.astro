@@ -206,10 +206,9 @@ const menuSuperadmin = [
           id="banner-impersonasi"
           role="alert"
           aria-label="Pemberitahuan mode ambil alih akun"
-          data-expires={session?.kedaluwarsa_pada || ""}
           class="bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 text-slate-950 px-4 py-2.5 sm:px-6 shadow-md border-b border-amber-600/30 font-medium text-xs sm:text-small"
         >
-          <div class="max-w-[1440px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-4">
+          <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-7 h-7 rounded-lg bg-slate-950/15 flex items-center justify-center shrink-0 text-slate-950">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -236,15 +235,7 @@ const menuSuperadmin = [
               </div>
             </div>
 
-            <div class="flex items-center justify-between md:justify-end gap-3 shrink-0">
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/20 text-slate-950 font-mono text-xs font-bold" title="Sisa waktu sesi ambil alih">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>Sisa:</span>
-                <span id="impersonasi-countdown">60:00</span>
-              </div>
-
+            <div class="flex items-center justify-end shrink-0">
               <form id="form-kembali-superadmin" method="POST" action="/api/admin/impersonasi" class="inline m-0">
                 <input type="hidden" name="aksi" value="akhir" />
                 <input type="hidden" name="_csrf" value={csrfToken} />
@@ -1055,31 +1046,10 @@ const menuSuperadmin = [
         const banner = document.getElementById("banner-impersonasi");
         if (!banner) return;
 
-        const countdownEl = document.getElementById("impersonasi-countdown");
         const formKembali = document.getElementById("form-kembali-superadmin") as HTMLFormElement;
         const btnKembali = document.getElementById("btn-kembali-superadmin") as HTMLButtonElement;
         const btnKembaliText = document.getElementById("btn-kembali-text");
         const btnKembaliSpinner = document.getElementById("btn-kembali-spinner");
-
-        // Countdown timer
-        const expiresStr = banner.getAttribute("data-expires");
-        const expiresAt = expiresStr ? new Date(expiresStr).getTime() : Date.now() + 3600 * 1000;
-
-        function updateCountdown() {
-          if (!countdownEl) return;
-          const remaining = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
-          if (remaining <= 0) {
-            countdownEl.textContent = "00:00 (Selesai)";
-            window.location.href = "/admin/masuk";
-            return;
-          }
-          const m = Math.floor(remaining / 60);
-          const s = remaining % 60;
-          countdownEl.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-        }
-
-        updateCountdown();
-        setInterval(updateCountdown, 1000);
 
         // AJAX Kembali ke Superadmin
         formKembali?.addEventListener("submit", async (e) => {

@@ -359,7 +359,7 @@ async function main() {
     uji("Terdapat banner impersonasi non-dismissible (#banner-impersonasi)", htmlAdmin.includes('id="banner-impersonasi"'));
     uji("Banner menampilkan teks 'Mode Ambil Alih'", htmlAdmin.includes("Mode Ambil Alih"));
     uji("Banner menampilkan nama Superadmin asal", htmlAdmin.includes("superadmin"));
-    uji("Terdapat penghitung waktu mundur (#impersonasi-countdown)", htmlAdmin.includes('id="impersonasi-countdown"'));
+    uji("Elemen hitung mundur telah dibersihkan (#impersonasi-countdown tidak ada)", !htmlAdmin.includes('id="impersonasi-countdown"') && !htmlAdmin.includes('Sisa:'));
     uji("Terdapat tombol 'Kembali ke Superadmin'", htmlAdmin.includes("Kembali ke Superadmin"));
 
     // ==========================================================

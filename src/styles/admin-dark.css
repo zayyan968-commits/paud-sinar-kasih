@@ -933,8 +933,7 @@ html.dark #banner-impersonasi .text-slate-900 {
   color: #fef3c7 !important;
 }
 
-html.dark #banner-impersonasi .bg-slate-950\/15,
-html.dark #banner-impersonasi .bg-slate-950\/20 {
+html.dark #banner-impersonasi .bg-slate-950\/15 {
   background-color: rgba(0, 0, 0, 0.35) !important;
   color: #fef3c7 !important;
 }
