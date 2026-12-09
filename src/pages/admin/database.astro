@@ -43,10 +43,10 @@ if (isD1Available(db)) {
   // 1. Media (Foto & berkas)
   try {
     const res: any = await db
-      .prepare("SELECT COUNT(*) as jml, COALESCE(SUM(ukuran_byte), 0) as total_ukuran, COALESCE(SUM(length(data_base64)), 0) as total_b64 FROM media")
+      .prepare("SELECT COUNT(DISTINCT id) as jml, COALESCE(SUM(COALESCE(ukuran, length(data))), 0) as total_ukuran FROM media")
       .first();
     const count = Number(res?.jml || 0);
-    const bytes = Number(res?.total_b64 || res?.total_ukuran || 0);
+    const bytes = Number(res?.total_ukuran || 0);
     totalFotoWebp = count;
     totalBytes += bytes;
     tabelList.push({
@@ -84,7 +84,7 @@ if (isD1Available(db)) {
   // 3. Pendaftar
   try {
     const res: any = await db
-      .prepare("SELECT COUNT(*) as jml, COALESCE(SUM(length(nama_anak) + length(nama_orang_tua) + length(nomor_kontak) + 200), 0) as total_len FROM pendaftar")
+      .prepare("SELECT COUNT(*) as jml, COALESCE(SUM(length(COALESCE(nama_anak, '')) + length(COALESCE(nama_ortu, '')) + length(COALESCE(whatsapp, '')) + 200), 0) as total_len FROM pendaftar")
       .first();
     const count = Number(res?.jml || 0);
     const bytes = Number(res?.total_len || 0);
@@ -104,7 +104,7 @@ if (isD1Available(db)) {
   // 4. Sesi
   try {
     const res: any = await db
-      .prepare("SELECT COUNT(*) as jml, COALESCE(SUM(length(token) + length(COALESCE(data, '')) + 80), 0) as total_len FROM sesi")
+      .prepare("SELECT COUNT(*) as jml, COALESCE(SUM(length(id) + length(COALESCE(data, '')) + 80), 0) as total_len FROM sesi")
       .first();
     const count = Number(res?.jml || 0);
     const bytes = Number(res?.total_len || 0);

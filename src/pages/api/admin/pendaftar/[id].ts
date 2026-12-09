@@ -221,7 +221,7 @@ export const DELETE: APIRoute = async ({ params, request, locals }) => {
     tabelAsal: "pendaftar",
     idDataAsal: id,
     tipe: "pendaftar",
-    judulRingkas: existing.nama_anak ? `${existing.nama_anak} (Ortu: ${existing.nama_orang_tua || "-"})` : id,
+    judulRingkas: existing.nama_anak ? `${existing.nama_anak} (Ortu: ${existing.nama_ortu || "-"})` : id,
     payload: existing,
     dihapusOleh: adminUser?.username || "admin",
   });

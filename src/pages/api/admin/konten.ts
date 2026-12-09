@@ -295,6 +295,61 @@ export const POST: APIRoute = async ({ request, locals }) => {
     }
   }
 
+  // Penjagaan duplikasi slug khusus untuk kegiatan berulang tahunan
+  if (tipe === "kegiatan" && typeof validasi.data?.slug === "string" && validasi.data.slug.trim()) {
+    try {
+      const existingKegRows = await db
+        .prepare("SELECT id, data FROM konten WHERE tipe = 'kegiatan' AND id != ?")
+        .bind(contentId)
+        .all();
+
+      const usedSlugs = new Set<string>();
+      for (const row of (existingKegRows?.results as Array<{ id: string; data: string }>) || []) {
+        try {
+          const parsed = JSON.parse(row.data);
+          if (typeof parsed?.slug === "string" && parsed.slug.trim()) {
+            usedSlugs.add(parsed.slug.trim().toLowerCase());
+          }
+        } catch {}
+      }
+
+      const baseSlug = validasi.data.slug.trim().toLowerCase();
+      if (usedSlugs.has(baseSlug)) {
+        let candidate = "";
+        // Prioritas 1: tambahkan tahun 4-digit dari kolom tanggal jika belum ada di akhiran slug
+        const tahunMatch = typeof validasi.data.tanggal === "string"
+          ? validasi.data.tanggal.match(/\b(20\d{2}|19\d{2})\b/)
+          : null;
+        if (tahunMatch && !baseSlug.endsWith(`-${tahunMatch[1]}`)) {
+          const withYear = `${baseSlug}-${tahunMatch[1]}`;
+          if (!usedSlugs.has(withYear)) {
+            candidate = withYear;
+          }
+        }
+
+        // Prioritas 2: akhiran numerik -2, -3, dst.
+        if (!candidate) {
+          for (let n = 2; n <= 50; n++) {
+            const numbered = `${baseSlug}-${n}`;
+            if (!usedSlugs.has(numbered)) {
+              candidate = numbered;
+              break;
+            }
+          }
+        }
+
+        // Prioritas 3 (fallback): 4 karakter awal UID
+        if (!candidate) {
+          candidate = `${baseSlug}-${contentId.slice(0, 4)}`;
+        }
+
+        validasi.data.slug = candidate;
+      }
+    } catch (err) {
+      console.warn("[konten_api] slug_dedup_check_error:", err);
+    }
+  }
+
   const cleanJson = JSON.stringify(validasi.data);
   const urutanVal = typeof urutan === "number" ? urutan : typeof validasi.data.urutan === "number" ? validasi.data.urutan : 1;
   const tampilkanVal = tampilkan === false || validasi.data.tampilkan === false ? 0 : 1;
@@ -328,6 +383,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       JSON.stringify({
         ok: true,
         id: contentId,
+        ...(validasi.data?.slug ? { slug: validasi.data.slug } : {}),
         pesan: "Tersimpan",
         tautanSitus: getTautanSitus(tipe, contentId, validasi.data?.slug),
       }),

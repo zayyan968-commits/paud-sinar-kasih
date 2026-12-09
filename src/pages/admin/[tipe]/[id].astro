@@ -22,9 +22,7 @@ if (!definisi) {
 
 const isBaru = id === "baru";
 const entryId = isBaru
-  ? (definisi.tunggal
-      ? (definisi.defaultId || tipe)
-      : `${tipe}-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 7)}`)
+  ? (definisi.tunggal ? (definisi.defaultId || tipe) : `${tipe}-baru`)
   : id!;
 
 const db = await getDb();
@@ -35,8 +33,8 @@ let currentTampilkan = true;
 
 if (!isBaru) {
   const row = await db
-    .prepare("SELECT data, urutan, tampilkan FROM konten WHERE id = ?")
-    .bind(entryId)
+    .prepare("SELECT data, urutan, tampilkan FROM konten WHERE id = ? AND tipe = ?")
+    .bind(entryId, tipe)
     .first();
 
   if (row) {
@@ -1469,7 +1467,7 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
               _csrf: csrfToken,
               csrf_token: csrfToken,
               tipe,
-              id: entryId,
+              id: form.getAttribute("data-id") || entryId,
               data: payload,
               urutan: payload.urutan,
               tampilkan: payload.tampilkan,
@@ -1483,6 +1481,12 @@ const pageTitle = isBaru ? `Tambah ${definisi.label}` : `Edit ${definisi.label}`
             if (data.id) {
               form.setAttribute("data-id", data.id);
               window.history.replaceState({}, "", `/admin/${tipe}/${data.id}`);
+            }
+            if (data.slug) {
+              const slugInput = form.querySelector('input[name="slug"]');
+              if (slugInput && "value" in slugInput) {
+                slugInput.value = data.slug;
+              }
             }
             if (data.tautanSitus) {
               tautanLihatSitus.href = data.tautanSitus;

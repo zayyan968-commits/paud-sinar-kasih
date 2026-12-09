@@ -59,10 +59,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const arsipDihapus = await bersihkanArsipKedaluwarsa(db);
 
     // 3. Deteksi dan bersihkan berkas foto tak terpakai (orphan media)
-    // Ambil seluruh path media yang terdaftar di basis data
+    // Ambil seluruh ID unik media yang terdaftar di basis data (skema: id, varian, tipe_mime, ukuran, lebar, tinggi, data, dibuat_pada)
     let mediaDihapus = 0;
     try {
-      const mediaRows: any = await db.prepare("SELECT id, path FROM media").all();
+      const mediaRows: any = await db.prepare("SELECT DISTINCT id FROM media").all();
       const allMedia = mediaRows.results || [];
 
       if (allMedia.length > 0) {
@@ -76,15 +76,16 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
         const combinedUsage = `${combinedKonten} ${combinedArsip}`;
 
-        const orphanIds: number[] = [];
+        const orphanIds: string[] = [];
         for (const item of allMedia) {
-          if (item.path && !combinedUsage.includes(item.path)) {
-            orphanIds.push(item.id);
+          const mediaId = String(item.id || "").trim();
+          if (mediaId && !combinedUsage.includes(mediaId) && !combinedUsage.includes(`/media/${mediaId}`)) {
+            orphanIds.push(mediaId);
           }
         }
 
         if (orphanIds.length > 0) {
-          // Hapus media tak terpakai
+          // Hapus seluruh varian media yatim (besar & kecil) berdasarkan id
           for (const mId of orphanIds) {
             await db.prepare("DELETE FROM media WHERE id = ?").bind(mId).run();
           }

@@ -149,35 +149,45 @@ export async function pulihkanDataTerhapus(
         .bind(contentId, tipe, dataJson, urutan, tampilkan, dipulihkanOleh)
         .run();
     } else if (item.tabel_asal === "pendaftar") {
-      // Pulihkan ke tabel pendaftar
-      const p = snapshot;
+      // Pulihkan ke tabel pendaftar sesuai skema resmi migrations/0003_pendaftar_pengaturan.sql
+      const p = snapshot || {};
+      const nowIso = new Date().toISOString();
       await db
         .prepare(`
           INSERT INTO pendaftar (
-            id, nama_anak, nama_orang_tua, nomor_whatsapp, tanggal_lahir,
-            jenis_kelamin, status, catatan_admin, email_terkirim, dibuat_pada, diubah_pada
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
+            id, dibuat_pada, nama_anak, tanggal_lahir, jenjang, nama_ortu,
+            whatsapp, email, catatan, status, catatan_admin, email_terkirim,
+            diubah_pada, diubah_oleh
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(id) DO UPDATE SET
             nama_anak = excluded.nama_anak,
-            nama_orang_tua = excluded.nama_orang_tua,
-            nomor_whatsapp = excluded.nomor_whatsapp,
             tanggal_lahir = excluded.tanggal_lahir,
-            jenis_kelamin = excluded.jenis_kelamin,
+            jenjang = excluded.jenjang,
+            nama_ortu = excluded.nama_ortu,
+            whatsapp = excluded.whatsapp,
+            email = excluded.email,
+            catatan = excluded.catatan,
             status = excluded.status,
             catatan_admin = excluded.catatan_admin,
             email_terkirim = excluded.email_terkirim,
-            diubah_pada = datetime('now')
+            diubah_pada = excluded.diubah_pada,
+            diubah_oleh = excluded.diubah_oleh
         `)
         .bind(
           item.id_data_asal,
+          p.dibuat_pada || nowIso,
           p.nama_anak || item.judul_ringkas,
-          p.nama_orang_tua || "",
-          p.nomor_whatsapp || "",
-          p.tanggal_lahir || null,
-          p.jenis_kelamin || null,
+          p.tanggal_lahir || "2020-01-01",
+          p.jenjang || "KB Sinar Kasih",
+          p.nama_ortu || p.nama_orang_tua || "-",
+          p.whatsapp || p.nomor_whatsapp || "-",
+          p.email ?? null,
+          p.catatan ?? null,
           p.status || "baru",
-          p.catatan_admin || null,
-          p.email_terkirim ?? 1
+          p.catatan_admin ?? null,
+          Number(p.email_terkirim ?? 0),
+          nowIso,
+          dipulihkanOleh || p.diubah_oleh || "superadmin"
         )
         .run();
     }
