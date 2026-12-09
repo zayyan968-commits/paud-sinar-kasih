@@ -215,9 +215,13 @@ export async function handleDaftarRequest(request: Request, env?: HandlerEnv): P
       const originUrl = new URL(origin);
       const reqUrl = new URL(request.url);
       const isSameHost = originUrl.host === reqUrl.host;
-      const isLocal = originUrl.hostname === "localhost" || originUrl.hostname === "127.0.0.1";
+      const isLocalTarget =
+        reqUrl.hostname === "localhost" || reqUrl.hostname === "127.0.0.1";
+      const isLocalOrigin =
+        originUrl.hostname === "localhost" || originUrl.hostname === "127.0.0.1";
 
-      if (!isSameHost && !isLocal) {
+      // Hanya izinkan origin localhost jika server memang berjalan di localhost (bukan produksi)
+      if (!isSameHost && !(isLocalTarget && isLocalOrigin)) {
         return new Response(JSON.stringify({ ok: false, kode: "ORIGIN_DITOLAK" }), {
           status: 403,
           headers: SECURITY_HEADERS,
@@ -229,6 +233,59 @@ export async function handleDaftarRequest(request: Request, env?: HandlerEnv): P
         headers: SECURITY_HEADERS,
       });
     }
+  }
+
+  // 3.b Pembatasan laju pengiriman (rate limiting ringan per IP hash di D1 pada produksi)
+  try {
+    const reqUrlForRl = new URL(request.url);
+    const isLocalHost =
+      reqUrlForRl.hostname === "localhost" || reqUrlForRl.hostname === "127.0.0.1";
+    const dbRl = await getDb();
+    if (dbRl && !isLocalHost) {
+      const ip =
+        request.headers.get("cf-connecting-ip")?.trim() ||
+        request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+        "unknown";
+      const day = new Date().toISOString().slice(0, 10);
+      const digest = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(`daftar:${ip}:${day}`)
+      );
+      const ipHash = Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+
+      await dbRl
+        .prepare(
+          "CREATE TABLE IF NOT EXISTS publik_rate_limit (id INTEGER PRIMARY KEY AUTOINCREMENT, kunci TEXT NOT NULL, waktu TEXT NOT NULL DEFAULT (datetime('now')))"
+        )
+        .run();
+
+      const countRow: any = await dbRl
+        .prepare(
+          "SELECT COUNT(*) as total FROM publik_rate_limit WHERE kunci = ? AND waktu >= datetime('now', '-15 minutes')"
+        )
+        .bind(ipHash)
+        .first();
+
+      if (Number(countRow?.total || 0) >= 10) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            kode: "BATAS_PERCOBAAN",
+            pesan: "Terlalu banyak pengiriman dari jaringan Anda. Silakan coba lagi dalam 15 menit.",
+          }),
+          { status: 429, headers: SECURITY_HEADERS }
+        );
+      }
+
+      await dbRl
+        .prepare("INSERT INTO publik_rate_limit (kunci, waktu) VALUES (?, datetime('now'))")
+        .bind(ipHash)
+        .run();
+    }
+  } catch {
+    // Jangan gagalkan pendaftaran jika pencatatan rate limit terkendala
   }
 
   // 4. Content-Type: JSON atau Form

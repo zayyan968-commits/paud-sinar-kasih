@@ -101,9 +101,24 @@ export function hexToBytes(hex: string): Uint8Array {
 }
 
 /**
- * Hash kata sandi menggunakan Web Crypto API PBKDF2 (20.000 iterasi SHA-256)
+ * Perbandingan string waktu-konstan (constant-time) untuk mencegah timing attack
+ */
+export function constantTimeEqual(a: string, b: string): boolean {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+/**
+ * Hash kata sandi menggunakan Web Crypto API PBKDF2 (100.000 iterasi SHA-256)
  * Kompatibel dengan Cloudflare Workers & Node.js 18+
  */
+export const PBKDF2_ITERATIONS = 100000;
+
 export async function hashPassword(password: string, customSaltHex?: string): Promise<string> {
   const enc = new TextEncoder();
   const salt = customSaltHex
@@ -123,14 +138,14 @@ export async function hashPassword(password: string, customSaltHex?: string): Pr
     {
       name: "PBKDF2",
       salt: salt,
-      iterations: 20000,
+      iterations: PBKDF2_ITERATIONS,
       hash: "SHA-256",
     },
     keyMaterial,
     256
   );
 
-  return `pbkdf2:20000:${saltHex}:${bytesToHex(derived)}`;
+  return `pbkdf2:${PBKDF2_ITERATIONS}:${saltHex}:${bytesToHex(derived)}`;
 }
 
 /**
@@ -500,15 +515,46 @@ export async function validateSession(
 
     if (!row) return null;
 
-    let parsedData = {};
+    let parsedData: Record<string, any> = {};
     try {
       if (row.data) parsedData = JSON.parse(row.data);
     } catch {}
 
-    const akunId = (parsedData as any).akun_id ?? row.akun_id ?? null;
-    const username = (parsedData as any).username || row.username || "superadmin";
-    const namaTampilan = (parsedData as any).nama_tampilan || (username === "superadmin" ? "Super Administrator" : "Admin Pengelola Sekolah");
-    const peran = ((parsedData as any).peran || row.peran || (username === "superadmin" || (parsedData as any).role === "superadmin" || (parsedData as any).role === "admin" ? "superadmin" : "admin")) as "admin" | "superadmin";
+    const akunId = parsedData.akun_id ?? row.akun_id ?? null;
+    const isImpersonation = Boolean(parsedData.impersonator);
+
+    // Validasi integritas akun di tabel akun_admin (fail-closed jika akun dinonaktifkan/dihapus)
+    let username = parsedData.username || row.username || "";
+    let namaTampilan = parsedData.nama_tampilan || "Admin Pengelola Sekolah";
+    let peran: "admin" | "superadmin" =
+      parsedData.peran === "superadmin" && !isImpersonation ? "superadmin" : "admin";
+
+    if (akunId !== null && akunId !== undefined) {
+      try {
+        const userRow = await db
+          .prepare("SELECT id, username, nama_tampilan, peran, aktif FROM akun_admin WHERE id = ? LIMIT 1")
+          .bind(akunId)
+          .first();
+
+        if (!userRow || Number(userRow.aktif) !== 1) {
+          // Akun telah dinonaktifkan atau dihapus -> cabut sesi segera
+          await db.prepare("DELETE FROM sesi WHERE id = ?").bind(sessionId).run().catch(() => {});
+          return null;
+        }
+
+        username = String(userRow.username);
+        namaTampilan = String(userRow.nama_tampilan);
+        peran = isImpersonation
+          ? "admin"
+          : userRow.peran === "superadmin"
+          ? "superadmin"
+          : "admin";
+      } catch {
+        // Jika tabel akun_admin belum tersedia pada pengujian terisolasi, gunakan data sesi fail-closed
+      }
+    }
+
+    if (!username) return null;
 
     return {
       id: row.id,
@@ -524,6 +570,37 @@ export async function validateSession(
   } catch (err) {
     console.warn("[auth] validate_session_error:", err);
     return null;
+  }
+}
+
+/**
+ * Mencabut seluruh sesi milik suatu akun (dipanggil saat akun dinonaktifkan, dihapus, atau ganti/reset sandi)
+ */
+export async function revokeUserSessions(
+  db: any,
+  akunId: number,
+  exceptSessionId?: string | null
+): Promise<void> {
+  if (!db || !akunId) return;
+  try {
+    const rows = await db
+      .prepare("SELECT id, data FROM sesi")
+      .all();
+    const list = (rows?.results as Array<{ id: string; data: string | null }>) || [];
+    for (const s of list) {
+      if (exceptSessionId && s.id === exceptSessionId) continue;
+      if (!s.data) continue;
+      try {
+        const parsed = JSON.parse(s.data);
+        const matchesTarget = Number(parsed?.akun_id) === Number(akunId);
+        const matchesImpersonator = Number(parsed?.impersonator?.akun_id) === Number(akunId);
+        if (matchesTarget || matchesImpersonator) {
+          await db.prepare("DELETE FROM sesi WHERE id = ?").bind(s.id).run();
+        }
+      } catch {}
+    }
+  } catch (err) {
+    console.warn("[auth] revoke_user_sessions_error:", err);
   }
 }
 
@@ -629,7 +706,7 @@ export async function validateCsrf(
     return { valid: false, alasan: "Token CSRF tidak disertakan." };
   }
 
-  if (providedToken !== session.csrf_token) {
+  if (!constantTimeEqual(providedToken, session.csrf_token)) {
     return { valid: false, alasan: "Token CSRF tidak valid." };
   }
 

@@ -506,7 +506,9 @@ async function runTestSuite() {
         },
       }),
     });
-    uji("Tambah kegiatan baru berhasil (HTTP 200)", resBuatKegiatan.status === 200);
+    const jsonBuatKegiatan = await resBuatKegiatan.json().catch(() => ({}));
+    const idKegiatanCreated = jsonBuatKegiatan.id || `kegiatan-${slugKegiatan}`;
+    uji("Tambah kegiatan baru berhasil (HTTP 200)", resBuatKegiatan.status === 200 && /^[0-9a-f]{20}$/.test(idKegiatanCreated));
 
     // Refleksi di /kegiatan dan /kegiatan/[slug]
     const resKegiatanList = await fetch(`${BASE_URL}/kegiatan`);
@@ -521,7 +523,7 @@ async function runTestSuite() {
     const resToggleKegiatan = await fetch(`${BASE_URL}/api/admin/konten`, {
       method: "PATCH",
       headers: adminHeaders(),
-      body: JSON.stringify({ id: `kegiatan-${slugKegiatan}`, tampilkan: false }),
+      body: JSON.stringify({ id: idKegiatanCreated, tampilkan: false }),
     });
     uji("PATCH ubah tampilkan = false pada kegiatan berhasil (HTTP 200)", resToggleKegiatan.status === 200);
 
@@ -533,7 +535,7 @@ async function runTestSuite() {
     const resDelNoKonfir = await fetch(`${BASE_URL}/api/admin/konten`, {
       method: "DELETE",
       headers: adminHeaders(),
-      body: JSON.stringify({ id: `kegiatan-${slugKegiatan}`, konfirmasi: false }),
+      body: JSON.stringify({ id: idKegiatanCreated, konfirmasi: false }),
     });
     uji("Hapus kegiatan tanpa konfirmasi ditolak (HTTP 400 BUTUH_KONFIRMASI)", resDelNoKonfir.status === 400);
 
@@ -541,19 +543,18 @@ async function runTestSuite() {
     const resDelKegiatan = await fetch(`${BASE_URL}/api/admin/konten`, {
       method: "DELETE",
       headers: adminHeaders(),
-      body: JSON.stringify({ id: `kegiatan-${slugKegiatan}`, konfirmasi: true }),
+      body: JSON.stringify({ id: idKegiatanCreated, konfirmasi: true }),
     });
     uji("Hapus kegiatan dengan konfirmasi berhasil (HTTP 200)", resDelKegiatan.status === 200);
 
     // 3.3 Tipe 3: Guru
-    const idGuruUji = `guru-uji-${timestampUji}`;
     const namaGuruUji = `Ibu Maria Uji ${timestampUji}`;
     const resBuatGuru = await fetch(`${BASE_URL}/api/admin/konten`, {
       method: "POST",
       headers: adminHeaders(),
       body: JSON.stringify({
         tipe: "guru",
-        id: idGuruUji,
+        id: "guru-baru",
         data: {
           nama: namaGuruUji,
           jabatan: "Pengajar Kelompok A",
@@ -568,7 +569,9 @@ async function runTestSuite() {
         },
       }),
     });
-    uji("Tambah guru baru berhasil (HTTP 200)", resBuatGuru.status === 200);
+    const jsonBuatGuru = await resBuatGuru.json().catch(() => ({}));
+    const idGuruUji = jsonBuatGuru.id;
+    uji("Tambah guru baru berhasil (HTTP 200)", resBuatGuru.status === 200 && /^[0-9a-f]{20}$/.test(idGuruUji));
 
     const resGuruSsr = await fetch(`${BASE_URL}/guru`);
     const htmlGuruSsr = await resGuruSsr.text();
@@ -619,14 +622,13 @@ async function runTestSuite() {
     uji("Penghapusan singleton profilSekolah ditolak (HTTP 400)", resDelProfil.status === 400);
 
     // 3.5 Tipe 5: Fasilitas
-    const idFasilitasUji = `fasilitas-uji-${timestampUji}`;
     const namaFasilitasUji = `Laboratorium Cilik ${timestampUji}`;
     const resBuatFasilitas = await fetch(`${BASE_URL}/api/admin/konten`, {
       method: "POST",
       headers: adminHeaders(),
       body: JSON.stringify({
         tipe: "fasilitas",
-        id: idFasilitasUji,
+        id: "fasilitas-baru",
         data: {
           nama: namaFasilitasUji,
           deskripsi: "Ruang eksperimen sains sederhana ramah anak.",
@@ -635,7 +637,9 @@ async function runTestSuite() {
         },
       }),
     });
-    uji("Tambah fasilitas baru berhasil (HTTP 200)", resBuatFasilitas.status === 200);
+    const jsonBuatFasilitas = await resBuatFasilitas.json().catch(() => ({}));
+    const idFasilitasUji = jsonBuatFasilitas.id;
+    uji("Tambah fasilitas baru berhasil (HTTP 200)", resBuatFasilitas.status === 200 && /^[0-9a-f]{20}$/.test(idFasilitasUji));
 
     const resFasilitasSsr = await fetch(`${BASE_URL}/profil`);
     const htmlFasilitasSsr = await resFasilitasSsr.text();
@@ -966,13 +970,12 @@ async function runTestSuite() {
     uji("Unggah tanpa berkas ditolak (HTTP 400 DATA_TIDAK_LENGKAP)", resEmptyUpload.status === 400);
 
     // 5.6 Perlindungan foto yang masih dirujuk dalam konten
-    const idGuruFotoRef = `guru-fotoref-${timestampUji}`;
-    await fetch(`${BASE_URL}/api/admin/konten`, {
+    const resGuruFotoRef = await fetch(`${BASE_URL}/api/admin/konten`, {
       method: "POST",
       headers: adminHeaders(),
       body: JSON.stringify({
         tipe: "guru",
-        id: idGuruFotoRef,
+        id: "guru-baru",
         data: {
           nama: "Guru Uji Referensi Media",
           jabatan: "Pengajar",
@@ -981,6 +984,8 @@ async function runTestSuite() {
         },
       }),
     });
+    const jsonGuruFotoRef = await resGuruFotoRef.json().catch(() => ({}));
+    const idGuruFotoRef = jsonGuruFotoRef.id;
 
     const resDelRefMedia = await fetch(`${BASE_URL}/api/admin/media`, {
       method: "DELETE",
@@ -1168,7 +1173,7 @@ async function runTestSuite() {
     const testUsername = `guru_uji_${Date.now().toString(36)}`;
     const resCreateUser = await fetch(`${BASE_URL}/api/admin/pengguna`, {
       method: "POST",
-      headers: { Cookie: superadminCookie, "Content-Type": "application/json", Origin: BASE_URL },
+      headers: { Cookie: superadminCookie, "Content-Type": "application/json", Origin: BASE_URL, "X-CSRF-Token": csrfSuperadmin },
       body: JSON.stringify({
         username: testUsername,
         namaTampilan: "Ibu Guru Uji",
@@ -1182,7 +1187,7 @@ async function runTestSuite() {
 
     const resPatchUser = await fetch(`${BASE_URL}/api/admin/pengguna`, {
       method: "PATCH",
-      headers: { Cookie: superadminCookie, "Content-Type": "application/json", Origin: BASE_URL },
+      headers: { Cookie: superadminCookie, "Content-Type": "application/json", Origin: BASE_URL, "X-CSRF-Token": csrfSuperadmin },
       body: JSON.stringify({
         id: createdUserId,
         namaTampilan: "Ibu Guru Uji Diperbarui",
@@ -1193,7 +1198,7 @@ async function runTestSuite() {
 
     const resDeleteUser = await fetch(`${BASE_URL}/api/admin/pengguna`, {
       method: "DELETE",
-      headers: { Cookie: superadminCookie, "Content-Type": "application/json", Origin: BASE_URL },
+      headers: { Cookie: superadminCookie, "Content-Type": "application/json", Origin: BASE_URL, "X-CSRF-Token": csrfSuperadmin },
       body: JSON.stringify({ id: createdUserId }),
     });
     const jsonDeleteUser = await resDeleteUser.json();
@@ -1202,7 +1207,7 @@ async function runTestSuite() {
     // 6.8.8 Pembersihan Database oleh Superadmin
     const resBersihkanDb = await fetch(`${BASE_URL}/api/admin/database/bersihkan`, {
       method: "POST",
-      headers: { Cookie: superadminCookie, Origin: BASE_URL },
+      headers: { Cookie: superadminCookie, Origin: BASE_URL, "X-CSRF-Token": csrfSuperadmin },
     });
     const jsonBersihkanDb = await resBersihkanDb.json();
         uji("Superadmin berhasil menjalankan pembersihan database (/api/admin/database/bersihkan) (HTTP 200)", resBersihkanDb.status === 200 && jsonBersihkanDb.success === true);
@@ -1268,6 +1273,7 @@ async function runTestSuite() {
       }),
     });
     const jsonCreateKegiatan = await resCreateKegiatan.json().catch(() => ({}));
+    const actualDummyKegiatanId = jsonCreateKegiatan.id || dummyKegiatanId;
     uji("Admin berhasil membuat data kegiatan dummy untuk pengujian arsip (HTTP 200)", resCreateKegiatan.status === 200 && jsonCreateKegiatan.ok === true);
 
     // b. Admin menghapus kegiatan dummy -> data masuk ke arsip_terhapus
@@ -1279,7 +1285,7 @@ async function runTestSuite() {
         Origin: BASE_URL,
         "X-CSRF-Token": csrfAdmin,
       },
-      body: JSON.stringify({ id: dummyKegiatanId, konfirmasi: true }),
+      body: JSON.stringify({ id: actualDummyKegiatanId, konfirmasi: true }),
     });
     const jsonHapusKegiatan = await resHapusKegiatan.json().catch(() => ({}));
     uji("Penghapusan data konten mencadangkan data ke arsip_terhapus (HTTP 200)", resHapusKegiatan.status === 200 && jsonHapusKegiatan.ok === true);
@@ -1332,7 +1338,7 @@ async function runTestSuite() {
         Origin: BASE_URL,
         "X-CSRF-Token": csrfAdmin,
       },
-      body: JSON.stringify({ id: dummyKegiatanId, konfirmasi: true }),
+      body: JSON.stringify({ id: actualDummyKegiatanId, konfirmasi: true }),
     });
 
     // Cari ID arsip baru setelah dihapus ulang

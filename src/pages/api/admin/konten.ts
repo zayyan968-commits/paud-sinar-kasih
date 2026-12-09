@@ -22,7 +22,11 @@ const SECURITY_HEADERS = {
   "Cache-Control": "no-store, no-cache, must-revalidate",
 };
 
-function getTautanSitus(tipe: string, id?: string): string {
+function generateContentUid(): string {
+  return crypto.randomUUID().replace(/-/g, "").slice(0, 20);
+}
+
+function getTautanSitus(tipe: string, id?: string, slug?: string): string {
   switch (tipe) {
     case "visiMisi":
       return "/visi-misi";
@@ -40,7 +44,7 @@ function getTautanSitus(tipe: string, id?: string): string {
     case "kontak":
       return "/kontak";
     case "kegiatan":
-      return id ? `/kegiatan/${id.replace(/^kegiatan-/, "")}` : "/kegiatan";
+      return slug ? `/kegiatan/${slug}` : id ? `/kegiatan/${id.replace(/^kegiatan-/, "")}` : "/kegiatan";
     default:
       return "/";
   }
@@ -253,19 +257,42 @@ export const POST: APIRoute = async ({ request, locals }) => {
     );
   }
 
-  // Tentukan ID entri
-  let contentId = rawId;
+  // Tentukan ID entri secara aman (UID kriptografis untuk koleksi; kunci tetap untuk singleton)
   const isSingleton = ["visiMisi", "profilSekolah", "kontak", "programBelajar"].includes(tipe);
-  if (!contentId || (!isSingleton && (contentId === `${tipe}-baru` || contentId.endsWith("-baru")))) {
-    if (isSingleton) {
-      contentId = tipe;
-    } else if (tipe === "kegiatan" && validasi.data.slug) {
-      contentId = `kegiatan-${validasi.data.slug}`;
+  let contentId = "";
+
+  if (isSingleton) {
+    contentId = tipe;
+  } else if (
+    !rawId ||
+    typeof rawId !== "string" ||
+    rawId === `${tipe}-baru` ||
+    rawId.endsWith("-baru")
+  ) {
+    contentId = generateContentUid();
+  } else {
+    // Verifikasi kepemilikan tipe saat mengedit ID yang sudah ada (mencegah cross-type overwrite & ID tebakan buatan klien)
+    const existingRow: any = await db
+      .prepare("SELECT id, tipe FROM konten WHERE id = ? LIMIT 1")
+      .bind(rawId)
+      .first();
+
+    if (existingRow) {
+      if (existingRow.tipe !== tipe) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            kode: "TIPE_TIDAK_COCOK",
+            pesan: "ID konten tidak cocok dengan modul yang sedang diedit.",
+          }),
+          { status: 403, headers: SECURITY_HEADERS }
+        );
+      }
+      contentId = rawId;
     } else {
-      contentId = `${tipe}-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 7)}`;
+      // Klien mengirim ID yang belum ada -> terbitkan UID kriptografis baru dari server
+      contentId = generateContentUid();
     }
-  } else if (tipe === "kegiatan" && validasi.data.slug && (!contentId || contentId === "kegiatan-baru")) {
-    contentId = `kegiatan-${validasi.data.slug}`;
   }
 
   const cleanJson = JSON.stringify(validasi.data);
@@ -302,7 +329,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         ok: true,
         id: contentId,
         pesan: "Tersimpan",
-        tautanSitus: getTautanSitus(tipe, contentId),
+        tautanSitus: getTautanSitus(tipe, contentId, validasi.data?.slug),
       }),
       { status: 200, headers: SECURITY_HEADERS }
     );
@@ -384,8 +411,9 @@ export const PATCH: APIRoute = async ({ request }) => {
       { status: 200, headers: SECURITY_HEADERS }
     );
   } catch (err: any) {
+    console.error("[konten_api] patch_error:", err);
     return new Response(
-      JSON.stringify({ ok: false, kode: "GAGAL_UPDATE", pesan: err.message }),
+      JSON.stringify({ ok: false, kode: "GAGAL_UPDATE", pesan: "Gagal memperbarui status konten." }),
       { status: 500, headers: SECURITY_HEADERS }
     );
   }

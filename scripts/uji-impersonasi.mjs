@@ -232,6 +232,7 @@ async function main() {
           Cookie: superadminCookie,
           "Content-Type": "application/json",
           Origin: BASE_URL,
+          "X-CSRF-Token": superadminCsrf,
         },
         body: JSON.stringify({
           username: "admin_uji_sekolah",

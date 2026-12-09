@@ -3,9 +3,11 @@ import { resolveDb, isD1Available } from "../../../lib/db";
 import {
   getSessionCookie,
   validateSession,
+  validateCsrf,
   verifyPassword,
   hashPassword,
   recordActivity,
+  revokeUserSessions,
 } from "../../../lib/auth";
 
 export const prerender = false;
@@ -59,6 +61,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
   } catch {
     return new Response(JSON.stringify({ error: "Format permintaan tidak valid" }), {
       status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const csrf = await validateCsrf(request, session, body);
+  if (!csrf.valid) {
+    return new Response(JSON.stringify({ error: csrf.alasan || "Permintaan ditolak (CSRF)" }), {
+      status: 403,
       headers: { "Content-Type": "application/json" },
     });
   }
@@ -120,8 +130,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
           headers: { "Content-Type": "application/json" },
         });
       }
-      if (!sandiBaru || sandiBaru.length < 6) {
-        return new Response(JSON.stringify({ error: "Kata sandi baru minimal 6 karakter" }), {
+      if (!sandiBaru || sandiBaru.length < 8) {
+        return new Response(JSON.stringify({ error: "Kata sandi baru minimal 8 karakter" }), {
           status: 400,
           headers: { "Content-Type": "application/json" },
         });
@@ -148,6 +158,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
         .bind(newHash, userRow.id)
         .run();
 
+      // Cabut seluruh sesi lain milik akun ini agar perangkat lain wajib login ulang
+      await revokeUserSessions(db, Number(userRow.id), session.id);
+
       await recordActivity(
         db,
         currentUsername,
@@ -167,8 +180,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
     try {
       await db
-        .prepare("UPDATE sesi SET data = ? WHERE token = ?")
-        .bind(updatedSessionData, token)
+        .prepare("UPDATE sesi SET data = ? WHERE id = ?")
+        .bind(updatedSessionData, session.id)
         .run();
     } catch {
       // Abaikan jika pembaruan sesi json gagal
@@ -183,8 +196,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
   } catch (err: any) {
+    console.error("[profil-akun] POST error:", err);
     return new Response(
-      JSON.stringify({ error: err.message || "Gagal memperbarui profil" }),
+      JSON.stringify({ error: "Gagal memperbarui profil" }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }

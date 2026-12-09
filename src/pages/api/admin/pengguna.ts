@@ -3,8 +3,10 @@ import { resolveDb, isD1Available } from "../../../lib/db";
 import {
   getSessionCookie,
   validateSession,
+  validateCsrf,
   hashPassword,
   recordActivity,
+  revokeUserSessions,
 } from "../../../lib/auth";
 
 export const prerender = false;
@@ -25,7 +27,7 @@ async function checkSuperadmin(request: Request, locals: App.Locals) {
     return { ok: false, status: 403, error: "Hanya Superadmin yang berhak mengakses fitur ini" };
   }
 
-  return { ok: true, db, admin, token };
+  return { ok: true, db, admin, token, session };
 }
 
 // GET: Ambil daftar seluruh akun admin
@@ -58,7 +60,8 @@ export const GET: APIRoute = async ({ request, locals }) => {
       headers: { "Content-Type": "application/json" },
     });
   } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message || "Gagal mengambil data akun" }), {
+    console.error("[pengguna] GET error:", err);
+    return new Response(JSON.stringify({ error: "Gagal mengambil data akun" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });
@@ -93,6 +96,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
     });
   }
 
+  const csrf = await validateCsrf(request, auth.session!, body);
+  if (!csrf.valid) {
+    return new Response(JSON.stringify({ error: csrf.alasan || "Permintaan ditolak (CSRF)" }), {
+      status: 403,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
   const { username, namaTampilan, peran, kataSandi } = body;
 
   if (!username || !namaTampilan || !kataSandi) {
@@ -110,8 +121,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
     );
   }
 
-  if (kataSandi.length < 6) {
-    return new Response(JSON.stringify({ error: "Kata sandi minimal 6 karakter" }), {
+  if (String(kataSandi).length < 8) {
+    return new Response(JSON.stringify({ error: "Kata sandi minimal 8 karakter" }), {
       status: 400,
       headers: { "Content-Type": "application/json" },
     });
@@ -158,7 +169,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
       { status: 201, headers: { "Content-Type": "application/json" } }
     );
   } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message || "Gagal membuat akun admin" }), {
+    console.error("[pengguna] POST error:", err);
+    return new Response(JSON.stringify({ error: "Gagal membuat akun admin" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });
@@ -189,6 +201,14 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
   } catch {
     return new Response(JSON.stringify({ error: "Format data tidak valid" }), {
       status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const csrf = await validateCsrf(request, auth.session!, body);
+  if (!csrf.valid) {
+    return new Response(JSON.stringify({ error: csrf.alasan || "Permintaan ditolak (CSRF)" }), {
+      status: 403,
       headers: { "Content-Type": "application/json" },
     });
   }
@@ -264,9 +284,36 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
     const newPeran = peran === "superadmin" || peran === "admin" ? peran : targetAccount.peran;
     const newAktif = aktif !== undefined ? (Number(aktif) ? 1 : 0) : targetAccount.aktif;
 
+    // Proteksi: jangan izinkan menurunkan peran diri sendiri atau superadmin aktif terakhir
+    if (targetAccount.peran === "superadmin" && newPeran !== "superadmin") {
+      if (targetAccount.username === admin.username) {
+        return new Response(JSON.stringify({ error: "Anda tidak dapat menurunkan peran akun Anda sendiri" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const activeSuperadmins: any = await db
+        .prepare("SELECT COUNT(*) as total FROM akun_admin WHERE peran = 'superadmin' AND aktif = 1")
+        .first();
+      if (activeSuperadmins && activeSuperadmins.total <= 1) {
+        return new Response(
+          JSON.stringify({ error: "Tidak dapat menurunkan peran satu-satunya superadmin yang aktif" }),
+          { status: 400, headers: { "Content-Type": "application/json" } }
+        );
+      }
+    }
+
     let newHash = targetAccount.sandi_hash;
-    if (kataSandiBaru && kataSandiBaru.trim().length >= 6) {
-      newHash = await hashPassword(kataSandiBaru.trim());
+    let passwordChanged = false;
+    if (kataSandiBaru !== undefined && String(kataSandiBaru).trim().length > 0) {
+      if (String(kataSandiBaru).trim().length < 8) {
+        return new Response(JSON.stringify({ error: "Kata sandi baru minimal 8 karakter" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      newHash = await hashPassword(String(kataSandiBaru).trim());
+      passwordChanged = true;
     }
 
     await db
@@ -275,6 +322,11 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
       )
       .bind(newUsername, newNama, newPeran, newHash, newAktif, id)
       .run();
+
+    // Cabut sesi aktif milik akun target jika dinonaktifkan, ganti peran, atau reset sandi
+    if (newAktif === 0 || newPeran !== targetAccount.peran || passwordChanged) {
+      await revokeUserSessions(db, Number(id));
+    }
 
     await recordActivity(
       db,
@@ -289,7 +341,8 @@ export const PATCH: APIRoute = async ({ request, locals }) => {
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
   } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message || "Gagal memperbarui akun" }), {
+    console.error("[pengguna] PATCH error:", err);
+    return new Response(JSON.stringify({ error: "Gagal memperbarui akun" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });
@@ -320,6 +373,14 @@ export const DELETE: APIRoute = async ({ request, locals }) => {
   } catch {
     return new Response(JSON.stringify({ error: "Format data tidak valid" }), {
       status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const csrf = await validateCsrf(request, auth.session!, body);
+  if (!csrf.valid) {
+    return new Response(JSON.stringify({ error: csrf.alasan || "Permintaan ditolak (CSRF)" }), {
+      status: 403,
       headers: { "Content-Type": "application/json" },
     });
   }
@@ -365,6 +426,7 @@ export const DELETE: APIRoute = async ({ request, locals }) => {
     }
 
     await db.prepare("DELETE FROM akun_admin WHERE id = ?").bind(id).run();
+    await revokeUserSessions(db, Number(id));
 
     await recordActivity(
       db,
@@ -379,7 +441,8 @@ export const DELETE: APIRoute = async ({ request, locals }) => {
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
   } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message || "Gagal menghapus akun" }), {
+    console.error("[pengguna] DELETE error:", err);
+    return new Response(JSON.stringify({ error: "Gagal menghapus akun" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });

@@ -9,6 +9,7 @@ import {
   type KontakInput,
   type KontakNormalized,
 } from "./validasi-kontak.ts";
+import { getDb } from "../lib/konten";
 
 const SECURITY_HEADERS = {
   "Content-Type": "application/json",
@@ -210,6 +211,59 @@ export async function handleKontakRequest(
       status: 403,
       headers: SECURITY_HEADERS,
     });
+  }
+
+  // 2.b Pembatasan laju pengiriman (rate limiting ringan per IP hash di D1 pada produksi)
+  try {
+    const reqUrlForRl = new URL(request.url);
+    const isLocalHost =
+      reqUrlForRl.hostname === "localhost" || reqUrlForRl.hostname === "127.0.0.1";
+    const dbRl = await getDb();
+    if (dbRl && !isLocalHost) {
+      const ip =
+        request.headers.get("cf-connecting-ip")?.trim() ||
+        request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+        "unknown";
+      const day = new Date().toISOString().slice(0, 10);
+      const digest = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(`kontak:${ip}:${day}`)
+      );
+      const ipHash = Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+
+      await dbRl
+        .prepare(
+          "CREATE TABLE IF NOT EXISTS publik_rate_limit (id INTEGER PRIMARY KEY AUTOINCREMENT, kunci TEXT NOT NULL, waktu TEXT NOT NULL DEFAULT (datetime('now')))"
+        )
+        .run();
+
+      const countRow: any = await dbRl
+        .prepare(
+          "SELECT COUNT(*) as total FROM publik_rate_limit WHERE kunci = ? AND waktu >= datetime('now', '-15 minutes')"
+        )
+        .bind(ipHash)
+        .first();
+
+      if (Number(countRow?.total || 0) >= 10) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            kode: "BATAS_PERCOBAAN",
+            pesan: "Terlalu banyak pengiriman pesan. Silakan coba lagi dalam 15 menit.",
+          }),
+          { status: 429, headers: SECURITY_HEADERS }
+        );
+      }
+
+      await dbRl
+        .prepare("INSERT INTO publik_rate_limit (kunci, waktu) VALUES (?, datetime('now'))")
+        .bind(ipHash)
+        .run();
+    }
+  } catch {
+    // Abaikan jika D1 tidak tersedia (misal unit test terisolasi)
   }
 
   // 3. Content-Type: HANYA JSON (415)

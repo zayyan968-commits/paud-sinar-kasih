@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { resolveDb, isD1Available } from "../../../../lib/db";
-import { getSessionCookie, validateSession } from "../../../../lib/auth";
+import { getSessionCookie, validateSession, validateCsrf } from "../../../../lib/auth";
 import { pulihkanDataTerhapus } from "../../../../lib/sampah";
 
 export const prerender = false;
@@ -46,6 +46,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
   } catch {
     return new Response(JSON.stringify({ ok: false, error: "Format permintaan tidak valid" }), {
       status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const csrf = await validateCsrf(request, session, body);
+  if (!csrf.valid) {
+    return new Response(JSON.stringify({ ok: false, error: csrf.alasan || "Permintaan ditolak (CSRF)" }), {
+      status: 403,
       headers: { "Content-Type": "application/json" },
     });
   }

@@ -15,16 +15,30 @@ function xmlEscape(val: any): string {
     .replace(/'/g, "&apos;");
 }
 
-// Helper escape field CSV
+// Helper sanitasi CSV Formula Injection (mencegah eksekusi rumus Excel dari input pengguna)
+function sanitizeCsvText(val: any): string {
+  if (val === null || val === undefined) return "";
+  const str = String(val);
+  // Netralkan awalan karakter formula (=, +, -, @, tab, CR) dengan petik tunggal
+  if (/^[=+\-@\t\r]/.test(str)) {
+    return `'${str}`;
+  }
+  return str;
+}
+
+// Helper escape field CSV standar
 function escapeCsv(val: any): string {
   if (val === null || val === undefined) return '""';
-  const str = String(val);
-  // Jika sudah berupa formula Excel ="...", biarkan tanpa merusak tanda kutip formula
-  if (str.startsWith('="') && str.endsWith('"')) {
-    return str;
-  }
-  const escaped = str.replace(/"/g, '""');
+  const safe = sanitizeCsvText(val);
+  const escaped = safe.replace(/"/g, '""');
   return `"${escaped}"`;
+}
+
+// Helper khusus kolom sistem terkontrol (ID, tanggal, WA) agar tidak berubah jadi notasi ilmiah di Excel
+function escapeCsvControlledText(val: any): string {
+  if (val === null || val === undefined || val === "") return '""';
+  const cleaned = String(val).replace(/["\r\n]/g, "");
+  return `="${cleaned}"`;
 }
 
 // Helper format tanggal ke WITA (bersih tanpa koma agar parsing kolom spreadsheet sempurna)
@@ -294,19 +308,19 @@ export const GET: APIRoute = async ({ request, locals }) => {
           : r.status;
 
       return [
-        idx + 1,
-        `="${r.id}"`, // Menggunakan formula ="..." agar ID unik pendaftar tetap utuh sebagai teks
-        formatWitaDate(r.dibuat_pada),
-        r.nama_anak,
-        `="${r.tanggal_lahir}"`, // Mencegah sel tanggal menyusut menjadi ###### di Excel
-        r.jenjang,
-        r.nama_ortu,
-        r.whatsapp ? `="${r.whatsapp}"` : "", // Mencegah nomor WA berubah jadi notasi ilmiah (6,28E+11) atau bergaris kutip
-        r.email || "",
-        r.catatan || "",
-        statusLabel,
-        r.catatan_admin || "",
-      ].map(escapeCsv).join(",");
+        escapeCsv(idx + 1),
+        escapeCsvControlledText(r.id), // ID unik pendaftar tetap utuh sebagai teks
+        escapeCsv(formatWitaDate(r.dibuat_pada)),
+        escapeCsv(r.nama_anak),
+        escapeCsvControlledText(r.tanggal_lahir), // Mencegah sel tanggal menyusut menjadi ###### di Excel
+        escapeCsv(r.jenjang),
+        escapeCsv(r.nama_ortu),
+        r.whatsapp ? escapeCsvControlledText(r.whatsapp) : '""', // Mencegah nomor WA berubah jadi notasi ilmiah
+        escapeCsv(r.email || ""),
+        escapeCsv(r.catatan || ""),
+        escapeCsv(statusLabel),
+        escapeCsv(r.catatan_admin || ""),
+      ].join(",");
     });
 
     // BOM (\uFEFF) + direktif sep=,\r\n memastikan Excel di semua regional settings (termasuk Indonesia) memisahkan kolom secara otomatis
@@ -323,6 +337,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
       },
     });
   } catch (err: any) {
-    return new Response("Gagal memproses data: " + err.message, { status: 500 });
+    console.error("[pendaftar/unduh] GET error:", err);
+    return new Response("Gagal memproses data unduhan.", { status: 500 });
   }
 };

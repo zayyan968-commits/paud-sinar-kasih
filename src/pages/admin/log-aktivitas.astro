@@ -556,9 +556,10 @@ function formatSisaWaktu(kedaluwarsaPada: string): string {
         (btn as HTMLButtonElement).innerText = "Memulihkan...";
 
         try {
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
           const res = await fetch("/api/admin/sampah/pulihkan", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
             body: JSON.stringify({ id }),
           });
           const data = await res.json();
@@ -595,9 +596,10 @@ function formatSisaWaktu(kedaluwarsaPada: string): string {
         (btn as HTMLButtonElement).innerText = "Menghapus...";
 
         try {
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
           const res = await fetch("/api/admin/sampah/hapus-permanen", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
             body: JSON.stringify({ id }),
           });
           const data = await res.json();

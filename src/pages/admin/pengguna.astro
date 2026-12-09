@@ -755,9 +755,10 @@ function formatWita(isoString: string): string {
       const kataSandi = (document.getElementById("new-sandi") as HTMLInputElement).value.trim();
 
       try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
         const res = await fetch("/api/admin/pengguna", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
           body: JSON.stringify({ username, namaTampilan, peran, kataSandi }),
         });
         const data = await res.json();
@@ -808,9 +809,10 @@ function formatWita(isoString: string): string {
       const aktif = (document.getElementById("edit-aktif") as HTMLSelectElement).value;
 
       try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
         const res = await fetch("/api/admin/pengguna", {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
           body: JSON.stringify({ id: Number(id), username, namaTampilan, peran, aktif: Number(aktif) }),
         });
         const data = await res.json();
@@ -853,9 +855,10 @@ function formatWita(isoString: string): string {
       const kataSandiBaru = (document.getElementById("reset-sandi") as HTMLInputElement).value.trim();
 
       try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
         const res = await fetch("/api/admin/pengguna", {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
           body: JSON.stringify({ id: Number(id), kataSandiBaru }),
         });
         const data = await res.json();
@@ -882,9 +885,10 @@ function formatWita(isoString: string): string {
         }
 
         try {
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
           const res = await fetch("/api/admin/pengguna", {
             method: "DELETE",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
             body: JSON.stringify({ id: Number(id) }),
           });
           const data = await res.json();

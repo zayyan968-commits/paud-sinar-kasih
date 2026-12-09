@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { resolveDb, isD1Available } from "../../../../lib/db";
-import { getSessionCookie, validateSession, recordActivity } from "../../../../lib/auth";
+import { getSessionCookie, validateSession, validateCsrf, recordActivity } from "../../../../lib/auth";
 import { bersihkanArsipKedaluwarsa } from "../../../../lib/sampah";
 
 export const prerender = false;
@@ -28,6 +28,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const admin = (locals as any)?.admin || (session.data ? (typeof session.data === "string" ? JSON.parse(session.data) : session.data) : null);
   if (!admin || admin.peran !== "superadmin") {
     return new Response(JSON.stringify({ error: "Hanya Superadmin yang berhak melakukan pembersihan database" }), {
+      status: 403,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const csrf = await validateCsrf(request, session);
+  if (!csrf.valid) {
+    return new Response(JSON.stringify({ error: csrf.alasan || "Permintaan ditolak (CSRF)" }), {
       status: 403,
       headers: { "Content-Type": "application/json" },
     });
@@ -108,8 +116,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
       { status: 200, headers: { "Content-Type": "application/json" } }
     );
   } catch (err: any) {
+    console.error("[database/bersihkan] POST error:", err);
     return new Response(
-      JSON.stringify({ error: err.message || "Gagal membersihkan database" }),
+      JSON.stringify({ error: "Gagal membersihkan database" }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }

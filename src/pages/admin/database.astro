@@ -380,9 +380,10 @@ const sisaBytes = Math.max(0, KUOTA_BYTES - totalBytes);
       if (btnText) btnText.textContent = "Sedang Membersihkan Database...";
 
       try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
         const res = await fetch("/api/admin/database/bersihkan", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
         });
 
         const data = await res.json();

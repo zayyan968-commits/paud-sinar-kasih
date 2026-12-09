@@ -466,9 +466,9 @@ const initial = (namaTampilan || username || "A").substring(0, 1).toUpperCase();
       const sandiBaru = sandiBaruInput.value;
       const konfirmasiSandi = konfirmasiInput.value;
 
-      if (sandiBaru && sandiBaru.length < 6) {
+      if (sandiBaru && sandiBaru.length < 8) {
         alertBox.className = "p-4 rounded-2xl text-[15px] font-semibold border bg-red-50 text-red-900 border-red-200 block shadow-2xs";
-        alertBox.textContent = "Kata sandi baru minimal 6 karakter.";
+        alertBox.textContent = "Kata sandi baru minimal 8 karakter.";
         return;
       }
 
@@ -490,9 +490,10 @@ const initial = (namaTampilan || username || "A").substring(0, 1).toUpperCase();
       alertBox.className = "hidden";
 
       try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
         const res = await fetch("/api/admin/profil-akun", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
           body: JSON.stringify({ namaTampilan, sandiLama, sandiBaru, konfirmasiSandi }),
         });
 

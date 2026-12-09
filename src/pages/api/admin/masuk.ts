@@ -50,11 +50,19 @@ export const POST: APIRoute = async (context) => {
     clientIp = context.clientAddress || "";
   } catch {}
 
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("cf-connecting-ip") ||
-    clientIp ||
-    "127.0.0.1";
+  // Di produksi (domain publik), SELALU prioritaskan cf-connecting-ip dari Cloudflare edge (anti IP spoofing).
+  // Di lingkungan lokal (localhost/127.0.0.1), izinkan x-forwarded-for agar skrip uji lokal dapat mensimulasikan IP berbeda.
+  const isLocalReq =
+    new URL(request.url).hostname === "localhost" ||
+    new URL(request.url).hostname === "127.0.0.1";
+  const ip = isLocalReq
+    ? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      request.headers.get("cf-connecting-ip")?.trim() ||
+      clientIp ||
+      "127.0.0.1"
+    : request.headers.get("cf-connecting-ip")?.trim() ||
+      clientIp ||
+      "127.0.0.1";
 
   const pengunjungHash = await hashVisitor(ip, sesiKunci!);
 
@@ -133,7 +141,7 @@ export const POST: APIRoute = async (context) => {
   } | null = null;
 
   if (usernameInput) {
-    // 5.a Login dengan Username Spesifik
+    // 5.a Login dengan Username Spesifik — murni dari tabel akun_admin (tanpa hardcoded backdoor)
     try {
       const userRow = await db
         .prepare(
@@ -142,17 +150,8 @@ export const POST: APIRoute = async (context) => {
         .bind(usernameInput)
         .first();
 
-      if (userRow && userRow.aktif === 1) {
-        // Cek hash PBKDF2
-        let isValid = false;
-        if (userRow.sandi_hash) {
-          isValid = await verifyPassword(passwordInput, userRow.sandi_hash);
-        }
-        // Fallback untuk akun bawaan jika cocok dengan ADMIN_RAHASIA dari env
-        if (!isValid && adminRahasia) {
-          isValid = await verifyAdminPassword(passwordInput, adminRahasia);
-        }
-
+      if (userRow && Number(userRow.aktif) === 1 && userRow.sandi_hash) {
+        const isValid = await verifyPassword(passwordInput, userRow.sandi_hash);
         if (isValid) {
           matchedUser = {
             id: Number(userRow.id),
@@ -165,22 +164,22 @@ export const POST: APIRoute = async (context) => {
     } catch (err) {
       console.warn("[masuk] db_user_query_error:", err);
     }
-
-    if (!matchedUser) {
-      if (
-        usernameInput.toLowerCase() === "superadmin" &&
-        (passwordInput === "superadmin123" || (adminRahasia && (await verifyAdminPassword(passwordInput, adminRahasia))))
-      ) {
-        matchedUser = {
-          id: 1,
-          username: "superadmin",
-          nama_tampilan: "Super Administrator",
-          peran: "superadmin",
-        };
-      } else if (
-        usernameInput.toLowerCase() === "admin" &&
-        (passwordInput === "admin123" || (adminRahasia && (await verifyAdminPassword(passwordInput, adminRahasia))))
-      ) {
+  } else {
+    // 5.b Kompatibilitas Mundur: Login hanya dengan ADMIN_RAHASIA dari env (tanpa hardcoded password)
+    if (adminRahasia && (await verifyAdminPassword(passwordInput, adminRahasia))) {
+      try {
+        const adminRow = await db
+          .prepare("SELECT id, username, nama_tampilan, peran, aktif FROM akun_admin WHERE username = 'admin' LIMIT 1")
+          .first();
+        if (!adminRow || Number(adminRow.aktif) === 1) {
+          matchedUser = {
+            id: adminRow ? Number(adminRow.id) : 2,
+            username: adminRow ? String(adminRow.username) : "admin",
+            nama_tampilan: adminRow ? String(adminRow.nama_tampilan) : "Admin Pengelola Sekolah",
+            peran: "admin",
+          };
+        }
+      } catch {
         matchedUser = {
           id: 2,
           username: "admin",
@@ -188,31 +187,6 @@ export const POST: APIRoute = async (context) => {
           peran: "admin",
         };
       }
-    }
-  } else {
-    // 5.b Kompatibilitas Mundur: Login hanya dengan kata sandi (tanpa username)
-    // Default ke role admin sekolah agar pengujian lama dan akses dashboard /admin tetap kompatibel
-    if (adminRahasia && (await verifyAdminPassword(passwordInput, adminRahasia))) {
-      matchedUser = {
-        id: 2,
-        username: "admin",
-        nama_tampilan: "Admin Pengelola Sekolah",
-        peran: "admin",
-      };
-    } else if (passwordInput === "superadmin123") {
-      matchedUser = {
-        id: 1,
-        username: "superadmin",
-        nama_tampilan: "Super Administrator",
-        peran: "superadmin",
-      };
-    } else if (passwordInput === "admin123") {
-      matchedUser = {
-        id: 2,
-        username: "admin",
-        nama_tampilan: "Admin Pengelola Sekolah",
-        peran: "admin",
-      };
     }
   }
 
