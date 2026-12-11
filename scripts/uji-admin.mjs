@@ -695,14 +695,13 @@ async function runTestSuite() {
     uji("Penghapusan singleton programBelajar ditolak (HTTP 400)", resDelProgBelajar.status === 400);
 
     // 3.7 Tipe 7: Program Kegiatan
-    const idProgKegUji = `programKegiatan-uji-${timestampUji}`;
     const namaProgKegUji = `Senam Ceria Anak ${timestampUji}`;
     const resBuatProgKeg = await fetch(`${BASE_URL}/api/admin/konten`, {
       method: "POST",
       headers: adminHeaders(),
       body: JSON.stringify({
         tipe: "programKegiatan",
-        id: idProgKegUji,
+        id: "programKegiatan-baru",
         data: {
           nama: namaProgKegUji,
           jenis: "rutin",
@@ -710,7 +709,9 @@ async function runTestSuite() {
         },
       }),
     });
-    uji("Tambah program kegiatan berhasil (HTTP 200)", resBuatProgKeg.status === 200);
+    const jsonBuatProgKeg = await resBuatProgKeg.json().catch(() => ({}));
+    const idProgKegUji = jsonBuatProgKeg.id;
+    uji("Tambah program kegiatan berhasil (HTTP 200)", resBuatProgKeg.status === 200 && Boolean(idProgKegUji));
 
     const resProgKegSsr = await fetch(`${BASE_URL}/program`);
     const htmlProgKegSsr = await resProgKegSsr.text();
@@ -723,14 +724,13 @@ async function runTestSuite() {
     });
 
     // 3.8 Tipe 8: Keunggulan
-    const idKeunggulanUji = `keunggulan-uji-${timestampUji}`;
     const judulKeunggulanUji = `Kurikulum Karakter Kasih ${timestampUji}`;
     const resBuatKeunggulan = await fetch(`${BASE_URL}/api/admin/konten`, {
       method: "POST",
       headers: adminHeaders(),
       body: JSON.stringify({
         tipe: "keunggulan",
-        id: idKeunggulanUji,
+        id: "keunggulan-baru",
         data: {
           judul: judulKeunggulanUji,
           deskripsi: "Penanaman nilai budi pekerti dan empati sejak dini.",
@@ -738,7 +738,9 @@ async function runTestSuite() {
         },
       }),
     });
-    uji("Tambah keunggulan baru berhasil (HTTP 200)", resBuatKeunggulan.status === 200);
+    const jsonBuatKeunggulan = await resBuatKeunggulan.json().catch(() => ({}));
+    const idKeunggulanUji = jsonBuatKeunggulan.id;
+    uji("Tambah keunggulan baru berhasil (HTTP 200)", resBuatKeunggulan.status === 200 && Boolean(idKeunggulanUji));
 
     const resBerandaSsr = await fetch(`${BASE_URL}/`);
     const htmlBerandaSsr = await resBerandaSsr.text();
@@ -865,12 +867,12 @@ async function runTestSuite() {
     // 4.4 Proteksi XSS - Tag script disimpan aman dan di-escape saat render SSR publik
     const xssPayload = '<script>alert("xss-uji")</script>';
     const idXssKegiatan = `kegiatan-xss-test-${timestampUji}`;
-    await fetch(`${BASE_URL}/api/admin/konten`, {
+    const resXssPost = await fetch(`${BASE_URL}/api/admin/konten`, {
       method: "POST",
       headers: adminHeaders(),
       body: JSON.stringify({
         tipe: "kegiatan",
-        id: idXssKegiatan,
+        id: "kegiatan-baru",
         data: {
           slug: `xss-test-${timestampUji}`,
           judul: `Judul XSS ${xssPayload}`,
@@ -886,6 +888,8 @@ async function runTestSuite() {
         },
       }),
     });
+    const jsonXssKegiatan = await resXssPost.json().catch(() => ({}));
+    const actualXssId = jsonXssKegiatan.id || idXssKegiatan;
 
     const resXssSsr = await fetch(`${BASE_URL}/kegiatan`);
     const htmlXssSsr = await resXssSsr.text();
@@ -895,7 +899,7 @@ async function runTestSuite() {
     await fetch(`${BASE_URL}/api/admin/konten`, {
       method: "DELETE",
       headers: adminHeaders(),
-      body: JSON.stringify({ id: idXssKegiatan, konfirmasi: true }),
+      body: JSON.stringify({ id: actualXssId, konfirmasi: true }),
     });
 
     // 4.5 Keamanan SQL Injection pada query parameter
