@@ -1,0 +1,22 @@
+services:
+  paud-sinar-kasih:
+    build: .
+    container_name: paud-sinar-kasih
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      PORT: "8787"
+      PENDAFTARAN_AKTIF: "true"
+      # Ganti nilai rahasia di bawah ini pada server produksi kampus (minimal 24 & 32 karakter)
+      ADMIN_RAHASIA: "${ADMIN_RAHASIA:-paud-sinar-kasih-admin-rahasia-default-2026}"
+      SESI_KUNCI: "${SESI_KUNCI:-paud-sinar-kasih-sesi-kunci-hmac-sha256-default-2026-server-kampus}"
+      EMAIL_PENERIMA: "${EMAIL_PENERIMA:-kbsinarkasih683@gmail.com}"
+      EMAIL_PENGIRIM: "${EMAIL_PENGIRIM:-onboarding@resend.dev}"
+      EMAIL_API_KEY: "${EMAIL_API_KEY:-}"
+      WHATSAPP_TUJUAN_SEMENTARA: "${WHATSAPP_TUJUAN_SEMENTARA:-}"
+    volumes:
+      - paud_d1_data:/app/.wrangler/state
+
+volumes:
+  paud_d1_data:
